@@ -3,14 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>تنبيهات الداعمين — Live Arena</title>
+<title>لعبة الداعمين — Live Space Runner</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; width: 100%; overflow: hidden; background: #020617; color: #fff; }
 
-  /* ================= واجهة اللعبة الحية ================= */
+  /* ================= اللعبة ================= */
   #gameStage { position: fixed; inset: 0; z-index: 0; background: #020617; }
   #gameCanvas { width: 100%; height: 100%; display: block; }
+
+  /* ================= HUD النقاط ================= */
+  .game-hud {
+    position: fixed;
+    bottom: 16px; left: 12px;
+    background: rgba(5, 14, 34, 0.80);
+    border: 1.5px solid rgba(125, 249, 255, 0.55);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 12px; font-weight: 900; color: #bff4ff;
+    z-index: 30;
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
+    direction: rtl;
+  }
 
   /* ================= لوحة تحدي الداعمين ================= */
   .hud-leaderboard {
@@ -24,23 +38,16 @@
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     z-index: 30;
-    box-shadow:
-      0 0 22px rgba(0, 229, 255, 0.28),
-      inset 0 0 18px rgba(0, 130, 255, 0.12);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.28), inset 0 0 18px rgba(0, 130, 255, 0.12);
   }
   .hud-title {
-    text-align: center;
-    color: #7df9ff;
-    font-size: 12px;
-    font-weight: 900;
-    margin-bottom: 6px;
+    text-align: center; color: #7df9ff;
+    font-size: 12px; font-weight: 900; margin-bottom: 6px;
     text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
   }
   .supporter-row {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 7px;
-    padding: 5px 6px;
-    border-radius: 10px;
+    gap: 7px; padding: 5px 6px; border-radius: 10px;
     margin-bottom: 4px;
     background: rgba(255,255,255,0.05);
     border: 1px solid rgba(255,255,255,0.08);
@@ -57,10 +64,8 @@
   }
   .sup-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .sup-avatar {
-    width: 30px; height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #1e293b;
+    width: 30px; height: 30px; border-radius: 50%;
+    object-fit: cover; background: #1e293b;
     border: 1.5px solid rgba(255,255,255,0.6);
     flex-shrink: 0;
   }
@@ -83,11 +88,8 @@
     color: #9be7ff; padding: 7px 4px; opacity: 0.8;
   }
   .hud-queue {
-    margin-top: 6px;
-    text-align: center;
-    font-size: 10px;
-    font-weight: 800;
-    color: #9be7ff;
+    margin-top: 6px; text-align: center;
+    font-size: 10px; font-weight: 800; color: #9be7ff;
     border-top: 1px solid rgba(255,255,255,0.1);
     padding-top: 5px;
     text-shadow: 0 0 8px rgba(0,229,255,0.5);
@@ -95,14 +97,11 @@
 
   /* ================= حالة الاتصال ================= */
   .status-pill {
-    position: fixed;
-    top: 12px; left: 12px;
+    position: fixed; top: 12px; left: 12px;
     background: rgba(15, 12, 18, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 800;
+    border-radius: 14px; padding: 4px 10px;
+    font-size: 11px; font-weight: 800;
     display: flex; align-items: center; gap: 6px;
     z-index: 90;
   }
@@ -111,20 +110,15 @@
 
   /* ================= أزرار التحكم ================= */
   .controls {
-    position: fixed;
-    bottom: 16px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
     z-index: 200;
   }
   .controls button {
     background: rgba(10, 14, 28, 0.9);
     border: 1px solid rgba(125, 249, 255, 0.35);
-    color: #fff;
-    padding: 9px 15px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
+    color: #fff; padding: 9px 15px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; cursor: pointer;
     transition: transform 0.1s ease, border-color 0.15s ease;
   }
   .controls button:hover { border-color: #7df9ff; }
@@ -137,32 +131,22 @@
 
   /* ================= نافذة ربط الحساب ================= */
   .modal {
-    position: fixed; inset: 0;
-    background: rgba(0, 0, 0, 0.82);
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 300;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+    display: none; align-items: center; justify-content: center;
+    z-index: 300; padding: 16px;
   }
   .modal.open { display: flex; }
   .modal-box {
-    background: #071324;
-    border: 2px solid #7df9ff;
-    border-radius: 16px;
-    width: 100%; max-width: 360px;
-    padding: 18px;
-    display: flex; flex-direction: column; gap: 10px;
+    background: #071324; border: 2px solid #7df9ff;
+    border-radius: 16px; width: 100%; max-width: 360px;
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
     box-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
   }
   .modal-box h3 { color: #7df9ff; text-align: center; font-size: 16px; }
   .modal-box input {
-    background: #020617;
-    border: 1px solid #475569;
-    color: #fff;
-    padding: 10px;
-    border-radius: 10px;
-    font-size: 14px;
-    direction: ltr;
+    background: #020617; border: 1px solid #475569;
+    color: #fff; padding: 10px; border-radius: 10px;
+    font-size: 14px; direction: ltr;
   }
   .modal-actions { display: flex; gap: 8px; }
   .modal-actions button {
@@ -171,14 +155,12 @@
   }
 
   /* ============================================================
-     🎁 التنبيه الأسطوري (45 ثانية)
+     🎁 التنبيه الأسطوري (25 ثانية) — شفاف جزئياً فتظهر اللعبة خلفه
      ============================================================ */
   .alert {
     position: fixed; inset: 0;
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 100;
-    overflow: hidden;
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; overflow: hidden;
   }
   .alert.show { display: flex; }
 
@@ -186,44 +168,35 @@
     position: absolute; inset: 0;
     background:
       radial-gradient(ellipse at 50% 45%,
-        rgba(0, 170, 255, 0.35) 0%,
-        rgba(2, 12, 38, 0.72) 45%,
-        rgba(1, 4, 16, 0.9) 100%);
+        rgba(0, 170, 255, 0.20) 0%,
+        rgba(2, 12, 38, 0.52) 45%,
+        rgba(1, 4, 16, 0.78) 100%);
     animation: bgIn 0.4s ease;
   }
   @keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
 
   .portal {
-    position: absolute;
-    top: 44%; left: 50%;
+    position: absolute; top: 44%; left: 50%;
     width: 100vmin; height: 100vmin;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle,
-        rgba(0, 240, 255, 0.45) 0%,
-        rgba(0, 150, 255, 0.22) 35%,
-        rgba(0, 60, 180, 0.1) 55%,
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle,
+        rgba(0, 240, 255, 0.40) 0%,
+        rgba(0, 150, 255, 0.20) 35%,
+        rgba(0, 60, 180, 0.09) 55%,
         transparent 72%);
-    box-shadow:
-      0 0 90px rgba(0, 220, 255, 0.55),
-      inset 0 0 80px rgba(0, 190, 255, 0.45);
+    box-shadow: 0 0 90px rgba(0, 220, 255, 0.5), inset 0 0 80px rgba(0, 190, 255, 0.4);
     animation: portalPulse 2.6s ease-in-out infinite;
     pointer-events: none;
   }
   .portal::before, .portal::after {
-    content: "";
-    position: absolute; inset: 0;
-    border-radius: 50%;
-    border: 3px dashed rgba(125, 249, 255, 0.55);
-    box-shadow: 0 0 26px rgba(0, 229, 255, 0.6);
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 3px dashed rgba(125, 249, 255, 0.5);
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.55);
     animation: spinSlow 14s linear infinite;
   }
   .portal::after {
-    inset: 9%;
-    border-style: solid;
-    border-color: rgba(179, 136, 255, 0.45);
-    border-width: 2px;
+    inset: 9%; border-style: solid;
+    border-color: rgba(179, 136, 255, 0.42); border-width: 2px;
     animation: spinSlowReverse 10s linear infinite;
   }
   @keyframes spinSlow { to { transform: rotate(360deg); } }
@@ -234,12 +207,10 @@
   }
 
   .core-glow {
-    position: absolute;
-    top: 44%; left: 50%;
-    width: 56vmin; height: 56vmin;
-    transform: translate(-50%, -50%);
+    position: absolute; top: 44%; left: 50%;
+    width: 56vmin; height: 56vmin; transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(0, 229, 255, 0.3) 35%, transparent 70%);
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(0, 229, 255, 0.28) 35%, transparent 70%);
     filter: blur(14px);
     animation: corePulse 2s ease-in-out infinite;
     pointer-events: none;
@@ -249,17 +220,8 @@
     50%      { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
   }
 
-  /* برق */
-  .lightning {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 3;
-  }
-  .bolt {
-    fill: none; stroke-linecap: round; stroke-linejoin: round;
-    stroke-dasharray: 1200; stroke-dashoffset: 1200; opacity: 0;
-  }
+  .lightning { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .bolt { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; opacity: 0; }
   .bolt-1 { stroke: #a8f9ff; stroke-width: 6; animation: strike 2.2s infinite 0.1s; filter: drop-shadow(0 0 10px #00e5ff); }
   .bolt-2 { stroke: #b388ff; stroke-width: 5; animation: strike 2.2s infinite 0.85s; filter: drop-shadow(0 0 9px #b388ff); }
   .bolt-3 { stroke: #ffd45a; stroke-width: 4.5; animation: strike 2.2s infinite 1.4s; filter: drop-shadow(0 0 8px #ffd45a); }
@@ -276,13 +238,8 @@
     97% { opacity: 0; }
   }
 
-  /* جزيئات */
   .sparks { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
-  .spark {
-    position: absolute; bottom: -20px;
-    width: 6px; height: 6px; border-radius: 50%;
-    opacity: 0; animation: rise 3.8s linear infinite;
-  }
+  .spark { position: absolute; bottom: -20px; width: 6px; height: 6px; border-radius: 50%; opacity: 0; animation: rise 3.8s linear infinite; }
   @keyframes rise {
     0% { opacity: 0; transform: translateY(0) scale(0.5); }
     15% { opacity: 1; }
@@ -292,9 +249,8 @@
 
   .alert-content {
     position: relative; z-index: 10;
-    display: flex; flex-direction: column;
-    align-items: center; gap: 15px;
-    padding: 24px; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 15px; padding: 24px; text-align: center;
     animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28);
   }
   @keyframes contentIn {
@@ -314,9 +270,8 @@
   }
 
   .badge {
-    font-size: clamp(13px, 2.4vmin, 17px);
-    font-weight: 900; padding: 6px 22px; border-radius: 999px;
-    color: #071324;
+    font-size: clamp(13px, 2.4vmin, 17px); font-weight: 900;
+    padding: 6px 22px; border-radius: 999px; color: #071324;
     background: linear-gradient(90deg, #ffd45a, #fff2b2, #ff9d00, #ffd45a);
     background-size: 220% 100%;
     animation: badgeShine 2.4s linear infinite, badgePulse 1.8s ease-in-out infinite;
@@ -327,8 +282,8 @@
 
   .avatar-wrap {
     position: relative;
-    width: clamp(160px, 36vmin, 235px);
-    height: clamp(160px, 36vmin, 235px);
+    width: clamp(150px, 34vmin, 220px);
+    height: clamp(150px, 34vmin, 220px);
     display: flex; align-items: center; justify-content: center;
   }
   .avatar-aura {
@@ -379,7 +334,7 @@
   }
 
   .name {
-    font-size: clamp(26px, 6.4vmin, 48px);
+    font-size: clamp(24px, 6vmin, 44px);
     font-weight: 900; letter-spacing: 0.5px;
     max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     background: linear-gradient(90deg, #ffffff, #9be7ff, #ffd45a, #ffffff);
@@ -407,14 +362,12 @@
     text-shadow: 0 0 12px rgba(0,229,255,0.85);
   }
 
-  /* شريط تقدم 45 ثانية */
+  /* شريط تقدم 25 ثانية */
   .alert-footer {
-    position: fixed;
-    left: 50%; bottom: 18px;
+    position: fixed; left: 50%; bottom: 18px;
     transform: translateX(-50%);
     width: min(82vw, 540px);
-    z-index: 12;
-    text-align: center;
+    z-index: 12; text-align: center;
   }
   .alert-progress {
     height: 9px; border-radius: 999px;
@@ -434,8 +387,7 @@
     margin-top: 7px;
     display: flex; align-items: center; justify-content: center;
     gap: 12px; flex-wrap: wrap;
-    font-size: 12px; font-weight: 900;
-    color: #9be7ff;
+    font-size: 12px; font-weight: 900; color: #9be7ff;
     text-shadow: 0 0 10px rgba(0,229,255,0.7);
   }
   .alert-meta b { color: #ffd45a; }
@@ -444,11 +396,14 @@
 <body>
 
 <!-- ============================================================
-     🎮 واجهة اللعبة الحية (Canvas مستمر)
+     🚀 اللعبة الحية (Canvas — تعمل بلا توقف)
      ============================================================ -->
 <div id="gameStage">
   <canvas id="gameCanvas"></canvas>
 </div>
+
+<!-- نقاط اللعبة -->
+<div class="game-hud" id="gameHud">⭐ النقاط: 0 • 🚀 المستوى 1</div>
 
 <!-- ============================================================
      🏆 لوحة تحدي الداعمين
@@ -488,7 +443,7 @@
 </div>
 
 <!-- ============================================================
-     🎁 التنبيه الأسطوري (45 ثانية)
+     🎁 التنبيه الأسطوري (25 ثانية)
      ============================================================ -->
 <div class="alert" id="alert">
   <div class="alert-bg"></div>
@@ -526,7 +481,7 @@
   <div class="alert-footer">
     <div class="alert-progress"><div id="alertProgressFill"></div></div>
     <div class="alert-meta">
-      <span id="alertCountdown">⏳ 45 ث</span>
+      <span id="alertCountdown">⏳ 25 ث</span>
       <span>•</span>
       <span id="queueInfo">لا يوجد في الانتظار</span>
     </div>
@@ -548,7 +503,7 @@ let soundOn = true;
 let lastSeq = null;
 let lastEventId = null;
 
-const ALERT_DURATION = 45000;   // ⏱️ 45 ثانية لكل داعم
+const ALERT_DURATION = 25000;   // ⏱️ 25 ثانية لكل داعم
 const MAX_QUEUE = 80;
 
 let alertQueue = [];
@@ -628,8 +583,14 @@ function setAvatar(imgEl, url, name) {
   }
 }
 
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
 /* ============================================================
-   🏆 لوحة تحدي الداعمين (أكثر داعم + المنافس التالي)
+   🏆 لوحة تحدي الداعمين
    ============================================================ */
 let lastLeaderboardSig = '';
 
@@ -699,7 +660,7 @@ function renderTopSupporters(top) {
 }
 
 /* ============================================================
-   🎁 إدارة طابور التنبيهات (كل تنبيه 45 ثانية)
+   🎁 إدارة طابور التنبيهات (كل تنبيه 25 ثانية)
    ============================================================ */
 function updateQueueInfo() {
   const n = alertQueue.length;
@@ -713,12 +674,6 @@ function updateQueueInfo() {
       queueInfo.textContent = 'لا يوجد في الانتظار';
     }
   }
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[s]));
 }
 
 function enqueueAlert(ev) {
@@ -761,10 +716,11 @@ function showAlert(ev) {
   alertEl.classList.add('shake');
 
   playAlertSound();
+  spawnComet(ev);   // ☄️ مذنّب بصورة الداعم يعبر داخل اللعبة
 
   alertStartTs = performance.now();
   alertProgressFill.style.width = '100%';
-  alertCountdown.textContent = '⏳ 45 ث';
+  alertCountdown.textContent = '⏳ 25 ث';
 
   clearInterval(alertTickTimer);
   alertTickTimer = setInterval(updateAlertProgress, 200);
@@ -787,12 +743,11 @@ function finishAlert() {
   alertEl.classList.remove('show', 'shake');
   alertActive = false;
   updateQueueInfo();
-  // ننتظر جزء بسيط ثم ننتقل للداعم التالي
   setTimeout(processQueue, 120);
 }
 
 /* ============================================================
-   🔊 صوت التنبيه (رعد + شيمر صاعد)
+   🔊 صوت التنبيه (رعد + شيمر)
    ============================================================ */
 function playAlertSound() {
   if (!soundOn) return;
@@ -800,7 +755,6 @@ function playAlertSound() {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const t0 = ctx.currentTime;
 
-    // ضربة رعد (Noise)
     const bufferSize = ctx.sampleRate * 0.5;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -820,7 +774,6 @@ function playAlertSound() {
     noise.start(t0);
     noise.stop(t0 + 0.55);
 
-    // باص
     const bass = ctx.createOscillator();
     const bGain = ctx.createGain();
     bass.type = 'sine';
@@ -832,7 +785,6 @@ function playAlertSound() {
     bass.start(t0);
     bass.stop(t0 + 0.65);
 
-    // شيمر صاعد
     const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
     notes.forEach((f, i) => {
       const osc = ctx.createOscillator();
@@ -851,21 +803,37 @@ function playAlertSound() {
 }
 
 /* ============================================================
-   🎮 اللعبة الحية (Canvas لا يتوقف)
+   🚀 اللعبة: Space Runner (تلقائية — لا تتوقف أبداً)
    ============================================================ */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const gameHudEl = document.getElementById('gameHud');
 
 let W = 0, H = 0, DPR = 1;
-let particles = [];
-let orbs = [];
-let bolt = null;
-let nextBoltAt = 2;
-let lastFrameTs = 0;
+let lastTs = 0;
+let gameTime = 0;
 
-const COLORS = ['#7df9ff', '#b388ff', '#ffd45a', '#ffffff', '#ff4d6d'];
+let score = 0;
+let level = 1;
+let shake = 0;
+let hudDirty = true;
+let hudLast = 0;
 
-function resizeCanvas() {
+const player = { x: 0, y: 0, r: 24, vx: 0, invuln: 0 };
+
+let obstacles = [];
+let coins = [];
+let fx = [];
+let stars = [];
+let comets = [];
+
+let obsTimer = 0;
+let coinTimer = 0;
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth;
   H = window.innerHeight;
@@ -874,204 +842,480 @@ function resizeCanvas() {
   canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  initGameObjects();
-}
 
-function initGameObjects() {
-  const count = Math.min(120, Math.max(60, Math.floor((W * H) / 16000)));
-  particles = [];
-  for (let i = 0; i < count; i++) {
-    particles.push({
+  player.y = H * 0.80;
+  player.r = Math.max(20, Math.min(30, Math.min(W, H) * 0.035));
+  if (player.x === 0) player.x = W / 2;
+  player.x = clamp(player.x, player.r + 8, W - player.r - 8);
+
+  stars = [];
+  const sc = Math.min(140, Math.max(70, Math.floor((W * H) / 14000)));
+  for (let i = 0; i < sc; i++) {
+    stars.push({
       x: Math.random() * W,
       y: Math.random() * H,
-      speed: 12 + Math.random() * 55,
-      size: 1 + Math.random() * 2.8,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      alpha: 0.35 + Math.random() * 0.6,
-      twinkle: Math.random() * Math.PI * 2,
-      twinkleSpeed: 0.8 + Math.random() * 2.2
+      r: 0.6 + Math.random() * 1.6,
+      a: 0.25 + Math.random() * 0.6,
+      tw: Math.random() * Math.PI * 2,
+      sp: 0.6 + Math.random() * 1.8
     });
   }
+}
+window.addEventListener('resize', resize);
+resize();
 
-  orbs = [];
-  const orbCount = 7;
-  for (let i = 0; i < orbCount; i++) {
-    orbs.push({
-      angle: Math.random() * Math.PI * 2,
-      radius: 0.16 + Math.random() * 0.22,
-      speed: (0.25 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1),
-      size: 4 + Math.random() * 6,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      phase: Math.random() * Math.PI * 2
+function spawnObstacle() {
+  const r = rand(16, 30);
+  obstacles.push({
+    x: rand(r + 10, W - r - 10),
+    y: -r - 10,
+    r,
+    speed: rand(0.9, 1.25),
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: rand(-1.8, 1.8),
+    points: 5 + Math.floor(Math.random() * 3),
+    seed: Math.random() * 100
+  });
+}
+
+function spawnCoin() {
+  const r = rand(9, 13);
+  coins.push({
+    x: rand(r + 14, W - r - 14),
+    y: -r - 10,
+    r,
+    speed: rand(0.85, 1.05),
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+function spawnExplosion(x, y, color, count, power) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const sp = rand(40, 260) * power;
+    fx.push({
+      x, y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp,
+      r: rand(2, 5),
+      life: rand(0.4, 0.9),
+      maxLife: 0.9,
+      color
     });
   }
 }
 
-function spawnBolt(t) {
-  const startX = Math.random() * W;
-  const segments = [];
-  let x = startX;
-  let y = -20;
-  const steps = 10;
-  for (let i = 0; i < steps; i++) {
-    x += (Math.random() - 0.5) * Math.min(W * 0.14, 100);
-    y += (H + 40) / steps;
-    segments.push({ x, y });
-  }
-  bolt = {
-    segments,
-    life: 0.38,
-    maxLife: 0.38,
-    color: Math.random() < 0.5 ? '#7df9ff' : '#b388ff'
-  };
-  nextBoltAt = t + 1.3 + Math.random() * 2.2;
+function spawnComet(ev) {
+  const fromLeft = Math.random() < 0.5;
+  const y = rand(H * 0.16, H * 0.55);
+  const speed = rand(260, 420);
+  const img = new Image();
+  const url = ev.avatar || '';
+  if (url && /^https?:\/\//i.test(url)) img.src = url;
+
+  comets.push({
+    x: fromLeft ? -70 : W + 70,
+    y,
+    vx: fromLeft ? speed : -speed,
+    life: 5.0,
+    maxLife: 5.0,
+    size: 34,
+    img,
+    name: ev.user || 'داعم',
+    fallbackColor: ['#7df9ff', '#b388ff', '#ffd45a', '#ff4d6d'][Math.floor(Math.random() * 4)]
+  });
 }
 
-function drawGame(ts) {
-  const dt = lastFrameTs ? Math.min(0.05, (ts - lastFrameTs) / 1000) : 0.016;
-  lastFrameTs = ts;
-  const t = ts / 1000;
+function updateGame(dt) {
+  gameTime += dt;
 
-  const cx = W / 2;
-  const cy = H * 0.44;
-  const maxR = Math.max(W, H) * 0.82;
+  level = 1 + Math.floor(score / 12);
+  const baseSpeed = 130 + level * 20;
 
-  // خلفية متوهجة
-  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
-  bg.addColorStop(0, 'rgba(0, 130, 240, 0.55)');
-  bg.addColorStop(0.24, 'rgba(0, 70, 170, 0.5)');
-  bg.addColorStop(0.55, 'rgba(3, 12, 38, 0.96)');
-  bg.addColorStop(1, '#01040f');
+  obsTimer -= dt;
+  if (obsTimer <= 0) {
+    obsTimer = Math.max(0.32, 1.05 - level * 0.055) * rand(0.75, 1.3);
+    spawnObstacle();
+  }
+  coinTimer -= dt;
+  if (coinTimer <= 0) {
+    coinTimer = rand(0.7, 1.5);
+    spawnCoin();
+  }
+
+  /* ---- AI الطيار التلقائي ---- */
+  let steer = 0;
+
+  let bestCoin = null;
+  let bestD = 1e9;
+  for (const c of coins) {
+    const dy = player.y - c.y;
+    if (dy > -380 && dy < 30) {
+      const d = Math.abs(c.x - player.x) + Math.abs(dy) * 0.6;
+      if (d < bestD) { bestD = d; bestCoin = c; }
+    }
+  }
+  if (bestCoin) steer += Math.sign(bestCoin.x - player.x) * 0.75;
+
+  for (const o of obstacles) {
+    const dy = player.y - o.y;
+    if (dy > -40 && dy < 330) {
+      const dx = o.x - player.x;
+      const danger = 150;
+      if (Math.abs(dx) < danger) {
+        const f = (danger - Math.abs(dx)) / danger;
+        steer += -Math.sign(dx) * f * 2.6;
+      }
+    }
+  }
+
+  if (player.x < player.r + 40) steer += 0.9;
+  if (player.x > W - player.r - 40) steer -= 0.9;
+
+  const maxV = 520 + level * 18;
+  const desired = clamp(steer * 520, -maxV, maxV);
+  player.vx += (desired - player.vx) * Math.min(1, dt * 7.5);
+  player.x += player.vx * dt;
+  player.x = clamp(player.x, player.r + 6, W - player.r - 6);
+
+  if (player.invuln > 0) player.invuln -= dt;
+
+  /* ---- صخور ---- */
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    o.y += baseSpeed * o.speed * dt;
+    o.rot += o.rotSpeed * dt;
+
+    const dx = o.x - player.x;
+    const dy = o.y - player.y;
+    const rr = o.r + player.r - 7;
+    if (dx * dx + dy * dy < rr * rr) {
+      if (player.invuln <= 0) {
+        player.invuln = 1.5;
+        score = Math.max(0, score - 4);
+        shake = 16;
+        spawnExplosion(o.x, o.y, '#ff4d6d', 22, 1.1);
+        spawnExplosion(player.x, player.y, '#7df9ff', 14, 0.9);
+        hudDirty = true;
+      }
+      obstacles.splice(i, 1);
+      continue;
+    }
+
+    if (o.y - o.r > H + 30) obstacles.splice(i, 1);
+  }
+
+  /* ---- جواهر ---- */
+  for (let i = coins.length - 1; i >= 0; i--) {
+    const c = coins[i];
+    c.y += baseSpeed * c.speed * dt;
+    c.phase += dt * 5;
+
+    const dx = c.x - player.x;
+    const dy = c.y - player.y;
+    const rr = c.r + player.r + 4;
+    if (dx * dx + dy * dy < rr * rr) {
+      score += 1;
+      hudDirty = true;
+      spawnExplosion(c.x, c.y, '#ffd45a', 8, 0.55);
+      coins.splice(i, 1);
+      continue;
+    }
+
+    if (c.y - c.r > H + 30) coins.splice(i, 1);
+  }
+
+  /* ---- جزيئات ---- */
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const p = fx[i];
+    p.life -= dt;
+    if (p.life <= 0) { fx.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= Math.pow(0.25, dt);
+    p.vy *= Math.pow(0.25, dt);
+  }
+
+  /* ---- مذنبات الداعمين ---- */
+  for (let i = comets.length - 1; i >= 0; i--) {
+    const c = comets[i];
+    c.life -= dt;
+    c.x += c.vx * dt;
+    if (c.life <= 0 || c.x < -140 || c.x > W + 140) comets.splice(i, 1);
+  }
+
+  if (shake > 0) shake = Math.max(0, shake - dt * 46);
+
+  hudLast += dt;
+  if (hudDirty && hudLast > 0.25) {
+    hudLast = 0;
+    hudDirty = false;
+    gameHudEl.textContent = `⭐ النقاط: ${score} • 🚀 المستوى ${level}`;
+  }
+}
+
+function drawPlayer() {
+  const { x, y, r } = player;
+  const blink = player.invuln > 0 && Math.floor(player.invuln * 12) % 2 === 0;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = blink ? 0.35 : 1;
+
+  const flameLen = r * (1.4 + Math.sin(gameTime * 22) * 0.25);
+  const fg = ctx.createLinearGradient(0, r * 0.6, 0, r * 0.6 + flameLen);
+  fg.addColorStop(0, 'rgba(0,229,255,0.95)');
+  fg.addColorStop(1, 'rgba(0,80,255,0)');
+  ctx.fillStyle = fg;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.45, r * 0.55);
+  ctx.lineTo(0, r * 0.55 + flameLen);
+  ctx.lineTo(r * 0.45, r * 0.55);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.shadowColor = '#00e5ff';
+  ctx.shadowBlur = 26;
+  const bodyGrad = ctx.createLinearGradient(0, -r, 0, r);
+  bodyGrad.addColorStop(0, '#ffffff');
+  bodyGrad.addColorStop(0.45, '#7df9ff');
+  bodyGrad.addColorStop(1, '#1f6bff');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.15);
+  ctx.quadraticCurveTo(r * 0.95, r * 0.35, 0, r * 0.75);
+  ctx.quadraticCurveTo(-r * 0.95, r * 0.35, 0, -r * 1.15);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#071324';
+  ctx.beginPath();
+  ctx.ellipse(0, -r * 0.25, r * 0.32, r * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(125,249,255,0.9)';
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.08, -r * 0.38, r * 0.12, r * 0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (player.invuln > 0) {
+    ctx.strokeStyle = `rgba(0,229,255,${0.3 + 0.5 * Math.abs(Math.sin(gameTime * 8))})`;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+function drawGame(t) {
+  ctx.save();
+
+  if (shake > 0) {
+    const s = shake * 0.5;
+    ctx.translate(rand(-s, s), rand(-s, s));
+  }
+
+  const cx = W / 2, cy = H * 0.45;
+  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.85);
+  bg.addColorStop(0, 'rgba(0, 110, 220, 0.55)');
+  bg.addColorStop(0.3, 'rgba(4, 22, 70, 0.92)');
+  bg.addColorStop(0.7, 'rgba(1, 8, 26, 1)');
+  bg.addColorStop(1, '#000');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(-20, -20, W + 40, H + 40);
 
-  // دوائر زخرفية خلفية
   ctx.save();
   ctx.translate(cx, cy);
   for (let i = 0; i < 3; i++) {
-    const r = Math.min(W, H) * (0.17 + i * 0.11) + Math.sin(t * 0.8 + i) * 9;
+    const r = Math.min(W, H) * (0.22 + i * 0.13) + Math.sin(t * 0.9 + i) * 8;
     ctx.save();
-    ctx.rotate(t * (i % 2 === 0 ? 0.35 : -0.35) + i * 1.7);
+    ctx.rotate(t * (i % 2 === 0 ? 0.25 : -0.25) + i * 1.4);
     ctx.beginPath();
-    ctx.setLineDash([18, 16]);
-    ctx.lineWidth = 3 - i * 0.6;
-    ctx.strokeStyle = i === 0 ? 'rgba(125,249,255,0.55)' : i === 1 ? 'rgba(179,136,255,0.45)' : 'rgba(255,212,90,0.4)';
+    ctx.setLineDash([16, 14]);
+    ctx.lineWidth = 2.5 - i * 0.5;
+    ctx.strokeStyle = ['rgba(125,249,255,0.35)', 'rgba(179,136,255,0.28)', 'rgba(255,212,90,0.25)'][i];
     ctx.shadowColor = ctx.strokeStyle;
-    ctx.shadowBlur = 22;
+    ctx.shadowBlur = 18;
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
   ctx.restore();
 
-  // نبضة المركز
-  const pulse = 1 + Math.sin(t * 3.1) * 0.08;
-  const coreR = Math.min(W, H) * 0.3 * pulse;
-  const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-  cg.addColorStop(0, 'rgba(200, 250, 255, 0.85)');
-  cg.addColorStop(0.28, 'rgba(0, 215, 255, 0.45)');
-  cg.addColorStop(1, 'rgba(0, 70, 180, 0)');
-  ctx.fillStyle = cg;
-  ctx.beginPath();
-  ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-  ctx.fill();
-
-  // جزيئات صاعدة
-  for (const p of particles) {
-    p.y -= p.speed * dt;
-    if (p.y < -12) {
-      p.y = H + 12;
-      p.x = Math.random() * W;
-    }
-    p.twinkle += p.twinkleSpeed * dt;
-    const a = p.alpha * (0.55 + 0.45 * Math.sin(p.twinkle));
+  for (const s of stars) {
+    const a = s.a * (0.55 + 0.45 * Math.sin(t * s.sp + s.tw));
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#cfefff';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  // كرات مدارية
-  for (const o of orbs) {
-    o.angle += o.speed * dt;
-    const r = Math.min(W, H) * o.radius;
-    const x = cx + Math.cos(o.angle) * r;
-    const y = cy + Math.sin(o.angle) * r * 0.82;
-    const glow = 0.7 + 0.3 * Math.sin(t * 2 + o.phase);
-    ctx.save();
-    ctx.globalAlpha = 0.9;
-    ctx.fillStyle = o.color;
-    ctx.shadowColor = o.color;
-    ctx.shadowBlur = 26 * glow;
+  ctx.save();
+  ctx.globalAlpha = 0.09;
+  ctx.strokeStyle = '#7df9ff';
+  ctx.lineWidth = 1;
+  const gridGap = 120;
+  const off = (gameTime * 90) % gridGap;
+  for (let y = -gridGap + off; y < H + gridGap; y += gridGap) {
     ctx.beginPath();
-    ctx.arc(x, y, o.size * glow, 0, Math.PI * 2);
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  for (const c of coins) {
+    const pulse = 1 + Math.sin(c.phase) * 0.12;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.phase * 0.5);
+    ctx.fillStyle = '#ffd45a';
+    ctx.shadowColor = '#ffd45a';
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    ctx.moveTo(0, -c.r * 1.25 * pulse);
+    ctx.lineTo(c.r * 1.05 * pulse, 0);
+    ctx.lineTo(0, c.r * 1.25 * pulse);
+    ctx.lineTo(-c.r * 1.05 * pulse, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#fff7cc';
+    ctx.beginPath();
+    ctx.moveTo(0, -c.r * 0.55 * pulse);
+    ctx.lineTo(c.r * 0.45 * pulse, 0);
+    ctx.lineTo(0, c.r * 0.55 * pulse);
+    ctx.lineTo(-c.r * 0.45 * pulse, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (const o of obstacles) {
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.rot);
+    const grad = ctx.createRadialGradient(0, 0, o.r * 0.2, 0, 0, o.r * 1.1);
+    grad.addColorStop(0, '#ffb199');
+    grad.addColorStop(0.55, '#ff5f5f');
+    grad.addColorStop(1, '#7a0f2b');
+    ctx.fillStyle = grad;
+    ctx.shadowColor = '#ff4d6d';
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    for (let i = 0; i < o.points; i++) {
+      const ang = (i / o.points) * Math.PI * 2;
+      const rr = o.r * (0.82 + 0.25 * Math.sin(o.seed + i * 2.1));
+      const x = Math.cos(ang) * rr;
+      const y = Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---- مذنبات الداعمين (صورهم داخل اللعبة) ---- */
+  for (const c of comets) {
+    const a = Math.min(1, c.life / 0.8);
+    const dir = Math.sign(c.vx) || 1;
+
+    ctx.save();
+    ctx.globalAlpha = 0.5 * a;
+    const trailLen = 150;
+    const grad = ctx.createLinearGradient(c.x, c.y, c.x - dir * trailLen, c.y);
+    grad.addColorStop(0, c.fallbackColor);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y - c.size * 0.6);
+    ctx.lineTo(c.x - dir * trailLen, c.y);
+    ctx.lineTo(c.x, c.y + c.size * 0.6);
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    // خط طاقة خفيف نحو المركز
     ctx.save();
-    ctx.globalAlpha = 0.13;
-    ctx.strokeStyle = o.color;
-    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = a;
+    ctx.translate(c.x, c.y);
+    ctx.shadowColor = c.fallbackColor;
+    ctx.shadowBlur = 26;
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(cx, cy);
+    ctx.arc(0, 0, c.size, 0, Math.PI * 2);
+    ctx.fillStyle = c.fallbackColor;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, c.size - 3, 0, Math.PI * 2);
+    ctx.clip();
+    if (c.img && c.img.complete && c.img.naturalWidth > 0) {
+      const s = Math.max((c.size * 2 - 6) / c.img.naturalWidth, (c.size * 2 - 6) / c.img.naturalHeight);
+      const w = c.img.naturalWidth * s;
+      const h = c.img.naturalHeight * s;
+      ctx.drawImage(c.img, -w / 2, -h / 2, w, h);
+    } else {
+      ctx.fillStyle = '#071324';
+      ctx.fillRect(-c.size, -c.size, c.size * 2, c.size * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.floor(c.size * 0.9)}px Segoe UI, Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((c.name || '?').trim().charAt(0).toUpperCase(), 0, 2);
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, c.size, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
   }
 
-  // برق عشوائي
-  if (t > nextBoltAt) spawnBolt(t);
-  if (bolt) {
-    bolt.life -= dt;
-    if (bolt.life <= 0) {
-      bolt = null;
-    } else {
-      const a = Math.max(0, bolt.life / bolt.maxLife);
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = bolt.color;
-      ctx.lineWidth = 3.5;
-      ctx.shadowColor = bolt.color;
-      ctx.shadowBlur = 28;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(bolt.segments[0].x, -20);
-      for (let i = 1; i < bolt.segments.length; i++) {
-        ctx.lineTo(bolt.segments[i].x, bolt.segments[i].y);
-      }
-      ctx.stroke();
-      // قلب أبيض
-      ctx.globalAlpha = a * 0.8;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.4;
-      ctx.shadowBlur = 18;
-      ctx.stroke();
-      ctx.restore();
-    }
+  for (const p of fx) {
+    const a = clamp(p.life / p.maxLife, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * a), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
-  requestAnimationFrame(drawGame);
+  drawPlayer();
+  ctx.restore();
 }
 
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-requestAnimationFrame(drawGame);
+function frame(ts) {
+  if (!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (dt > 0.05) dt = 0.05;
+
+  updateGame(dt);
+  drawGame(ts / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 
 /* ============================================================
    📡 Polling من السيرفر
    ============================================================ */
 function updateStatus(status) {
   if (!status) return;
-  if (status.username) {
-    userBtn.textContent = `🔗 @${status.username}`;
-  }
+  if (status.username) userBtn.textContent = `🔗 @${status.username}`;
   if (status.connected) {
     statusText.textContent = `متصل @${status.username || ''}`;
     statusDot.classList.add('online');
@@ -1136,7 +1380,6 @@ async function testAlert() {
 }
 
 function testQueue() {
-  // نرسل 3 تنبيهات لتجربة الطابور (كل واحد 45 ثانية)
   testAlert();
   setTimeout(testAlert, 250);
   setTimeout(testAlert, 500);
