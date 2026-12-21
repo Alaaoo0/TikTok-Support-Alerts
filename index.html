@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>تنبيهات الداعمين — Support Alerts</title>
+<title>تنبيهات الداعمين الأسطورية — Epic Support Alerts</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; width: 100%; overflow: hidden; background: transparent; color: #fff; }
 
   /* ============================================================
-     🎁 حاوية التنبيه الرئيسية
+     🎁 الحاوية الرئيسية للتنبيه (ملء الشاشة)
      ============================================================ */
   .alert {
     position: fixed; inset: 0;
@@ -20,206 +20,335 @@
   }
   .alert.show { display: flex; }
 
-  /* خلفية كونية + توهج أزرق */
-  .alert-bg {
+  /* ================= خلفية الكون / البوابة الزرقاء ================= */
+  .cosmic-bg {
     position: absolute; inset: 0;
     background:
-      radial-gradient(ellipse at 50% 42%,
-        rgba(0, 130, 255, 0.45) 0%,
-        rgba(8, 20, 60, 0.94) 42%,
-        rgba(2, 6, 23, 0.99) 70%,
+      radial-gradient(circle at 50% 45%,
+        rgba(0, 225, 255, 0.65) 0%,
+        rgba(0, 110, 255, 0.42) 18%,
+        rgba(6, 22, 65, 0.95) 46%,
+        rgba(2, 6, 20, 0.99) 72%,
         #000 100%);
     animation: bgIn 0.4s ease;
   }
   @keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
 
-  .alert-glow {
+  /* نجوم / غبار كوني يدور ببطء */
+  .nebula-spin {
     position: absolute;
-    top: 42%; left: 50%;
-    width: 90vmin; height: 90vmin;
+    top: 50%; left: 50%;
+    width: 170vmax; height: 170vmax;
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(0, 229, 255, 0.4), transparent 62%);
-    filter: blur(24px);
-    animation: pulseGlow 2.4s ease-in-out infinite;
+    background:
+      conic-gradient(from 0deg,
+        transparent 0deg,
+        rgba(0, 229, 255, 0.08) 40deg,
+        rgba(130, 80, 255, 0.12) 90deg,
+        transparent 140deg,
+        rgba(0, 180, 255, 0.1) 220deg,
+        rgba(255, 212, 90, 0.06) 290deg,
+        transparent 360deg);
+    filter: blur(28px);
+    animation: spinSlow 26s linear infinite;
     pointer-events: none;
   }
-  @keyframes pulseGlow {
-    0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
-    50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.08); }
+  .nebula-spin.reverse {
+    width: 140vmax; height: 140vmax;
+    animation: spinSlowReverse 20s linear infinite;
+    opacity: 0.75;
+  }
+  @keyframes spinSlow { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @keyframes spinSlowReverse { to { transform: translate(-50%, -50%) rotate(-360deg); } }
+
+  /* بوابة الطاقة الدوارة خلف صورة الداعم (مثل صورة OXY بالبث) */
+  .portal {
+    position: absolute;
+    top: 44%; left: 50%;
+    width: 105vmin; height: 105vmin;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle,
+        rgba(0, 240, 255, 0.55) 0%,
+        rgba(0, 150, 255, 0.28) 35%,
+        rgba(0, 60, 180, 0.12) 55%,
+        transparent 72%);
+    box-shadow:
+      0 0 90px rgba(0, 220, 255, 0.65),
+      inset 0 0 80px rgba(0, 190, 255, 0.55);
+    animation: portalPulse 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .portal::before, .portal::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 3px dashed rgba(125, 249, 255, 0.55);
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.65);
+    animation: spinSlow 14s linear infinite;
+  }
+  .portal::after {
+    inset: 9%;
+    border-style: solid;
+    border-color: rgba(179, 136, 255, 0.45);
+    border-width: 2px;
+    animation: spinSlowReverse 10s linear infinite;
+  }
+  @keyframes portalPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.85; }
+    50%      { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
   }
 
-  /* برق SVG متحرك */
+  /* هالة مركزية قوية */
+  .core-glow {
+    position: absolute;
+    top: 44%; left: 50%;
+    width: 58vmin; height: 58vmin;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(0, 229, 255, 0.35) 35%, transparent 70%);
+    filter: blur(14px);
+    animation: corePulse 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes corePulse {
+    0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.94); }
+    50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.1); }
+  }
+
+  /* ================= ⚡ البرق المتحرك ================= */
   .lightning {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
     pointer-events: none;
+    z-index: 3;
   }
-  .bolt { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-  .bolt-1 { stroke: #7df9ff; stroke-width: 5;   animation: flash 2.4s infinite; animation-delay: 0.1s; filter: drop-shadow(0 0 6px #7df9ff); }
-  .bolt-2 { stroke: #b388ff; stroke-width: 4;   animation: flash 2.4s infinite; animation-delay: 0.9s; filter: drop-shadow(0 0 6px #b388ff); }
-  .bolt-3 { stroke: #ffd45a; stroke-width: 3.5; animation: flash 2.4s infinite; animation-delay: 1.4s; filter: drop-shadow(0 0 5px #ffd45a); }
-  .bolt-4 { stroke: #7df9ff; stroke-width: 4.5; animation: flash 2.4s infinite; animation-delay: 0.5s; filter: drop-shadow(0 0 6px #7df9ff); }
-  .bolt-5 { stroke: #ff4d6d; stroke-width: 3.5; animation: flash 2.4s infinite; animation-delay: 1.9s; filter: drop-shadow(0 0 5px #ff4d6d); }
-  @keyframes flash {
-    0%, 88%, 100% { opacity: 0; }
-    90% { opacity: 1; }
-    92% { opacity: 0.25; }
-    94% { opacity: 0.9; }
-    96% { opacity: 0.15; }
-    98% { opacity: 0.55; }
+  .bolt {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    opacity: 0;
+  }
+  .bolt-1 { stroke: #a8f9ff; stroke-width: 6;   animation: strike 2.2s infinite 0.1s; filter: drop-shadow(0 0 10px #00e5ff); }
+  .bolt-2 { stroke: #b388ff; stroke-width: 5;   animation: strike 2.2s infinite 0.85s; filter: drop-shadow(0 0 9px #b388ff); }
+  .bolt-3 { stroke: #ffd45a; stroke-width: 4.5; animation: strike 2.2s infinite 1.4s; filter: drop-shadow(0 0 8px #ffd45a); }
+  .bolt-4 { stroke: #7df9ff; stroke-width: 5.5; animation: strike 2.2s infinite 0.5s; filter: drop-shadow(0 0 10px #7df9ff); }
+  .bolt-5 { stroke: #ff4d6d; stroke-width: 4;   animation: strike 2.2s infinite 1.75s; filter: drop-shadow(0 0 8px #ff4d6d); }
+  .bolt-6 { stroke: #ffffff; stroke-width: 2.5; animation: strike 2.2s infinite 1.05s; filter: drop-shadow(0 0 12px #ffffff); }
+  @keyframes strike {
+    0%, 86%, 100% { opacity: 0; stroke-dashoffset: 1200; }
+    87% { opacity: 1; stroke-dashoffset: 0; }
+    89% { opacity: 0.3; }
+    91% { opacity: 0.95; stroke-dashoffset: 0; }
+    93% { opacity: 0.15; }
+    95% { opacity: 0.7; }
+    97% { opacity: 0; }
   }
 
-  /* محتوى التنبيه */
+  /* ================= ✨ جزيئات طاقة صاعدة ================= */
+  .sparks {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    overflow: hidden;
+  }
+  .spark {
+    position: absolute;
+    bottom: -20px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #7df9ff;
+    box-shadow: 0 0 12px 3px rgba(0, 229, 255, 0.85);
+    opacity: 0;
+    animation: rise 3.8s linear infinite;
+  }
+  @keyframes rise {
+    0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+    15%  { opacity: 1; }
+    85%  { opacity: 0.85; }
+    100% { opacity: 0; transform: translateY(-115vh) scale(1.2); }
+  }
+
+  /* ================= محتوى التنبيه المركزي ================= */
   .alert-content {
-    position: relative; z-index: 5;
-    display: flex; flex-direction: column;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 16px;
-    padding: 26px;
+    padding: 24px;
     text-align: center;
-    animation: contentIn 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+    animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28);
   }
   @keyframes contentIn {
-    0%   { opacity: 0; transform: scale(0.5) translateY(30px); }
-    70%  { opacity: 1; transform: scale(1.06) translateY(-4px); }
+    0%   { opacity: 0; transform: scale(0.45) translateY(36px); }
+    68%  { opacity: 1; transform: scale(1.07) translateY(-5px); }
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
-
   .alert.shake .alert-content {
     animation:
-      contentIn 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.28),
-      shake 0.5s ease 0.15s;
+      contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28),
+      quake 0.55s ease 0.18s;
   }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-6px) rotate(-1deg); }
-    40% { transform: translateX(6px) rotate(1deg); }
-    60% { transform: translateX(-4px); }
-    80% { transform: translateX(4px); }
+  @keyframes quake {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    20% { transform: translate(-6px, 3px) rotate(-1deg); }
+    40% { transform: translate(6px, -3px) rotate(1deg); }
+    60% { transform: translate(-4px, 2px); }
+    80% { transform: translate(4px, -2px); }
   }
 
-  /* شارة "داعم مميز" */
+  /* شارة داعم مميز */
   .badge {
-    font-size: clamp(14px, 2.6vmin, 18px);
+    font-size: clamp(13px, 2.4vmin, 17px);
     font-weight: 900;
-    letter-spacing: 0.4px;
-    padding: 6px 20px;
+    padding: 6px 22px;
     border-radius: 999px;
-    color: #1a1014;
-    background: linear-gradient(90deg, #ffd45a, #ff9d00, #ffd45a);
+    color: #071324;
+    background: linear-gradient(90deg, #ffd45a, #fff2b2, #ff9d00, #ffd45a);
+    background-size: 220% 100%;
+    animation: badgeShine 2.4s linear infinite, badgePulse 1.8s ease-in-out infinite;
     box-shadow:
-      0 0 22px rgba(255, 212, 90, 0.9),
-      0 0 42px rgba(255, 130, 0, 0.5);
-    animation: badgePulse 1.6s ease-in-out infinite;
+      0 0 24px rgba(255, 212, 90, 0.95),
+      0 0 48px rgba(255, 140, 0, 0.55);
   }
-  @keyframes badgePulse {
-    0%, 100% { transform: scale(1); }
-    50%      { transform: scale(1.05); }
-  }
+  @keyframes badgeShine { to { background-position: -220% 0; } }
+  @keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
-  /* صورة الداعم + الحلقات الدوارة + التوهج */
+  /* ================= صورة الداعم + الحلقات الدوارة ================= */
   .avatar-wrap {
     position: relative;
-    width: clamp(150px, 36vmin, 230px);
-    height: clamp(150px, 36vmin, 230px);
+    width: clamp(165px, 38vmin, 250px);
+    height: clamp(165px, 38vmin, 250px);
     display: flex; align-items: center; justify-content: center;
   }
 
-  .avatar-glow {
-    position: absolute; inset: -20%;
+  /* هالة خلف الصورة */
+  .avatar-aura {
+    position: absolute; inset: -22%;
     border-radius: 50%;
     background: radial-gradient(circle,
-      rgba(0, 229, 255, 0.7) 0%,
-      rgba(179, 136, 255, 0.3) 45%,
+      rgba(0, 229, 255, 0.85) 0%,
+      rgba(100, 140, 255, 0.4) 42%,
       transparent 70%);
-    filter: blur(16px);
-    animation: glowPulse 2.2s ease-in-out infinite;
+    filter: blur(18px);
+    animation: auraPulse 2.2s ease-in-out infinite;
     pointer-events: none;
   }
-  @keyframes glowPulse {
-    0%, 100% { opacity: 0.6; transform: scale(0.95); }
-    50%      { opacity: 1;   transform: scale(1.08); }
+  @keyframes auraPulse {
+    0%, 100% { opacity: 0.65; transform: scale(0.95); }
+    50%      { opacity: 1;    transform: scale(1.1); }
   }
 
-  .ring {
-    position: absolute; inset: -14px;
+  /* حلقات ملتفة دوّارة */
+  .orbit-ring {
+    position: absolute; inset: -18px;
     border-radius: 50%;
-    background: conic-gradient(from 0deg,
-      #00e5ff, #b388ff, #ffd45a, #ff4d6d, #00e5ff);
-    animation: spin 3.6s linear infinite;
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
-    filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.8));
+    border: 3px solid transparent;
+    border-top-color: #00e5ff;
+    border-right-color: #b388ff;
+    border-bottom-color: #ffd45a;
+    border-left-color: #ff4d6d;
+    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.9));
+    animation: spinSlow 3.4s linear infinite;
+    pointer-events: none;
   }
-  .ring-inner {
-    inset: -6px;
-    animation: spin 2.4s linear infinite reverse;
+  .orbit-ring.ring-2 {
+    inset: -8px;
+    border-width: 2.5px;
+    border-top-color: #ffd45a;
+    border-right-color: #00e5ff;
+    border-bottom-color: #b388ff;
+    border-left-color: #ff4d6d;
+    animation: spinSlowReverse 2.2s linear infinite;
+  }
+  /* حلقة ثالثة متقطعة */
+  .orbit-ring.ring-3 {
+    inset: -28px;
+    border-width: 2px;
+    border-style: dashed;
+    border-color: rgba(125, 249, 255, 0.65);
+    animation: spinSlow 8s linear infinite;
     opacity: 0.85;
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-    filter: drop-shadow(0 0 8px rgba(255, 212, 90, 0.85));
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* الإطار المضيء المزدوج */
+  .avatar-frame {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 5px rgba(255, 255, 255, 0.95),
+      0 0 22px rgba(0, 229, 255, 0.9),
+      0 0 55px rgba(0, 130, 255, 0.8);
+    pointer-events: none;
+    z-index: 3;
+  }
 
   .avatar {
     position: relative; z-index: 2;
     width: 100%; height: 100%;
     border-radius: 50%;
     object-fit: cover;
-    border: 5px solid rgba(255, 255, 255, 0.95);
-    background: #0f172a;
-    box-shadow:
-      0 0 30px rgba(255, 255, 255, 0.5),
-      0 0 60px rgba(0, 229, 255, 0.55),
-      inset 0 0 24px rgba(0, 0, 0, 0.4);
-    animation: float 2.6s ease-in-out infinite;
+    background: #081226;
+    animation: avatarFloat 2.8s ease-in-out infinite;
   }
-  @keyframes float {
+  @keyframes avatarFloat {
     0%, 100% { transform: translateY(0) scale(1); }
-    50%      { transform: translateY(-8px) scale(1.03); }
+    50%      { transform: translateY(-7px) scale(1.035); }
   }
 
-  /* اسم الداعم */
+  /* ================= اسم الداعم المتوهج ================= */
   .name {
-    font-size: clamp(26px, 6.5vmin, 46px);
+    font-size: clamp(28px, 7vmin, 52px);
     font-weight: 900;
-    color: #fff;
     letter-spacing: 0.5px;
     max-width: 92vw;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    text-shadow:
-      0 0 14px rgba(0, 229, 255, 0.95),
-      0 0 32px rgba(0, 130, 255, 0.75),
-      0 3px 0 #060d20;
+    background: linear-gradient(90deg, #ffffff, #9be7ff, #ffd45a, #ffffff);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.95))
+            drop-shadow(0 0 34px rgba(0, 130, 255, 0.8))
+            drop-shadow(0 3px 0 rgba(0, 0, 0, 0.7));
+    animation: nameShine 3s linear infinite;
   }
+  @keyframes nameShine { to { background-position: -220% 0; } }
 
-  /* الهدية + السعر */
+  /* ================= سطر الهدية + الدايموند ================= */
   .gift-line {
     display: inline-flex; align-items: center; gap: 10px;
-    font-size: clamp(15px, 3.2vmin, 20px);
-    font-weight: 800;
-    color: #ffe9a8;
-    background: rgba(0, 0, 0, 0.55);
-    border: 1.5px solid rgba(255, 212, 90, 0.6);
-    padding: 8px 22px;
+    font-size: clamp(15px, 3.2vmin, 21px);
+    font-weight: 900;
+    color: #fff4cc;
+    background: rgba(2, 10, 28, 0.72);
+    border: 1.5px solid rgba(125, 249, 255, 0.65);
+    padding: 8px 24px;
     border-radius: 999px;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 0 18px rgba(255, 212, 90, 0.35);
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 0 18px rgba(0, 229, 255, 0.45),
+      inset 0 0 14px rgba(255, 212, 90, 0.2);
   }
   .gift-line b { color: #ffd45a; direction: ltr; display: inline-block; }
 
   .thanks {
-    font-size: clamp(13px, 2.4vmin, 16px);
+    font-size: clamp(13px, 2.5vmin, 17px);
     font-weight: 800;
     color: #9be7ff;
     letter-spacing: 0.5px;
-    text-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
   }
 
   /* ============================================================
-     🎛️ شريط التحكم (يظهر فقط على الصفحة الرئيسية)
+     🎛️ أزرار التحكم (تختفي في وضع OBS)
      ============================================================ */
   .controls {
     position: fixed;
@@ -228,7 +357,7 @@
     z-index: 200;
   }
   .controls button {
-    background: rgba(12, 12, 14, 0.9);
+    background: rgba(12, 14, 24, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
     padding: 9px 16px;
@@ -238,45 +367,15 @@
     cursor: pointer;
     transition: transform 0.1s ease, border-color 0.15s ease;
   }
-  .controls button:hover { border-color: #ffd45a; }
+  .controls button:hover { border-color: #7df9ff; }
   .controls button:active { transform: scale(0.95); }
   .controls button.active { border-color: #00e676; box-shadow: 0 0 10px rgba(0, 230, 118, 0.35); }
   .controls button.gold { border-color: #ffd45a; color: #ffd45a; }
 
-  body.overlay-mode .controls { display: none !important; }
+  body.overlay-mode .controls,
+  body.overlay-mode .status-pill { display: none !important; }
 
-  /* نافذة ربط الحساب */
-  .modal {
-    position: fixed; inset: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 300;
-    padding: 16px;
-  }
-  .modal.open { display: flex; }
-  .modal-box {
-    background: #0f172a;
-    border: 2px solid #ffd45a;
-    border-radius: 16px;
-    width: 100%; max-width: 360px;
-    padding: 18px;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .modal-box h3 { color: #ffd45a; text-align: center; font-size: 16px; }
-  .modal-box input {
-    background: #020617;
-    border: 1px solid #475569;
-    color: #fff;
-    padding: 10px;
-    border-radius: 10px;
-    font-size: 14px;
-    direction: ltr;
-  }
-  .modal-actions { display: flex; gap: 8px; }
-  .modal-actions button { flex: 1; }
-
-  /* شريط الاتصال الصغير أعلى اليمين */
+  /* شريط حالة الاتصال */
   .status-pill {
     position: fixed;
     top: 10px; right: 10px;
@@ -291,43 +390,93 @@
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffca28; }
   .dot.online { background: #00e676; box-shadow: 0 0 8px #00e676; }
-  body.overlay-mode .status-pill { display: none !important; }
+
+  /* نافذة ربط الحساب */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 300;
+    padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: #0b1428;
+    border: 2px solid #7df9ff;
+    border-radius: 16px;
+    width: 100%; max-width: 360px;
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
+  }
+  .modal-box h3 { color: #7df9ff; text-align: center; font-size: 16px; }
+  .modal-box input {
+    background: #020617;
+    border: 1px solid #475569;
+    color: #fff;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    direction: ltr;
+  }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button {
+    flex: 1;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
 
 <!-- ============================================================
-     🎁 تنبيه الداعم (Full Screen Alert)
+     🎁 التنبيه الأسطوري
      ============================================================ -->
 <div class="alert" id="alert">
-  <div class="alert-bg"></div>
-  <div class="alert-glow"></div>
+  <!-- خلفية الكون / البوابة -->
+  <div class="cosmic-bg"></div>
+  <div class="nebula-spin"></div>
+  <div class="nebula-spin reverse"></div>
+  <div class="portal"></div>
+  <div class="core-glow"></div>
 
+  <!-- برق -->
   <svg class="lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none">
-    <path class="bolt bolt-1" d="M 160 0 L 210 220 L 140 260 L 250 560 L 175 600 L 290 980 L 210 1020 L 320 1440 L 240 1480 L 360 1920"/>
-    <path class="bolt bolt-2" d="M 930 0 L 870 260 L 950 300 L 820 620 L 900 660 L 760 1080 L 850 1120 L 700 1560 L 790 1600 L 650 1920"/>
-    <path class="bolt bolt-3" d="M 540 80 L 500 330 L 590 370 L 470 690 L 560 730 L 450 1120 L 540 1160 L 420 1560 L 510 1600 L 430 1920"/>
-    <path class="bolt bolt-4" d="M 80 400 L 150 640 L 70 690 L 170 1020 L 90 1070 L 200 1440 L 120 1490 L 220 1800"/>
-    <path class="bolt bolt-5" d="M 1000 500 L 920 760 L 1000 810 L 890 1140 L 970 1190 L 850 1560 L 930 1610 L 820 1900"/>
+    <path class="bolt bolt-1" d="M 120 0 L 190 240 L 110 290 L 240 610 L 160 660 L 280 1080 L 200 1130 L 320 1560 L 240 1610 L 370 1920"/>
+    <path class="bolt bolt-2" d="M 960 0 L 880 280 L 970 330 L 830 680 L 910 730 L 770 1180 L 860 1230 L 700 1680 L 800 1730 L 660 1920"/>
+    <path class="bolt bolt-3" d="M 540 40 L 500 310 L 600 360 L 470 720 L 560 770 L 440 1180 L 540 1230 L 410 1650 L 520 1700 L 440 1920"/>
+    <path class="bolt bolt-4" d="M 60 380 L 140 640 L 50 690 L 160 1040 L 80 1090 L 200 1480 L 110 1530 L 230 1880"/>
+    <path class="bolt bolt-5" d="M 1010 460 L 920 740 L 1010 790 L 890 1150 L 980 1200 L 850 1580 L 940 1630 L 820 1900"/>
+    <path class="bolt bolt-6" d="M 330 120 L 370 420 L 310 470 L 390 860 L 320 910 L 400 1380"/>
   </svg>
 
+  <!-- جزيئات طاقة (تُولّد تلقائياً بالجافاسكربت) -->
+  <div class="sparks" id="sparks"></div>
+
+  <!-- المحتوى -->
   <div class="alert-content">
     <div class="badge">💎 داعم مميز</div>
 
     <div class="avatar-wrap">
-      <div class="avatar-glow"></div>
-      <div class="ring"></div>
-      <div class="ring ring-inner"></div>
+      <div class="avatar-aura"></div>
+      <div class="orbit-ring ring-3"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring ring-2"></div>
+      <div class="avatar-frame"></div>
       <img class="avatar" id="avatar" alt="">
     </div>
 
     <div class="name" id="name">اسم الداعم</div>
     <div class="gift-line" id="giftLine">هدية</div>
-    <div class="thanks">شكراً لدعمك! 🔥</div>
+    <div class="thanks">شكراً لدعمك الأسطوري! ⚡💎</div>
   </div>
 </div>
 
-<!-- حالة الاتصال (مخفية في وضع OBS) -->
+<!-- حالة الاتصال -->
 <div class="status-pill">
   <span id="statusText">جاري الاتصال...</span>
   <span class="dot" id="statusDot"></span>
@@ -346,8 +495,8 @@
     <h3>ربط حساب تيك توك</h3>
     <input type="text" id="cfgUser" placeholder="nova_scrolls">
     <div class="modal-actions">
-      <button class="controls-btn" style="background:#ffd45a;color:#1a1014;border:none;padding:9px 14px;border-radius:999px;font-weight:900;cursor:pointer;" onclick="saveUser()">💾 حفظ وربط</button>
-      <button style="background:#ff4d6d;color:#fff;border:none;padding:9px 14px;border-radius:999px;font-weight:900;cursor:pointer;" onclick="closeSettings()">إغلاق</button>
+      <button style="background:#ffd45a;color:#071324;" onclick="saveUser()">💾 حفظ وربط</button>
+      <button style="background:#ff4d6d;color:#fff;" onclick="closeSettings()">إغلاق</button>
     </div>
   </div>
 </div>
@@ -361,7 +510,7 @@ const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay'
 if (IS_OVERLAY) document.body.classList.add('overlay-mode');
 
 /* ============================================================
-   متغيرات عامة
+   متغيرات
    ============================================================ */
 let soundOn = true;
 let lastSeq = null;
@@ -370,7 +519,7 @@ let alertQueue = [];
 let alertActive = false;
 let alertTimer = null;
 
-const ALERT_DURATION = 5200;
+const ALERT_DURATION = 5600;
 const MAX_QUEUE = 6;
 
 const alertEl = document.getElementById('alert');
@@ -381,24 +530,49 @@ const soundBtn = document.getElementById('soundBtn');
 const userBtn = document.getElementById('userBtn');
 const statusText = document.getElementById('statusText');
 const statusDot = document.getElementById('statusDot');
+const sparksEl = document.getElementById('sparks');
+
+/* ============================================================
+   ✨ توليد جزيئات الطاقة مرة واحدة
+   ============================================================ */
+function initSparks() {
+  const count = 34;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+    s.style.animationDuration = (2.8 + Math.random() * 2.4).toFixed(2) + 's';
+    const size = 3 + Math.random() * 5;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    const colors = ['#7df9ff', '#b388ff', '#ffd45a', '#ffffff', '#ff4d6d'];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    s.style.background = c;
+    s.style.boxShadow = `0 0 12px 3px ${c}`;
+    sparksEl.appendChild(s);
+  }
+}
+initSparks();
 
 /* ============================================================
    صورة بديلة إذا ما في صورة داعم
    ============================================================ */
 function fallbackAvatar(name) {
   const letter = (name || '?').trim().charAt(0).toUpperCase() || '?';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
     <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <radialGradient id="g" cx="50%" cy="50%" r="65%">
         <stop offset="0" stop-color="#00e5ff"/>
-        <stop offset="0.5" stop-color="#b388ff"/>
-        <stop offset="1" stop-color="#ffd45a"/>
-      </linearGradient>
+        <stop offset="0.55" stop-color="#3b82f6"/>
+        <stop offset="1" stop-color="#1e1b4b"/>
+      </radialGradient>
     </defs>
     <rect width="100%" height="100%" fill="url(#g)"/>
-    <text x="50%" y="56%" text-anchor="middle"
-          font-family="Segoe UI, Arial" font-size="170"
-          font-weight="900" fill="#0b1220">${letter}</text>
+    <circle cx="200" cy="200" r="180" fill="none" stroke="#ffd45a" stroke-width="6" opacity="0.75"/>
+    <text x="50%" y="57%" text-anchor="middle"
+          font-family="Segoe UI, Arial" font-size="210"
+          font-weight="900" fill="#ffffff">${letter}</text>
   </svg>`;
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
@@ -440,8 +614,7 @@ function showAlert(ev) {
 
   clearTimeout(alertTimer);
   alertTimer = setTimeout(() => {
-    alertEl.classList.remove('show');
-    alertEl.classList.remove('shake');
+    alertEl.classList.remove('show', 'shake');
     alertActive = false;
     processQueue();
   }, ALERT_DURATION);
@@ -461,7 +634,7 @@ function processQueue() {
 }
 
 /* ============================================================
-   صوت التنبيه (Web Audio — بدون ملفات خارجية)
+   صوت التنبيه (رعد + شيمر صاعد)
    ============================================================ */
 function playAlertSound() {
   if (!soundOn) return;
@@ -469,17 +642,37 @@ function playAlertSound() {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const t0 = ctx.currentTime;
 
-    // باص ثقيل
+    // ضربة رعد (Noise)
+    const bufferSize = ctx.sampleRate * 0.5;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const nFilter = ctx.createBiquadFilter();
+    nFilter.type = 'lowpass';
+    nFilter.frequency.setValueAtTime(900, t0);
+    nFilter.frequency.exponentialRampToValueAtTime(120, t0 + 0.5);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.35, t0);
+    nGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
+    noise.connect(nFilter).connect(nGain).connect(ctx.destination);
+    noise.start(t0);
+    noise.stop(t0 + 0.55);
+
+    // باص
     const bass = ctx.createOscillator();
     const bGain = ctx.createGain();
     bass.type = 'sine';
-    bass.frequency.setValueAtTime(140, t0);
-    bass.frequency.exponentialRampToValueAtTime(42, t0 + 0.45);
-    bGain.gain.setValueAtTime(0.28, t0);
-    bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
+    bass.frequency.setValueAtTime(150, t0);
+    bass.frequency.exponentialRampToValueAtTime(40, t0 + 0.5);
+    bGain.gain.setValueAtTime(0.3, t0);
+    bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
     bass.connect(bGain).connect(ctx.destination);
     bass.start(t0);
-    bass.stop(t0 + 0.6);
+    bass.stop(t0 + 0.65);
 
     // شيمر صاعد
     const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
@@ -488,13 +681,13 @@ function playAlertSound() {
       const gain = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.value = f;
-      const start = t0 + 0.08 + i * 0.06;
+      const start = t0 + 0.1 + i * 0.06;
       gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(0.09, start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 1.3);
+      gain.gain.exponentialRampToValueAtTime(0.095, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 1.35);
       osc.connect(gain).connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + 1.4);
+      osc.stop(start + 1.45);
     });
   } catch (e) {}
 }
@@ -534,9 +727,7 @@ async function pollLoop() {
       for (const ev of events) {
         if (ev.id && ev.id === lastEventId) continue;
         lastEventId = ev.id;
-        if (ev.type === 'gift') {
-          enqueueAlert(ev);
-        }
+        if (ev.type === 'gift') enqueueAlert(ev);
       }
     }
   } catch (e) {}
@@ -547,21 +738,27 @@ async function pollLoop() {
    أزرار التحكم
    ============================================================ */
 async function testAlert() {
-  const names = ['أحمد', 'سارة', 'محمد', 'ليلى', 'علي', 'نور', 'كريم'];
-  const gifts = ['Galaxy', 'Rose', 'TikTok', 'Sports Car', 'Universe', 'Donut'];
+  const names = ['أحمد', 'سارة', 'محمد', 'ليلى', 'علي', 'نور', 'كريم', 'رنا'];
+  const gifts = ['Galaxy', 'Universe', 'Sports Car', 'TikTok', 'Rose', 'Donut'];
   const user = names[Math.floor(Math.random() * names.length)];
   const gift = gifts[Math.floor(Math.random() * gifts.length)];
-  const diamonds = [50, 100, 300, 500, 1000][Math.floor(Math.random() * 5)];
-  const repeat = Math.random() < 0.4 ? Math.floor(Math.random() * 5) + 2 : 1;
+  const diamonds = [100, 300, 500, 1000, 2500][Math.floor(Math.random() * 5)];
+  const repeat = Math.random() < 0.45 ? Math.floor(Math.random() * 5) + 2 : 1;
+  const sampleAvatars = [
+    'https://i.pravatar.cc/400?img=12',
+    'https://i.pravatar.cc/400?img=32',
+    'https://i.pravatar.cc/400?img=45',
+    'https://i.pravatar.cc/400?img=68'
+  ];
+  const avatar = sampleAvatars[Math.floor(Math.random() * sampleAvatars.length)];
 
   try {
     await fetch(
-      `/api/test?user=${encodeURIComponent(user)}&gift=${encodeURIComponent(gift)}&diamonds=${diamonds}&repeat=${repeat}`,
+      `/api/test?user=${encodeURIComponent(user)}&gift=${encodeURIComponent(gift)}&diamonds=${diamonds}&repeat=${repeat}&avatar=${encodeURIComponent(avatar)}`,
       { cache: 'no-store' }
     );
   } catch (e) {
-    // احتياطي: تنبيه محلي
-    enqueueAlert({ user, gift, diamonds, repeatCount: repeat, avatar: '' });
+    enqueueAlert({ user, gift, diamonds, repeatCount: repeat, avatar });
   }
 }
 
@@ -577,11 +774,9 @@ function openSettings() {
     document.getElementById('cfgUser').value = c.username || '';
   }).catch(() => {});
 }
-
 function closeSettings() {
   document.getElementById('settingsModal').classList.remove('open');
 }
-
 function saveUser() {
   const username = document.getElementById('cfgUser').value.trim().replace(/^@/, '');
   if (!username) return alert('اكتب اسم المستخدم');
@@ -595,23 +790,18 @@ function saveUser() {
       if (res.ok) {
         userBtn.textContent = `🔗 @${res.username}`;
         closeSettings();
-      } else {
-        alert(res.error || 'خطأ');
-      }
+      } else alert(res.error || 'خطأ');
     })
     .catch(() => alert('السيرفر غير مشغّل'));
 }
 
 /* ============================================================
-   معاينة سريعة عبر الرابط: ?test=1
+   تجربة سريعة عبر الرابط: ?test=1
    ============================================================ */
 if (params.get('test') === '1') {
-  setTimeout(() => testAlert(), 1500);
+  setTimeout(() => testAlert(), 1400);
 }
 
-/* ============================================================
-   تشغيل
-   ============================================================ */
 pollLoop();
 </script>
 </body>
