@@ -28,7 +28,6 @@ if API_KEY:
     os.environ.setdefault("SIGN_API_KEY", API_KEY)
     os.environ.setdefault("EULER_API_KEY", API_KEY)
 
-# الحد الأدنى للدايموندات لظهور التنبيه (1 = أي هدية تطلع)
 MIN_DIAMONDS = int(os.getenv("MIN_DIAMONDS", "1"))
 
 state_lock = threading.Lock()
@@ -41,10 +40,10 @@ client = None
 client_loop = None
 client_generation = 0
 
-last_emit = {}          # (unique_id, gift_id) -> (timestamp, repeat_count)
-DEDUPE_SEC = 2.0        # منع تكرار التنبيه لنفس الهدية خلال ثانيتين
+last_emit = {}
+DEDUPE_SEC = 2.0
 
-app = FastAPI(title="TikTok Support Alerts")
+app = FastAPI(title="TikTok Support Alerts - Epic")
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
@@ -64,6 +63,20 @@ def update_leaderboard(user_name: str, avatar: str, diamonds: int):
         if avatar:
             entry["avatar"] = avatar
         leaderboard[user_name] = entry
+
+
+def _extract_avatar(user) -> str:
+    """ياخذ أعلى جودة صورة متاحة للداعم."""
+    for attr in ("avatar_larger", "avatar_medium", "avatar_thumb", "avatar"):
+        obj = getattr(user, attr, None)
+        if not obj:
+            continue
+        url = getattr(obj, "url", obj) if not isinstance(obj, str) else obj
+        if isinstance(url, list):
+            url = url[0] if url else ""
+        if isinstance(url, str) and url.startswith("http"):
+            return url
+    return ""
 
 
 def emit_alert(user_key: str, nickname: str, avatar: str, gift_name: str,
@@ -87,17 +100,14 @@ def emit_alert(user_key: str, nickname: str, avatar: str, gift_name: str,
 
 def handle_gift(user_key, nickname, avatar, gift_id, gift_name,
                 single_diamonds, repeat_count, repeat_end):
-    # ننتظر repeat_end عشان نطلع تنبيه واحد بمجموع الكومبو
     if not repeat_end:
         return
-
     now = time.time()
     key = (user_key, str(gift_id))
     prev = last_emit.get(key)
     if prev and (now - prev[0]) < DEDUPE_SEC:
         return
     last_emit[key] = (now, repeat_count)
-
     emit_alert(user_key, nickname, avatar, gift_name, single_diamonds, repeat_count)
 
 
@@ -178,11 +188,7 @@ def start_tiktok_client(username: str, generation: int = None):
             user = event.user
             unique_id = getattr(user, "unique_id", None) or getattr(user, "nickname", "user")
             nickname = getattr(user, "nickname", unique_id)
-
-            avatar_obj = getattr(user, "avatar_thumb", "")
-            avatar = getattr(avatar_obj, "url", avatar_obj) if avatar_obj else ""
-            if isinstance(avatar, list):
-                avatar = avatar[0] if avatar else ""
+            avatar = _extract_avatar(user)
 
             gift = event.gift
             gift_id = getattr(gift, "id", None) or getattr(event, "gift_id", 0)
