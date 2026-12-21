@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>تنبيهات الداعمين — Support Alerts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: transparent; color: #fff; }
+
+  /* ============================================================
+     🎁 حاوية التنبيه الرئيسية
+     ============================================================ */
+  .alert {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .alert.show { display: flex; }
+
+  /* خلفية كونية + توهج أزرق */
+  .alert-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 42%,
+        rgba(0, 130, 255, 0.45) 0%,
+        rgba(8, 20, 60, 0.94) 42%,
+        rgba(2, 6, 23, 0.99) 70%,
+        #000 100%);
+    animation: bgIn 0.4s ease;
+  }
+  @keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .alert-glow {
+    position: absolute;
+    top: 42%; left: 50%;
+    width: 90vmin; height: 90vmin;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.4), transparent 62%);
+    filter: blur(24px);
+    animation: pulseGlow 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
+    50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.08); }
+  }
+
+  /* برق SVG متحرك */
+  .lightning {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .bolt { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+  .bolt-1 { stroke: #7df9ff; stroke-width: 5;   animation: flash 2.4s infinite; animation-delay: 0.1s; filter: drop-shadow(0 0 6px #7df9ff); }
+  .bolt-2 { stroke: #b388ff; stroke-width: 4;   animation: flash 2.4s infinite; animation-delay: 0.9s; filter: drop-shadow(0 0 6px #b388ff); }
+  .bolt-3 { stroke: #ffd45a; stroke-width: 3.5; animation: flash 2.4s infinite; animation-delay: 1.4s; filter: drop-shadow(0 0 5px #ffd45a); }
+  .bolt-4 { stroke: #7df9ff; stroke-width: 4.5; animation: flash 2.4s infinite; animation-delay: 0.5s; filter: drop-shadow(0 0 6px #7df9ff); }
+  .bolt-5 { stroke: #ff4d6d; stroke-width: 3.5; animation: flash 2.4s infinite; animation-delay: 1.9s; filter: drop-shadow(0 0 5px #ff4d6d); }
+  @keyframes flash {
+    0%, 88%, 100% { opacity: 0; }
+    90% { opacity: 1; }
+    92% { opacity: 0.25; }
+    94% { opacity: 0.9; }
+    96% { opacity: 0.15; }
+    98% { opacity: 0.55; }
+  }
+
+  /* محتوى التنبيه */
+  .alert-content {
+    position: relative; z-index: 5;
+    display: flex; flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 26px;
+    text-align: center;
+    animation: contentIn 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+  }
+  @keyframes contentIn {
+    0%   { opacity: 0; transform: scale(0.5) translateY(30px); }
+    70%  { opacity: 1; transform: scale(1.06) translateY(-4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .alert.shake .alert-content {
+    animation:
+      contentIn 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.28),
+      shake 0.5s ease 0.15s;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px) rotate(-1deg); }
+    40% { transform: translateX(6px) rotate(1deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* شارة "داعم مميز" */
+  .badge {
+    font-size: clamp(14px, 2.6vmin, 18px);
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    padding: 6px 20px;
+    border-radius: 999px;
+    color: #1a1014;
+    background: linear-gradient(90deg, #ffd45a, #ff9d00, #ffd45a);
+    box-shadow:
+      0 0 22px rgba(255, 212, 90, 0.9),
+      0 0 42px rgba(255, 130, 0, 0.5);
+    animation: badgePulse 1.6s ease-in-out infinite;
+  }
+  @keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+
+  /* صورة الداعم + الحلقات الدوارة + التوهج */
+  .avatar-wrap {
+    position: relative;
+    width: clamp(150px, 36vmin, 230px);
+    height: clamp(150px, 36vmin, 230px);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .avatar-glow {
+    position: absolute; inset: -20%;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(0, 229, 255, 0.7) 0%,
+      rgba(179, 136, 255, 0.3) 45%,
+      transparent 70%);
+    filter: blur(16px);
+    animation: glowPulse 2.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.6; transform: scale(0.95); }
+    50%      { opacity: 1;   transform: scale(1.08); }
+  }
+
+  .ring {
+    position: absolute; inset: -14px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg,
+      #00e5ff, #b388ff, #ffd45a, #ff4d6d, #00e5ff);
+    animation: spin 3.6s linear infinite;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+    filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.8));
+  }
+  .ring-inner {
+    inset: -6px;
+    animation: spin 2.4s linear infinite reverse;
+    opacity: 0.85;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    filter: drop-shadow(0 0 8px rgba(255, 212, 90, 0.85));
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .avatar {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid rgba(255, 255, 255, 0.95);
+    background: #0f172a;
+    box-shadow:
+      0 0 30px rgba(255, 255, 255, 0.5),
+      0 0 60px rgba(0, 229, 255, 0.55),
+      inset 0 0 24px rgba(0, 0, 0, 0.4);
+    animation: float 2.6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-8px) scale(1.03); }
+  }
+
+  /* اسم الداعم */
+  .name {
+    font-size: clamp(26px, 6.5vmin, 46px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.5px;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow:
+      0 0 14px rgba(0, 229, 255, 0.95),
+      0 0 32px rgba(0, 130, 255, 0.75),
+      0 3px 0 #060d20;
+  }
+
+  /* الهدية + السعر */
+  .gift-line {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: clamp(15px, 3.2vmin, 20px);
+    font-weight: 800;
+    color: #ffe9a8;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1.5px solid rgba(255, 212, 90, 0.6);
+    padding: 8px 22px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 18px rgba(255, 212, 90, 0.35);
+  }
+  .gift-line b { color: #ffd45a; direction: ltr; display: inline-block; }
+
+  .thanks {
+    font-size: clamp(13px, 2.4vmin, 16px);
+    font-weight: 800;
+    color: #9be7ff;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+  }
+
+  /* ============================================================
+     🎛️ شريط التحكم (يظهر فقط على الصفحة الرئيسية)
+     ============================================================ */
+  .controls {
+    position: fixed;
+    bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    z-index: 200;
+  }
+  .controls button {
+    background: rgba(12, 12, 14, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .controls button:hover { border-color: #ffd45a; }
+  .controls button:active { transform: scale(0.95); }
+  .controls button.active { border-color: #00e676; box-shadow: 0 0 10px rgba(0, 230, 118, 0.35); }
+  .controls button.gold { border-color: #ffd45a; color: #ffd45a; }
+
+  body.overlay-mode .controls { display: none !important; }
+
+  /* نافذة ربط الحساب */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 300;
+    padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    background: #0f172a;
+    border: 2px solid #ffd45a;
+    border-radius: 16px;
+    width: 100%; max-width: 360px;
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal-box h3 { color: #ffd45a; text-align: center; font-size: 16px; }
+  .modal-box input {
+    background: #020617;
+    border: 1px solid #475569;
+    color: #fff;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    direction: ltr;
+  }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button { flex: 1; }
+
+  /* شريط الاتصال الصغير أعلى اليمين */
+  .status-pill {
+    position: fixed;
+    top: 10px; right: 10px;
+    background: rgba(15, 12, 18, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex; align-items: center; gap: 6px;
+    z-index: 90;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffca28; }
+  .dot.online { background: #00e676; box-shadow: 0 0 8px #00e676; }
+  body.overlay-mode .status-pill { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     🎁 تنبيه الداعم (Full Screen Alert)
+     ============================================================ -->
+<div class="alert" id="alert">
+  <div class="alert-bg"></div>
+  <div class="alert-glow"></div>
+
+  <svg class="lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none">
+    <path class="bolt bolt-1" d="M 160 0 L 210 220 L 140 260 L 250 560 L 175 600 L 290 980 L 210 1020 L 320 1440 L 240 1480 L 360 1920"/>
+    <path class="bolt bolt-2" d="M 930 0 L 870 260 L 950 300 L 820 620 L 900 660 L 760 1080 L 850 1120 L 700 1560 L 790 1600 L 650 1920"/>
+    <path class="bolt bolt-3" d="M 540 80 L 500 330 L 590 370 L 470 690 L 560 730 L 450 1120 L 540 1160 L 420 1560 L 510 1600 L 430 1920"/>
+    <path class="bolt bolt-4" d="M 80 400 L 150 640 L 70 690 L 170 1020 L 90 1070 L 200 1440 L 120 1490 L 220 1800"/>
+    <path class="bolt bolt-5" d="M 1000 500 L 920 760 L 1000 810 L 890 1140 L 970 1190 L 850 1560 L 930 1610 L 820 1900"/>
+  </svg>
+
+  <div class="alert-content">
+    <div class="badge">💎 داعم مميز</div>
+
+    <div class="avatar-wrap">
+      <div class="avatar-glow"></div>
+      <div class="ring"></div>
+      <div class="ring ring-inner"></div>
+      <img class="avatar" id="avatar" alt="">
+    </div>
+
+    <div class="name" id="name">اسم الداعم</div>
+    <div class="gift-line" id="giftLine">هدية</div>
+    <div class="thanks">شكراً لدعمك! 🔥</div>
+  </div>
+</div>
+
+<!-- حالة الاتصال (مخفية في وضع OBS) -->
+<div class="status-pill">
+  <span id="statusText">جاري الاتصال...</span>
+  <span class="dot" id="statusDot"></span>
+</div>
+
+<!-- أزرار التحكم -->
+<div class="controls" id="controls">
+  <button onclick="testAlert()">🧪 تجربة تنبيه</button>
+  <button id="soundBtn" onclick="toggleSound()">🔊 الصوت شغال</button>
+  <button id="userBtn" class="gold" onclick="openSettings()">🔗 @nova_scrolls</button>
+</div>
+
+<!-- نافذة ربط الحساب -->
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <h3>ربط حساب تيك توك</h3>
+    <input type="text" id="cfgUser" placeholder="nova_scrolls">
+    <div class="modal-actions">
+      <button class="controls-btn" style="background:#ffd45a;color:#1a1014;border:none;padding:9px 14px;border-radius:999px;font-weight:900;cursor:pointer;" onclick="saveUser()">💾 حفظ وربط</button>
+      <button style="background:#ff4d6d;color:#fff;border:none;padding:9px 14px;border-radius:999px;font-weight:900;cursor:pointer;" onclick="closeSettings()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   اكتشاف وضع OBS / Overlay
+   ============================================================ */
+const params = new URLSearchParams(location.search);
+const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay') === '1';
+if (IS_OVERLAY) document.body.classList.add('overlay-mode');
+
+/* ============================================================
+   متغيرات عامة
+   ============================================================ */
+let soundOn = true;
+let lastSeq = null;
+let lastEventId = null;
+let alertQueue = [];
+let alertActive = false;
+let alertTimer = null;
+
+const ALERT_DURATION = 5200;
+const MAX_QUEUE = 6;
+
+const alertEl = document.getElementById('alert');
+const avatarEl = document.getElementById('avatar');
+const nameEl = document.getElementById('name');
+const giftLineEl = document.getElementById('giftLine');
+const soundBtn = document.getElementById('soundBtn');
+const userBtn = document.getElementById('userBtn');
+const statusText = document.getElementById('statusText');
+const statusDot = document.getElementById('statusDot');
+
+/* ============================================================
+   صورة بديلة إذا ما في صورة داعم
+   ============================================================ */
+function fallbackAvatar(name) {
+  const letter = (name || '?').trim().charAt(0).toUpperCase() || '?';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#00e5ff"/>
+        <stop offset="0.5" stop-color="#b388ff"/>
+        <stop offset="1" stop-color="#ffd45a"/>
+      </linearGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#g)"/>
+    <text x="50%" y="56%" text-anchor="middle"
+          font-family="Segoe UI, Arial" font-size="170"
+          font-weight="900" fill="#0b1220">${letter}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function setAvatar(url, name) {
+  if (url && /^https?:\/\//i.test(url)) {
+    avatarEl.onerror = () => { avatarEl.src = fallbackAvatar(name); };
+    avatarEl.src = url;
+  } else {
+    avatarEl.onerror = null;
+    avatarEl.src = fallbackAvatar(name);
+  }
+}
+
+/* ============================================================
+   عرض التنبيه
+   ============================================================ */
+function showAlert(ev) {
+  const user = ev.user || 'داعم';
+  const gift = ev.gift || 'هدية';
+  const diamonds = ev.diamonds || ev.singleDiamonds || 1;
+  const repeat = ev.repeatCount || 1;
+  const avatar = ev.avatar || '';
+
+  nameEl.textContent = user;
+  setAvatar(avatar, user);
+
+  let text = `<bdi>${gift}</bdi>`;
+  if (repeat > 1) text += ` × <b>${repeat}</b>`;
+  text += ` • <b>${diamonds} 💎</b>`;
+  giftLineEl.innerHTML = text;
+
+  alertEl.classList.add('show');
+  alertEl.classList.remove('shake');
+  void alertEl.offsetWidth;
+  alertEl.classList.add('shake');
+
+  playAlertSound();
+
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => {
+    alertEl.classList.remove('show');
+    alertEl.classList.remove('shake');
+    alertActive = false;
+    processQueue();
+  }, ALERT_DURATION);
+}
+
+function enqueueAlert(ev) {
+  if (alertQueue.length >= MAX_QUEUE) alertQueue.shift();
+  alertQueue.push(ev);
+  if (!alertActive) processQueue();
+}
+
+function processQueue() {
+  if (alertActive) return;
+  if (alertQueue.length === 0) return;
+  alertActive = true;
+  showAlert(alertQueue.shift());
+}
+
+/* ============================================================
+   صوت التنبيه (Web Audio — بدون ملفات خارجية)
+   ============================================================ */
+function playAlertSound() {
+  if (!soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = ctx.currentTime;
+
+    // باص ثقيل
+    const bass = ctx.createOscillator();
+    const bGain = ctx.createGain();
+    bass.type = 'sine';
+    bass.frequency.setValueAtTime(140, t0);
+    bass.frequency.exponentialRampToValueAtTime(42, t0 + 0.45);
+    bGain.gain.setValueAtTime(0.28, t0);
+    bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
+    bass.connect(bGain).connect(ctx.destination);
+    bass.start(t0);
+    bass.stop(t0 + 0.6);
+
+    // شيمر صاعد
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = f;
+      const start = t0 + 0.08 + i * 0.06;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.09, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 1.3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 1.4);
+    });
+  } catch (e) {}
+}
+
+/* ============================================================
+   Polling من السيرفر
+   ============================================================ */
+function updateStatus(status) {
+  if (!status) return;
+  if (status.username) {
+    userBtn.textContent = `🔗 @${status.username}`;
+  }
+  if (status.connected) {
+    statusText.textContent = `متصل @${status.username || ''}`;
+    statusDot.classList.add('online');
+  } else {
+    statusText.textContent = `جاري الاتصال @${status.username || ''}`;
+    statusDot.classList.remove('online');
+  }
+}
+
+async function pollLoop() {
+  try {
+    const url = lastSeq === null ? '/api/poll' : `/api/poll?since=${lastSeq}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+
+    if (lastSeq === null) {
+      lastSeq = data.latestSeq || 0;
+      updateStatus(data.status);
+    } else {
+      lastSeq = Math.max(lastSeq, data.latestSeq || 0);
+      updateStatus(data.status);
+
+      const events = data.events || [];
+      for (const ev of events) {
+        if (ev.id && ev.id === lastEventId) continue;
+        lastEventId = ev.id;
+        if (ev.type === 'gift') {
+          enqueueAlert(ev);
+        }
+      }
+    }
+  } catch (e) {}
+  setTimeout(pollLoop, 450);
+}
+
+/* ============================================================
+   أزرار التحكم
+   ============================================================ */
+async function testAlert() {
+  const names = ['أحمد', 'سارة', 'محمد', 'ليلى', 'علي', 'نور', 'كريم'];
+  const gifts = ['Galaxy', 'Rose', 'TikTok', 'Sports Car', 'Universe', 'Donut'];
+  const user = names[Math.floor(Math.random() * names.length)];
+  const gift = gifts[Math.floor(Math.random() * gifts.length)];
+  const diamonds = [50, 100, 300, 500, 1000][Math.floor(Math.random() * 5)];
+  const repeat = Math.random() < 0.4 ? Math.floor(Math.random() * 5) + 2 : 1;
+
+  try {
+    await fetch(
+      `/api/test?user=${encodeURIComponent(user)}&gift=${encodeURIComponent(gift)}&diamonds=${diamonds}&repeat=${repeat}`,
+      { cache: 'no-store' }
+    );
+  } catch (e) {
+    // احتياطي: تنبيه محلي
+    enqueueAlert({ user, gift, diamonds, repeatCount: repeat, avatar: '' });
+  }
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  soundBtn.classList.toggle('active', soundOn);
+  soundBtn.textContent = soundOn ? '🔊 الصوت شغال' : '🔇 الصوت مقفول';
+}
+
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('open');
+  fetch('/api/config').then(r => r.json()).then(c => {
+    document.getElementById('cfgUser').value = c.username || '';
+  }).catch(() => {});
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('open');
+}
+
+function saveUser() {
+  const username = document.getElementById('cfgUser').value.trim().replace(/^@/, '');
+  if (!username) return alert('اكتب اسم المستخدم');
+  fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res.ok) {
+        userBtn.textContent = `🔗 @${res.username}`;
+        closeSettings();
+      } else {
+        alert(res.error || 'خطأ');
+      }
+    })
+    .catch(() => alert('السيرفر غير مشغّل'));
+}
+
+/* ============================================================
+   معاينة سريعة عبر الرابط: ?test=1
+   ============================================================ */
+if (params.get('test') === '1') {
+  setTimeout(() => testAlert(), 1500);
+}
+
+/* ============================================================
+   تشغيل
+   ============================================================ */
+pollLoop();
+</script>
+</body>
+</html>
