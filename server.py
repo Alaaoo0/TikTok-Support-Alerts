@@ -28,10 +28,11 @@ if API_KEY:
     os.environ.setdefault("SIGN_API_KEY", API_KEY)
     os.environ.setdefault("EULER_API_KEY", API_KEY)
 
+# 1 = أي هدية تطلع تنبيه
 MIN_DIAMONDS = int(os.getenv("MIN_DIAMONDS", "1"))
 
 state_lock = threading.Lock()
-event_log = deque(maxlen=200)
+event_log = deque(maxlen=300)
 event_seq = 0
 leaderboard = {}
 connected = False
@@ -43,7 +44,7 @@ client_generation = 0
 last_emit = {}
 DEDUPE_SEC = 2.0
 
-app = FastAPI(title="TikTok Support Alerts - Epic")
+app = FastAPI(title="TikTok Support Alerts - Live Game")
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
@@ -66,7 +67,7 @@ def update_leaderboard(user_name: str, avatar: str, diamonds: int):
 
 
 def _extract_avatar(user) -> str:
-    """ياخذ أعلى جودة صورة متاحة للداعم."""
+    """يأخذ أعلى جودة صورة متاحة للداعم."""
     for attr in ("avatar_larger", "avatar_medium", "avatar_thumb", "avatar"):
         obj = getattr(user, attr, None)
         if not obj:
@@ -100,14 +101,17 @@ def emit_alert(user_key: str, nickname: str, avatar: str, gift_name: str,
 
 def handle_gift(user_key, nickname, avatar, gift_id, gift_name,
                 single_diamonds, repeat_count, repeat_end):
+    # ننتظر نهاية الكومبو حتى نطلق تنبيهاً واحداً بمجموع الهدايا
     if not repeat_end:
         return
+
     now = time.time()
     key = (user_key, str(gift_id))
     prev = last_emit.get(key)
     if prev and (now - prev[0]) < DEDUPE_SEC:
         return
     last_emit[key] = (now, repeat_count)
+
     emit_alert(user_key, nickname, avatar, gift_name, single_diamonds, repeat_count)
 
 
