@@ -3,382 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>تنبيهات الداعمين الأسطورية — Epic Support Alerts</title>
+<title>تنبيهات الداعمين — Live Arena</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; width: 100%; overflow: hidden; background: transparent; color: #fff; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: #020617; color: #fff; }
 
-  /* ============================================================
-     🎁 الحاوية الرئيسية للتنبيه (ملء الشاشة)
-     ============================================================ */
-  .alert {
-    position: fixed; inset: 0;
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 100;
-    overflow: hidden;
-  }
-  .alert.show { display: flex; }
+  /* ================= واجهة اللعبة الحية ================= */
+  #gameStage { position: fixed; inset: 0; z-index: 0; background: #020617; }
+  #gameCanvas { width: 100%; height: 100%; display: block; }
 
-  /* ================= خلفية الكون / البوابة الزرقاء ================= */
-  .cosmic-bg {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(circle at 50% 45%,
-        rgba(0, 225, 255, 0.65) 0%,
-        rgba(0, 110, 255, 0.42) 18%,
-        rgba(6, 22, 65, 0.95) 46%,
-        rgba(2, 6, 20, 0.99) 72%,
-        #000 100%);
-    animation: bgIn 0.4s ease;
-  }
-  @keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
-
-  /* نجوم / غبار كوني يدور ببطء */
-  .nebula-spin {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 170vmax; height: 170vmax;
-    transform: translate(-50%, -50%);
-    background:
-      conic-gradient(from 0deg,
-        transparent 0deg,
-        rgba(0, 229, 255, 0.08) 40deg,
-        rgba(130, 80, 255, 0.12) 90deg,
-        transparent 140deg,
-        rgba(0, 180, 255, 0.1) 220deg,
-        rgba(255, 212, 90, 0.06) 290deg,
-        transparent 360deg);
-    filter: blur(28px);
-    animation: spinSlow 26s linear infinite;
-    pointer-events: none;
-  }
-  .nebula-spin.reverse {
-    width: 140vmax; height: 140vmax;
-    animation: spinSlowReverse 20s linear infinite;
-    opacity: 0.75;
-  }
-  @keyframes spinSlow { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  @keyframes spinSlowReverse { to { transform: translate(-50%, -50%) rotate(-360deg); } }
-
-  /* بوابة الطاقة الدوارة خلف صورة الداعم (مثل صورة OXY بالبث) */
-  .portal {
-    position: absolute;
-    top: 44%; left: 50%;
-    width: 105vmin; height: 105vmin;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle,
-        rgba(0, 240, 255, 0.55) 0%,
-        rgba(0, 150, 255, 0.28) 35%,
-        rgba(0, 60, 180, 0.12) 55%,
-        transparent 72%);
+  /* ================= لوحة تحدي الداعمين ================= */
+  .hud-leaderboard {
+    position: fixed;
+    top: 12px; right: 12px;
+    width: min(240px, 44vw);
+    background: rgba(5, 14, 34, 0.78);
+    border: 1.5px solid rgba(125, 249, 255, 0.55);
+    border-radius: 14px;
+    padding: 8px 10px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 30;
     box-shadow:
-      0 0 90px rgba(0, 220, 255, 0.65),
-      inset 0 0 80px rgba(0, 190, 255, 0.55);
-    animation: portalPulse 2.6s ease-in-out infinite;
-    pointer-events: none;
+      0 0 22px rgba(0, 229, 255, 0.28),
+      inset 0 0 18px rgba(0, 130, 255, 0.12);
   }
-  .portal::before, .portal::after {
-    content: "";
-    position: absolute; inset: 0;
-    border-radius: 50%;
-    border: 3px dashed rgba(125, 249, 255, 0.55);
-    box-shadow: 0 0 26px rgba(0, 229, 255, 0.65);
-    animation: spinSlow 14s linear infinite;
-  }
-  .portal::after {
-    inset: 9%;
-    border-style: solid;
-    border-color: rgba(179, 136, 255, 0.45);
-    border-width: 2px;
-    animation: spinSlowReverse 10s linear infinite;
-  }
-  @keyframes portalPulse {
-    0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.85; }
-    50%      { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
-  }
-
-  /* هالة مركزية قوية */
-  .core-glow {
-    position: absolute;
-    top: 44%; left: 50%;
-    width: 58vmin; height: 58vmin;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(0, 229, 255, 0.35) 35%, transparent 70%);
-    filter: blur(14px);
-    animation: corePulse 2s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes corePulse {
-    0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.94); }
-    50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.1); }
-  }
-
-  /* ================= ⚡ البرق المتحرك ================= */
-  .lightning {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 3;
-  }
-  .bolt {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1200;
-    stroke-dashoffset: 1200;
-    opacity: 0;
-  }
-  .bolt-1 { stroke: #a8f9ff; stroke-width: 6;   animation: strike 2.2s infinite 0.1s; filter: drop-shadow(0 0 10px #00e5ff); }
-  .bolt-2 { stroke: #b388ff; stroke-width: 5;   animation: strike 2.2s infinite 0.85s; filter: drop-shadow(0 0 9px #b388ff); }
-  .bolt-3 { stroke: #ffd45a; stroke-width: 4.5; animation: strike 2.2s infinite 1.4s; filter: drop-shadow(0 0 8px #ffd45a); }
-  .bolt-4 { stroke: #7df9ff; stroke-width: 5.5; animation: strike 2.2s infinite 0.5s; filter: drop-shadow(0 0 10px #7df9ff); }
-  .bolt-5 { stroke: #ff4d6d; stroke-width: 4;   animation: strike 2.2s infinite 1.75s; filter: drop-shadow(0 0 8px #ff4d6d); }
-  .bolt-6 { stroke: #ffffff; stroke-width: 2.5; animation: strike 2.2s infinite 1.05s; filter: drop-shadow(0 0 12px #ffffff); }
-  @keyframes strike {
-    0%, 86%, 100% { opacity: 0; stroke-dashoffset: 1200; }
-    87% { opacity: 1; stroke-dashoffset: 0; }
-    89% { opacity: 0.3; }
-    91% { opacity: 0.95; stroke-dashoffset: 0; }
-    93% { opacity: 0.15; }
-    95% { opacity: 0.7; }
-    97% { opacity: 0; }
-  }
-
-  /* ================= ✨ جزيئات طاقة صاعدة ================= */
-  .sparks {
-    position: absolute; inset: 0;
-    pointer-events: none;
-    z-index: 4;
-    overflow: hidden;
-  }
-  .spark {
-    position: absolute;
-    bottom: -20px;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: #7df9ff;
-    box-shadow: 0 0 12px 3px rgba(0, 229, 255, 0.85);
-    opacity: 0;
-    animation: rise 3.8s linear infinite;
-  }
-  @keyframes rise {
-    0%   { opacity: 0; transform: translateY(0) scale(0.5); }
-    15%  { opacity: 1; }
-    85%  { opacity: 0.85; }
-    100% { opacity: 0; transform: translateY(-115vh) scale(1.2); }
-  }
-
-  /* ================= محتوى التنبيه المركزي ================= */
-  .alert-content {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    padding: 24px;
+  .hud-title {
     text-align: center;
-    animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28);
-  }
-  @keyframes contentIn {
-    0%   { opacity: 0; transform: scale(0.45) translateY(36px); }
-    68%  { opacity: 1; transform: scale(1.07) translateY(-5px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .alert.shake .alert-content {
-    animation:
-      contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28),
-      quake 0.55s ease 0.18s;
-  }
-  @keyframes quake {
-    0%, 100% { transform: translate(0, 0) rotate(0); }
-    20% { transform: translate(-6px, 3px) rotate(-1deg); }
-    40% { transform: translate(6px, -3px) rotate(1deg); }
-    60% { transform: translate(-4px, 2px); }
-    80% { transform: translate(4px, -2px); }
-  }
-
-  /* شارة داعم مميز */
-  .badge {
-    font-size: clamp(13px, 2.4vmin, 17px);
+    color: #7df9ff;
+    font-size: 12px;
     font-weight: 900;
-    padding: 6px 22px;
-    border-radius: 999px;
-    color: #071324;
-    background: linear-gradient(90deg, #ffd45a, #fff2b2, #ff9d00, #ffd45a);
-    background-size: 220% 100%;
-    animation: badgeShine 2.4s linear infinite, badgePulse 1.8s ease-in-out infinite;
-    box-shadow:
-      0 0 24px rgba(255, 212, 90, 0.95),
-      0 0 48px rgba(255, 140, 0, 0.55);
+    margin-bottom: 6px;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
   }
-  @keyframes badgeShine { to { background-position: -220% 0; } }
-  @keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-
-  /* ================= صورة الداعم + الحلقات الدوارة ================= */
-  .avatar-wrap {
-    position: relative;
-    width: clamp(165px, 38vmin, 250px);
-    height: clamp(165px, 38vmin, 250px);
-    display: flex; align-items: center; justify-content: center;
+  .supporter-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 7px;
+    padding: 5px 6px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
   }
-
-  /* هالة خلف الصورة */
-  .avatar-aura {
-    position: absolute; inset: -22%;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-      rgba(0, 229, 255, 0.85) 0%,
-      rgba(100, 140, 255, 0.4) 42%,
-      transparent 70%);
-    filter: blur(18px);
-    animation: auraPulse 2.2s ease-in-out infinite;
-    pointer-events: none;
+  .supporter-row:last-child { margin-bottom: 0; }
+  .supporter-row.first {
+    border-color: rgba(255, 212, 90, 0.85);
+    background: rgba(255, 212, 90, 0.13);
+    box-shadow: 0 0 14px rgba(255, 212, 90, 0.28);
   }
-  @keyframes auraPulse {
-    0%, 100% { opacity: 0.65; transform: scale(0.95); }
-    50%      { opacity: 1;    transform: scale(1.1); }
+  .supporter-row.second {
+    border-color: rgba(180, 200, 255, 0.55);
+    background: rgba(180, 200, 255, 0.08);
   }
-
-  /* حلقات ملتفة دوّارة */
-  .orbit-ring {
-    position: absolute; inset: -18px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-top-color: #00e5ff;
-    border-right-color: #b388ff;
-    border-bottom-color: #ffd45a;
-    border-left-color: #ff4d6d;
-    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.9));
-    animation: spinSlow 3.4s linear infinite;
-    pointer-events: none;
-  }
-  .orbit-ring.ring-2 {
-    inset: -8px;
-    border-width: 2.5px;
-    border-top-color: #ffd45a;
-    border-right-color: #00e5ff;
-    border-bottom-color: #b388ff;
-    border-left-color: #ff4d6d;
-    animation: spinSlowReverse 2.2s linear infinite;
-  }
-  /* حلقة ثالثة متقطعة */
-  .orbit-ring.ring-3 {
-    inset: -28px;
-    border-width: 2px;
-    border-style: dashed;
-    border-color: rgba(125, 249, 255, 0.65);
-    animation: spinSlow 8s linear infinite;
-    opacity: 0.85;
-  }
-
-  /* الإطار المضيء المزدوج */
-  .avatar-frame {
-    position: absolute; inset: 0;
-    border-radius: 50%;
-    box-shadow:
-      0 0 0 5px rgba(255, 255, 255, 0.95),
-      0 0 22px rgba(0, 229, 255, 0.9),
-      0 0 55px rgba(0, 130, 255, 0.8);
-    pointer-events: none;
-    z-index: 3;
-  }
-
-  .avatar {
-    position: relative; z-index: 2;
-    width: 100%; height: 100%;
+  .sup-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .sup-avatar {
+    width: 30px; height: 30px;
     border-radius: 50%;
     object-fit: cover;
-    background: #081226;
-    animation: avatarFloat 2.8s ease-in-out infinite;
+    background: #1e293b;
+    border: 1.5px solid rgba(255,255,255,0.6);
+    flex-shrink: 0;
   }
-  @keyframes avatarFloat {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50%      { transform: translateY(-7px) scale(1.035); }
+  .supporter-row.first .sup-avatar { border-color: #ffd45a; box-shadow: 0 0 10px rgba(255,212,90,0.8); }
+  .supporter-row.second .sup-avatar { border-color: #cbd5e1; }
+  .sup-info { display: flex; flex-direction: column; min-width: 0; }
+  .sup-rank { font-size: 9px; font-weight: 900; color: #ffe9a8; white-space: nowrap; }
+  .supporter-row.second .sup-rank { color: #cbd5e1; }
+  .sup-name {
+    font-size: 11px; font-weight: 900; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px;
   }
-
-  /* ================= اسم الداعم المتوهج ================= */
-  .name {
-    font-size: clamp(28px, 7vmin, 52px);
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    max-width: 92vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    background: linear-gradient(90deg, #ffffff, #9be7ff, #ffd45a, #ffffff);
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.95))
-            drop-shadow(0 0 34px rgba(0, 130, 255, 0.8))
-            drop-shadow(0 3px 0 rgba(0, 0, 0, 0.7));
-    animation: nameShine 3s linear infinite;
+  .sup-dia {
+    font-size: 10px; font-weight: 900; color: #ffd45a;
+    direction: ltr; white-space: nowrap;
+    text-shadow: 0 0 8px rgba(255, 212, 90, 0.7);
   }
-  @keyframes nameShine { to { background-position: -220% 0; } }
-
-  /* ================= سطر الهدية + الدايموند ================= */
-  .gift-line {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-size: clamp(15px, 3.2vmin, 21px);
-    font-weight: 900;
-    color: #fff4cc;
-    background: rgba(2, 10, 28, 0.72);
-    border: 1.5px solid rgba(125, 249, 255, 0.65);
-    padding: 8px 24px;
-    border-radius: 999px;
-    backdrop-filter: blur(8px);
-    box-shadow:
-      0 0 18px rgba(0, 229, 255, 0.45),
-      inset 0 0 14px rgba(255, 212, 90, 0.2);
+  .supporter-empty {
+    text-align: center; font-size: 10.5px; font-weight: 800;
+    color: #9be7ff; padding: 7px 4px; opacity: 0.8;
   }
-  .gift-line b { color: #ffd45a; direction: ltr; display: inline-block; }
-
-  .thanks {
-    font-size: clamp(13px, 2.5vmin, 17px);
+  .hud-queue {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 10px;
     font-weight: 800;
     color: #9be7ff;
-    letter-spacing: 0.5px;
-    text-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 5px;
+    text-shadow: 0 0 8px rgba(0,229,255,0.5);
   }
 
-  /* ============================================================
-     🎛️ أزرار التحكم (تختفي في وضع OBS)
-     ============================================================ */
-  .controls {
-    position: fixed;
-    bottom: 16px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
-    z-index: 200;
-  }
-  .controls button {
-    background: rgba(12, 14, 24, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.1s ease, border-color 0.15s ease;
-  }
-  .controls button:hover { border-color: #7df9ff; }
-  .controls button:active { transform: scale(0.95); }
-  .controls button.active { border-color: #00e676; box-shadow: 0 0 10px rgba(0, 230, 118, 0.35); }
-  .controls button.gold { border-color: #ffd45a; color: #ffd45a; }
-
-  body.overlay-mode .controls,
-  body.overlay-mode .status-pill { display: none !important; }
-
-  /* شريط حالة الاتصال */
+  /* ================= حالة الاتصال ================= */
   .status-pill {
     position: fixed;
-    top: 10px; right: 10px;
+    top: 12px; left: 12px;
     background: rgba(15, 12, 18, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 14px;
@@ -391,7 +109,33 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffca28; }
   .dot.online { background: #00e676; box-shadow: 0 0 8px #00e676; }
 
-  /* نافذة ربط الحساب */
+  /* ================= أزرار التحكم ================= */
+  .controls {
+    position: fixed;
+    bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    z-index: 200;
+  }
+  .controls button {
+    background: rgba(10, 14, 28, 0.9);
+    border: 1px solid rgba(125, 249, 255, 0.35);
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .controls button:hover { border-color: #7df9ff; }
+  .controls button:active { transform: scale(0.95); }
+  .controls button.active { border-color: #00e676; box-shadow: 0 0 10px rgba(0, 230, 118, 0.35); }
+  .controls button.gold { border-color: #ffd45a; color: #ffd45a; }
+
+  body.overlay-mode .controls,
+  body.overlay-mode .status-pill { display: none !important; }
+
+  /* ================= نافذة ربط الحساب ================= */
   .modal {
     position: fixed; inset: 0;
     background: rgba(0, 0, 0, 0.82);
@@ -402,7 +146,7 @@
   }
   .modal.open { display: flex; }
   .modal-box {
-    background: #0b1428;
+    background: #071324;
     border: 2px solid #7df9ff;
     border-radius: 16px;
     width: 100%; max-width: 360px;
@@ -422,58 +166,299 @@
   }
   .modal-actions { display: flex; gap: 8px; }
   .modal-actions button {
-    flex: 1;
-    border: none;
-    padding: 9px 14px;
-    border-radius: 999px;
-    font-weight: 900;
-    cursor: pointer;
+    flex: 1; border: none; padding: 9px 14px;
+    border-radius: 999px; font-weight: 900; cursor: pointer;
   }
+
+  /* ============================================================
+     🎁 التنبيه الأسطوري (45 ثانية)
+     ============================================================ */
+  .alert {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .alert.show { display: flex; }
+
+  .alert-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 45%,
+        rgba(0, 170, 255, 0.35) 0%,
+        rgba(2, 12, 38, 0.72) 45%,
+        rgba(1, 4, 16, 0.9) 100%);
+    animation: bgIn 0.4s ease;
+  }
+  @keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .portal {
+    position: absolute;
+    top: 44%; left: 50%;
+    width: 100vmin; height: 100vmin;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle,
+        rgba(0, 240, 255, 0.45) 0%,
+        rgba(0, 150, 255, 0.22) 35%,
+        rgba(0, 60, 180, 0.1) 55%,
+        transparent 72%);
+    box-shadow:
+      0 0 90px rgba(0, 220, 255, 0.55),
+      inset 0 0 80px rgba(0, 190, 255, 0.45);
+    animation: portalPulse 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .portal::before, .portal::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 3px dashed rgba(125, 249, 255, 0.55);
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.6);
+    animation: spinSlow 14s linear infinite;
+  }
+  .portal::after {
+    inset: 9%;
+    border-style: solid;
+    border-color: rgba(179, 136, 255, 0.45);
+    border-width: 2px;
+    animation: spinSlowReverse 10s linear infinite;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  @keyframes spinSlowReverse { to { transform: rotate(-360deg); } }
+  @keyframes portalPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.8; }
+    50%      { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+  }
+
+  .core-glow {
+    position: absolute;
+    top: 44%; left: 50%;
+    width: 56vmin; height: 56vmin;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(0, 229, 255, 0.3) 35%, transparent 70%);
+    filter: blur(14px);
+    animation: corePulse 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes corePulse {
+    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.94); }
+    50%      { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  }
+
+  /* برق */
+  .lightning {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .bolt {
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1200; stroke-dashoffset: 1200; opacity: 0;
+  }
+  .bolt-1 { stroke: #a8f9ff; stroke-width: 6; animation: strike 2.2s infinite 0.1s; filter: drop-shadow(0 0 10px #00e5ff); }
+  .bolt-2 { stroke: #b388ff; stroke-width: 5; animation: strike 2.2s infinite 0.85s; filter: drop-shadow(0 0 9px #b388ff); }
+  .bolt-3 { stroke: #ffd45a; stroke-width: 4.5; animation: strike 2.2s infinite 1.4s; filter: drop-shadow(0 0 8px #ffd45a); }
+  .bolt-4 { stroke: #7df9ff; stroke-width: 5.5; animation: strike 2.2s infinite 0.5s; filter: drop-shadow(0 0 10px #7df9ff); }
+  .bolt-5 { stroke: #ff4d6d; stroke-width: 4; animation: strike 2.2s infinite 1.75s; filter: drop-shadow(0 0 8px #ff4d6d); }
+  .bolt-6 { stroke: #ffffff; stroke-width: 2.5; animation: strike 2.2s infinite 1.05s; filter: drop-shadow(0 0 12px #ffffff); }
+  @keyframes strike {
+    0%, 86%, 100% { opacity: 0; stroke-dashoffset: 1200; }
+    87% { opacity: 1; stroke-dashoffset: 0; }
+    89% { opacity: 0.3; }
+    91% { opacity: 0.95; stroke-dashoffset: 0; }
+    93% { opacity: 0.15; }
+    95% { opacity: 0.7; }
+    97% { opacity: 0; }
+  }
+
+  /* جزيئات */
+  .sparks { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+  .spark {
+    position: absolute; bottom: -20px;
+    width: 6px; height: 6px; border-radius: 50%;
+    opacity: 0; animation: rise 3.8s linear infinite;
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(0) scale(0.5); }
+    15% { opacity: 1; }
+    85% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-115vh) scale(1.2); }
+  }
+
+  .alert-content {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 15px;
+    padding: 24px; text-align: center;
+    animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+  }
+  @keyframes contentIn {
+    0% { opacity: 0; transform: scale(0.45) translateY(36px); }
+    68% { opacity: 1; transform: scale(1.07) translateY(-5px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .alert.shake .alert-content {
+    animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28), quake 0.55s ease 0.18s;
+  }
+  @keyframes quake {
+    0%, 100% { transform: translate(0,0) rotate(0); }
+    20% { transform: translate(-6px,3px) rotate(-1deg); }
+    40% { transform: translate(6px,-3px) rotate(1deg); }
+    60% { transform: translate(-4px,2px); }
+    80% { transform: translate(4px,-2px); }
+  }
+
+  .badge {
+    font-size: clamp(13px, 2.4vmin, 17px);
+    font-weight: 900; padding: 6px 22px; border-radius: 999px;
+    color: #071324;
+    background: linear-gradient(90deg, #ffd45a, #fff2b2, #ff9d00, #ffd45a);
+    background-size: 220% 100%;
+    animation: badgeShine 2.4s linear infinite, badgePulse 1.8s ease-in-out infinite;
+    box-shadow: 0 0 24px rgba(255,212,90,0.95), 0 0 48px rgba(255,140,0,0.55);
+  }
+  @keyframes badgeShine { to { background-position: -220% 0; } }
+  @keyframes badgePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .avatar-wrap {
+    position: relative;
+    width: clamp(160px, 36vmin, 235px);
+    height: clamp(160px, 36vmin, 235px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-aura {
+    position: absolute; inset: -22%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.85) 0%, rgba(100,140,255,0.4) 42%, transparent 70%);
+    filter: blur(18px);
+    animation: auraPulse 2.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes auraPulse {
+    0%,100% { opacity: 0.65; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+  .orbit-ring {
+    position: absolute; inset: -18px; border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: #00e5ff; border-right-color: #b388ff;
+    border-bottom-color: #ffd45a; border-left-color: #ff4d6d;
+    filter: drop-shadow(0 0 10px rgba(0,229,255,0.9));
+    animation: spinSlow 3.4s linear infinite;
+    pointer-events: none;
+  }
+  .orbit-ring.ring-2 {
+    inset: -8px; border-width: 2.5px;
+    border-top-color: #ffd45a; border-right-color: #00e5ff;
+    border-bottom-color: #b388ff; border-left-color: #ff4d6d;
+    animation: spinSlowReverse 2.2s linear infinite;
+  }
+  .orbit-ring.ring-3 {
+    inset: -28px; border-width: 2px; border-style: dashed;
+    border-color: rgba(125,249,255,0.65);
+    animation: spinSlow 8s linear infinite; opacity: 0.85;
+  }
+  .avatar-frame {
+    position: absolute; inset: 0; border-radius: 50%;
+    box-shadow: 0 0 0 5px rgba(255,255,255,0.95), 0 0 22px rgba(0,229,255,0.9), 0 0 55px rgba(0,130,255,0.8);
+    pointer-events: none; z-index: 3;
+  }
+  .avatar {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%; border-radius: 50%;
+    object-fit: cover; background: #081226;
+    animation: avatarFloat 2.8s ease-in-out infinite;
+  }
+  @keyframes avatarFloat {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-7px) scale(1.035); }
+  }
+
+  .name {
+    font-size: clamp(26px, 6.4vmin, 48px);
+    font-weight: 900; letter-spacing: 0.5px;
+    max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: linear-gradient(90deg, #ffffff, #9be7ff, #ffd45a, #ffffff);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(0,229,255,0.95)) drop-shadow(0 0 34px rgba(0,130,255,0.8)) drop-shadow(0 3px 0 rgba(0,0,0,0.7));
+    animation: nameShine 3s linear infinite;
+  }
+  @keyframes nameShine { to { background-position: -220% 0; } }
+
+  .gift-line {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: clamp(14px, 3vmin, 20px); font-weight: 900;
+    color: #fff4cc; background: rgba(2,10,28,0.72);
+    border: 1.5px solid rgba(125,249,255,0.65);
+    padding: 7px 22px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 18px rgba(0,229,255,0.45), inset 0 0 14px rgba(255,212,90,0.2);
+  }
+  .gift-line b { color: #ffd45a; direction: ltr; display: inline-block; }
+
+  .thanks {
+    font-size: clamp(12px, 2.3vmin, 16px); font-weight: 800;
+    color: #9be7ff; letter-spacing: 0.5px;
+    text-shadow: 0 0 12px rgba(0,229,255,0.85);
+  }
+
+  /* شريط تقدم 45 ثانية */
+  .alert-footer {
+    position: fixed;
+    left: 50%; bottom: 18px;
+    transform: translateX(-50%);
+    width: min(82vw, 540px);
+    z-index: 12;
+    text-align: center;
+  }
+  .alert-progress {
+    height: 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(125,249,255,0.45);
+    overflow: hidden;
+    box-shadow: 0 0 14px rgba(0,229,255,0.25);
+  }
+  #alertProgressFill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #00e5ff, #b388ff, #ffd45a);
+    border-radius: 999px;
+    box-shadow: 0 0 16px rgba(0,229,255,0.8);
+    transition: width 0.15s linear;
+  }
+  .alert-meta {
+    margin-top: 7px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 900;
+    color: #9be7ff;
+    text-shadow: 0 0 10px rgba(0,229,255,0.7);
+  }
+  .alert-meta b { color: #ffd45a; }
 </style>
 </head>
 <body>
 
 <!-- ============================================================
-     🎁 التنبيه الأسطوري
+     🎮 واجهة اللعبة الحية (Canvas مستمر)
      ============================================================ -->
-<div class="alert" id="alert">
-  <!-- خلفية الكون / البوابة -->
-  <div class="cosmic-bg"></div>
-  <div class="nebula-spin"></div>
-  <div class="nebula-spin reverse"></div>
-  <div class="portal"></div>
-  <div class="core-glow"></div>
+<div id="gameStage">
+  <canvas id="gameCanvas"></canvas>
+</div>
 
-  <!-- برق -->
-  <svg class="lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none">
-    <path class="bolt bolt-1" d="M 120 0 L 190 240 L 110 290 L 240 610 L 160 660 L 280 1080 L 200 1130 L 320 1560 L 240 1610 L 370 1920"/>
-    <path class="bolt bolt-2" d="M 960 0 L 880 280 L 970 330 L 830 680 L 910 730 L 770 1180 L 860 1230 L 700 1680 L 800 1730 L 660 1920"/>
-    <path class="bolt bolt-3" d="M 540 40 L 500 310 L 600 360 L 470 720 L 560 770 L 440 1180 L 540 1230 L 410 1650 L 520 1700 L 440 1920"/>
-    <path class="bolt bolt-4" d="M 60 380 L 140 640 L 50 690 L 160 1040 L 80 1090 L 200 1480 L 110 1530 L 230 1880"/>
-    <path class="bolt bolt-5" d="M 1010 460 L 920 740 L 1010 790 L 890 1150 L 980 1200 L 850 1580 L 940 1630 L 820 1900"/>
-    <path class="bolt bolt-6" d="M 330 120 L 370 420 L 310 470 L 390 860 L 320 910 L 400 1380"/>
-  </svg>
-
-  <!-- جزيئات طاقة (تُولّد تلقائياً بالجافاسكربت) -->
-  <div class="sparks" id="sparks"></div>
-
-  <!-- المحتوى -->
-  <div class="alert-content">
-    <div class="badge">💎 داعم مميز</div>
-
-    <div class="avatar-wrap">
-      <div class="avatar-aura"></div>
-      <div class="orbit-ring ring-3"></div>
-      <div class="orbit-ring"></div>
-      <div class="orbit-ring ring-2"></div>
-      <div class="avatar-frame"></div>
-      <img class="avatar" id="avatar" alt="">
-    </div>
-
-    <div class="name" id="name">اسم الداعم</div>
-    <div class="gift-line" id="giftLine">هدية</div>
-    <div class="thanks">شكراً لدعمك الأسطوري! ⚡💎</div>
+<!-- ============================================================
+     🏆 لوحة تحدي الداعمين
+     ============================================================ -->
+<div class="hud-leaderboard">
+  <div class="hud-title">⚔️ تحدي الداعمين</div>
+  <div id="topSupporters">
+    <div class="supporter-empty">لسا ما في داعمين...</div>
   </div>
+  <div class="hud-queue" id="hudQueue">في الانتظار: 0</div>
 </div>
 
 <!-- حالة الاتصال -->
@@ -485,6 +470,7 @@
 <!-- أزرار التحكم -->
 <div class="controls" id="controls">
   <button onclick="testAlert()">🧪 تجربة تنبيه</button>
+  <button onclick="testQueue()">🧪 تجربة طابور (3)</button>
   <button id="soundBtn" onclick="toggleSound()">🔊 الصوت شغال</button>
   <button id="userBtn" class="gold" onclick="openSettings()">🔗 @nova_scrolls</button>
 </div>
@@ -501,6 +487,52 @@
   </div>
 </div>
 
+<!-- ============================================================
+     🎁 التنبيه الأسطوري (45 ثانية)
+     ============================================================ -->
+<div class="alert" id="alert">
+  <div class="alert-bg"></div>
+  <div class="portal"></div>
+  <div class="core-glow"></div>
+
+  <svg class="lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none">
+    <path class="bolt bolt-1" d="M 120 0 L 190 240 L 110 290 L 240 610 L 160 660 L 280 1080 L 200 1130 L 320 1560 L 240 1610 L 370 1920"/>
+    <path class="bolt bolt-2" d="M 960 0 L 880 280 L 970 330 L 830 680 L 910 730 L 770 1180 L 860 1230 L 700 1680 L 800 1730 L 660 1920"/>
+    <path class="bolt bolt-3" d="M 540 40 L 500 310 L 600 360 L 470 720 L 560 770 L 440 1180 L 540 1230 L 410 1650 L 520 1700 L 440 1920"/>
+    <path class="bolt bolt-4" d="M 60 380 L 140 640 L 50 690 L 160 1040 L 80 1090 L 200 1480 L 110 1530 L 230 1880"/>
+    <path class="bolt bolt-5" d="M 1010 460 L 920 740 L 1010 790 L 890 1150 L 980 1200 L 850 1580 L 940 1630 L 820 1900"/>
+    <path class="bolt bolt-6" d="M 330 120 L 370 420 L 310 470 L 390 860 L 320 910 L 400 1380"/>
+  </svg>
+
+  <div class="sparks" id="sparks"></div>
+
+  <div class="alert-content">
+    <div class="badge">💎 داعم مميز</div>
+
+    <div class="avatar-wrap">
+      <div class="avatar-aura"></div>
+      <div class="orbit-ring ring-3"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring ring-2"></div>
+      <div class="avatar-frame"></div>
+      <img class="avatar" id="avatar" alt="">
+    </div>
+
+    <div class="name" id="name">اسم الداعم</div>
+    <div class="gift-line" id="giftLine">هدية</div>
+    <div class="thanks">شكراً لدعمك الأسطوري! ⚡💎</div>
+  </div>
+
+  <div class="alert-footer">
+    <div class="alert-progress"><div id="alertProgressFill"></div></div>
+    <div class="alert-meta">
+      <span id="alertCountdown">⏳ 45 ث</span>
+      <span>•</span>
+      <span id="queueInfo">لا يوجد في الانتظار</span>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    اكتشاف وضع OBS / Overlay
@@ -510,17 +542,20 @@ const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay'
 if (IS_OVERLAY) document.body.classList.add('overlay-mode');
 
 /* ============================================================
-   متغيرات
+   متغيرات عامة
    ============================================================ */
 let soundOn = true;
 let lastSeq = null;
 let lastEventId = null;
+
+const ALERT_DURATION = 45000;   // ⏱️ 45 ثانية لكل داعم
+const MAX_QUEUE = 80;
+
 let alertQueue = [];
 let alertActive = false;
 let alertTimer = null;
-
-const ALERT_DURATION = 5600;
-const MAX_QUEUE = 6;
+let alertTickTimer = null;
+let alertStartTs = 0;
 
 const alertEl = document.getElementById('alert');
 const avatarEl = document.getElementById('avatar');
@@ -531,9 +566,14 @@ const userBtn = document.getElementById('userBtn');
 const statusText = document.getElementById('statusText');
 const statusDot = document.getElementById('statusDot');
 const sparksEl = document.getElementById('sparks');
+const topSupportersEl = document.getElementById('topSupporters');
+const hudQueueEl = document.getElementById('hudQueue');
+const alertProgressFill = document.getElementById('alertProgressFill');
+const alertCountdown = document.getElementById('alertCountdown');
+const queueInfo = document.getElementById('queueInfo');
 
 /* ============================================================
-   ✨ توليد جزيئات الطاقة مرة واحدة
+   ✨ جزيئات التنبيه
    ============================================================ */
 function initSparks() {
   const count = 34;
@@ -556,7 +596,7 @@ function initSparks() {
 initSparks();
 
 /* ============================================================
-   صورة بديلة إذا ما في صورة داعم
+   🎨 صورة بديلة
    ============================================================ */
 function fallbackAvatar(name) {
   const letter = (name || '?').trim().charAt(0).toUpperCase() || '?';
@@ -577,19 +617,129 @@ function fallbackAvatar(name) {
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
 
-function setAvatar(url, name) {
+function setAvatar(imgEl, url, name) {
+  const fallback = fallbackAvatar(name);
   if (url && /^https?:\/\//i.test(url)) {
-    avatarEl.onerror = () => { avatarEl.src = fallbackAvatar(name); };
-    avatarEl.src = url;
+    imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallback; };
+    imgEl.src = url;
   } else {
-    avatarEl.onerror = null;
-    avatarEl.src = fallbackAvatar(name);
+    imgEl.onerror = null;
+    imgEl.src = fallback;
   }
 }
 
 /* ============================================================
-   عرض التنبيه
+   🏆 لوحة تحدي الداعمين (أكثر داعم + المنافس التالي)
    ============================================================ */
+let lastLeaderboardSig = '';
+
+function buildSupporterRow(entry, rank) {
+  const row = document.createElement('div');
+  row.className = 'supporter-row ' + (rank === 1 ? 'first' : 'second');
+
+  const left = document.createElement('div');
+  left.className = 'sup-left';
+
+  const img = document.createElement('img');
+  img.className = 'sup-avatar';
+  img.alt = '';
+  setAvatar(img, entry.avatar || '', entry.user || 'داعم');
+
+  const info = document.createElement('div');
+  info.className = 'sup-info';
+
+  const rankEl = document.createElement('div');
+  rankEl.className = 'sup-rank';
+  rankEl.textContent = rank === 1 ? '👑 أكثر داعم' : '🥈 المنافس التالي';
+
+  const nameEl2 = document.createElement('div');
+  nameEl2.className = 'sup-name';
+  nameEl2.textContent = entry.user || 'داعم';
+
+  info.appendChild(rankEl);
+  info.appendChild(nameEl2);
+  left.appendChild(img);
+  left.appendChild(info);
+
+  const dia = document.createElement('div');
+  dia.className = 'sup-dia';
+  dia.textContent = `${entry.diamonds || 0} 💎`;
+
+  row.appendChild(left);
+  row.appendChild(dia);
+  return row;
+}
+
+function renderTopSupporters(top) {
+  const list = top || [];
+  const sig = JSON.stringify(list.slice(0, 2).map(u => [u.user, u.diamonds, u.avatar]));
+  if (sig === lastLeaderboardSig) return;
+  lastLeaderboardSig = sig;
+
+  topSupportersEl.innerHTML = '';
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'supporter-empty';
+    empty.textContent = 'لسا ما في داعمين...';
+    topSupportersEl.appendChild(empty);
+    return;
+  }
+
+  topSupportersEl.appendChild(buildSupporterRow(list[0], 1));
+
+  if (list[1]) {
+    topSupportersEl.appendChild(buildSupporterRow(list[1], 2));
+  } else {
+    const empty2 = document.createElement('div');
+    empty2.className = 'supporter-empty';
+    empty2.textContent = 'بانتظار منافس ثاني...';
+    topSupportersEl.appendChild(empty2);
+  }
+}
+
+/* ============================================================
+   🎁 إدارة طابور التنبيهات (كل تنبيه 45 ثانية)
+   ============================================================ */
+function updateQueueInfo() {
+  const n = alertQueue.length;
+  if (hudQueueEl) hudQueueEl.textContent = `في الانتظار: ${n}`;
+
+  if (queueInfo) {
+    if (n > 0) {
+      const next = alertQueue[0];
+      queueInfo.innerHTML = `التالي: <b>${escapeHtml(next.user || 'داعم')}</b> (${n})`;
+    } else {
+      queueInfo.textContent = 'لا يوجد في الانتظار';
+    }
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function enqueueAlert(ev) {
+  if (alertQueue.length >= MAX_QUEUE) alertQueue.shift();
+  alertQueue.push(ev);
+  updateQueueInfo();
+  if (!alertActive) processQueue();
+}
+
+function processQueue() {
+  if (alertActive) return;
+  if (!alertQueue.length) {
+    updateQueueInfo();
+    return;
+  }
+  alertActive = true;
+  const ev = alertQueue.shift();
+  updateQueueInfo();
+  showAlert(ev);
+}
+
 function showAlert(ev) {
   const user = ev.user || 'داعم';
   const gift = ev.gift || 'هدية';
@@ -598,9 +748,9 @@ function showAlert(ev) {
   const avatar = ev.avatar || '';
 
   nameEl.textContent = user;
-  setAvatar(avatar, user);
+  setAvatar(avatarEl, avatar, user);
 
-  let text = `<bdi>${gift}</bdi>`;
+  let text = `<bdi>${escapeHtml(gift)}</bdi>`;
   if (repeat > 1) text += ` × <b>${repeat}</b>`;
   text += ` • <b>${diamonds} 💎</b>`;
   giftLineEl.innerHTML = text;
@@ -612,29 +762,37 @@ function showAlert(ev) {
 
   playAlertSound();
 
+  alertStartTs = performance.now();
+  alertProgressFill.style.width = '100%';
+  alertCountdown.textContent = '⏳ 45 ث';
+
+  clearInterval(alertTickTimer);
+  alertTickTimer = setInterval(updateAlertProgress, 200);
+
   clearTimeout(alertTimer);
-  alertTimer = setTimeout(() => {
-    alertEl.classList.remove('show', 'shake');
-    alertActive = false;
-    processQueue();
-  }, ALERT_DURATION);
+  alertTimer = setTimeout(finishAlert, ALERT_DURATION);
 }
 
-function enqueueAlert(ev) {
-  if (alertQueue.length >= MAX_QUEUE) alertQueue.shift();
-  alertQueue.push(ev);
-  if (!alertActive) processQueue();
+function updateAlertProgress() {
+  const elapsed = performance.now() - alertStartTs;
+  const remaining = Math.max(0, ALERT_DURATION - elapsed);
+  const pct = (remaining / ALERT_DURATION) * 100;
+  alertProgressFill.style.width = pct + '%';
+  alertCountdown.textContent = `⏳ ${Math.ceil(remaining / 1000)} ث`;
 }
 
-function processQueue() {
-  if (alertActive) return;
-  if (alertQueue.length === 0) return;
-  alertActive = true;
-  showAlert(alertQueue.shift());
+function finishAlert() {
+  clearTimeout(alertTimer);
+  clearInterval(alertTickTimer);
+  alertEl.classList.remove('show', 'shake');
+  alertActive = false;
+  updateQueueInfo();
+  // ننتظر جزء بسيط ثم ننتقل للداعم التالي
+  setTimeout(processQueue, 120);
 }
 
 /* ============================================================
-   صوت التنبيه (رعد + شيمر صاعد)
+   🔊 صوت التنبيه (رعد + شيمر صاعد)
    ============================================================ */
 function playAlertSound() {
   if (!soundOn) return;
@@ -693,7 +851,221 @@ function playAlertSound() {
 }
 
 /* ============================================================
-   Polling من السيرفر
+   🎮 اللعبة الحية (Canvas لا يتوقف)
+   ============================================================ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let W = 0, H = 0, DPR = 1;
+let particles = [];
+let orbs = [];
+let bolt = null;
+let nextBoltAt = 2;
+let lastFrameTs = 0;
+
+const COLORS = ['#7df9ff', '#b388ff', '#ffd45a', '#ffffff', '#ff4d6d'];
+
+function resizeCanvas() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.floor(W * DPR);
+  canvas.height = Math.floor(H * DPR);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  initGameObjects();
+}
+
+function initGameObjects() {
+  const count = Math.min(120, Math.max(60, Math.floor((W * H) / 16000)));
+  particles = [];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      speed: 12 + Math.random() * 55,
+      size: 1 + Math.random() * 2.8,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: 0.35 + Math.random() * 0.6,
+      twinkle: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.8 + Math.random() * 2.2
+    });
+  }
+
+  orbs = [];
+  const orbCount = 7;
+  for (let i = 0; i < orbCount; i++) {
+    orbs.push({
+      angle: Math.random() * Math.PI * 2,
+      radius: 0.16 + Math.random() * 0.22,
+      speed: (0.25 + Math.random() * 0.55) * (Math.random() < 0.5 ? 1 : -1),
+      size: 4 + Math.random() * 6,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function spawnBolt(t) {
+  const startX = Math.random() * W;
+  const segments = [];
+  let x = startX;
+  let y = -20;
+  const steps = 10;
+  for (let i = 0; i < steps; i++) {
+    x += (Math.random() - 0.5) * Math.min(W * 0.14, 100);
+    y += (H + 40) / steps;
+    segments.push({ x, y });
+  }
+  bolt = {
+    segments,
+    life: 0.38,
+    maxLife: 0.38,
+    color: Math.random() < 0.5 ? '#7df9ff' : '#b388ff'
+  };
+  nextBoltAt = t + 1.3 + Math.random() * 2.2;
+}
+
+function drawGame(ts) {
+  const dt = lastFrameTs ? Math.min(0.05, (ts - lastFrameTs) / 1000) : 0.016;
+  lastFrameTs = ts;
+  const t = ts / 1000;
+
+  const cx = W / 2;
+  const cy = H * 0.44;
+  const maxR = Math.max(W, H) * 0.82;
+
+  // خلفية متوهجة
+  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+  bg.addColorStop(0, 'rgba(0, 130, 240, 0.55)');
+  bg.addColorStop(0.24, 'rgba(0, 70, 170, 0.5)');
+  bg.addColorStop(0.55, 'rgba(3, 12, 38, 0.96)');
+  bg.addColorStop(1, '#01040f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // دوائر زخرفية خلفية
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 3; i++) {
+    const r = Math.min(W, H) * (0.17 + i * 0.11) + Math.sin(t * 0.8 + i) * 9;
+    ctx.save();
+    ctx.rotate(t * (i % 2 === 0 ? 0.35 : -0.35) + i * 1.7);
+    ctx.beginPath();
+    ctx.setLineDash([18, 16]);
+    ctx.lineWidth = 3 - i * 0.6;
+    ctx.strokeStyle = i === 0 ? 'rgba(125,249,255,0.55)' : i === 1 ? 'rgba(179,136,255,0.45)' : 'rgba(255,212,90,0.4)';
+    ctx.shadowColor = ctx.strokeStyle;
+    ctx.shadowBlur = 22;
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // نبضة المركز
+  const pulse = 1 + Math.sin(t * 3.1) * 0.08;
+  const coreR = Math.min(W, H) * 0.3 * pulse;
+  const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+  cg.addColorStop(0, 'rgba(200, 250, 255, 0.85)');
+  cg.addColorStop(0.28, 'rgba(0, 215, 255, 0.45)');
+  cg.addColorStop(1, 'rgba(0, 70, 180, 0)');
+  ctx.fillStyle = cg;
+  ctx.beginPath();
+  ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // جزيئات صاعدة
+  for (const p of particles) {
+    p.y -= p.speed * dt;
+    if (p.y < -12) {
+      p.y = H + 12;
+      p.x = Math.random() * W;
+    }
+    p.twinkle += p.twinkleSpeed * dt;
+    const a = p.alpha * (0.55 + 0.45 * Math.sin(p.twinkle));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // كرات مدارية
+  for (const o of orbs) {
+    o.angle += o.speed * dt;
+    const r = Math.min(W, H) * o.radius;
+    const x = cx + Math.cos(o.angle) * r;
+    const y = cy + Math.sin(o.angle) * r * 0.82;
+    const glow = 0.7 + 0.3 * Math.sin(t * 2 + o.phase);
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = o.color;
+    ctx.shadowColor = o.color;
+    ctx.shadowBlur = 26 * glow;
+    ctx.beginPath();
+    ctx.arc(x, y, o.size * glow, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // خط طاقة خفيف نحو المركز
+    ctx.save();
+    ctx.globalAlpha = 0.13;
+    ctx.strokeStyle = o.color;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // برق عشوائي
+  if (t > nextBoltAt) spawnBolt(t);
+  if (bolt) {
+    bolt.life -= dt;
+    if (bolt.life <= 0) {
+      bolt = null;
+    } else {
+      const a = Math.max(0, bolt.life / bolt.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = bolt.color;
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = bolt.color;
+      ctx.shadowBlur = 28;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bolt.segments[0].x, -20);
+      for (let i = 1; i < bolt.segments.length; i++) {
+        ctx.lineTo(bolt.segments[i].x, bolt.segments[i].y);
+      }
+      ctx.stroke();
+      // قلب أبيض
+      ctx.globalAlpha = a * 0.8;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  requestAnimationFrame(drawGame);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+requestAnimationFrame(drawGame);
+
+/* ============================================================
+   📡 Polling من السيرفر
    ============================================================ */
 function updateStatus(status) {
   if (!status) return;
@@ -707,6 +1079,7 @@ function updateStatus(status) {
     statusText.textContent = `جاري الاتصال @${status.username || ''}`;
     statusDot.classList.remove('online');
   }
+  if (status.leaderboard) renderTopSupporters(status.leaderboard);
 }
 
 async function pollLoop() {
@@ -735,7 +1108,7 @@ async function pollLoop() {
 }
 
 /* ============================================================
-   أزرار التحكم
+   🎛️ أزرار التحكم
    ============================================================ */
 async function testAlert() {
   const names = ['أحمد', 'سارة', 'محمد', 'ليلى', 'علي', 'نور', 'كريم', 'رنا'];
@@ -760,6 +1133,13 @@ async function testAlert() {
   } catch (e) {
     enqueueAlert({ user, gift, diamonds, repeatCount: repeat, avatar });
   }
+}
+
+function testQueue() {
+  // نرسل 3 تنبيهات لتجربة الطابور (كل واحد 45 ثانية)
+  testAlert();
+  setTimeout(testAlert, 250);
+  setTimeout(testAlert, 500);
 }
 
 function toggleSound() {
@@ -796,12 +1176,19 @@ function saveUser() {
 }
 
 /* ============================================================
-   تجربة سريعة عبر الرابط: ?test=1
+   🧪 تجربة عبر الرابط
+   ?test=1  -> تنبيه واحد
+   ?test=queue -> 3 تنبيهات في الطابور
    ============================================================ */
 if (params.get('test') === '1') {
-  setTimeout(() => testAlert(), 1400);
+  setTimeout(() => testAlert(), 1200);
+}
+if (params.get('test') === 'queue') {
+  setTimeout(() => testQueue(), 1200);
 }
 
+/* تشغيل */
+updateQueueInfo();
 pollLoop();
 </script>
 </body>
