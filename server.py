@@ -42,7 +42,7 @@ client_loop = None
 client_generation = 0
 
 last_emit = {}
-DEDUPE_SEC = 1.5
+DEDUPE_SEC = 0.5  # ✅ تعديل: كان 1.5 — صار 0.5 عشان ما يبلع هدايا حقيقية سريعة
 
 app = FastAPI(title="TikTok Support Alerts - Chicken Invaders Live")
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
