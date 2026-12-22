@@ -44,7 +44,7 @@ client_generation = 0
 last_emit = {}
 DEDUPE_SEC = 1.5
 
-app = FastAPI(title="TikTok Support Alerts - Space Chickens 100")
+app = FastAPI(title="TikTok Support Alerts - Chicken Invaders Live")
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
