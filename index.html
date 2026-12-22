@@ -114,11 +114,10 @@
 
 <div class="gift-guide" id="giftGuide">
   <div class="guide-title">🎁 دليل الهدايا وتأثيرها</div>
-  <div class="guide-row"><span class="guide-gift">🌹 وردة / Rose</span><span class="guide-effect">ترقية سلاح +1</span></div>
-  <div class="guide-row"><span class="guide-gift">✈️ طيارة / TikTok</span><span class="guide-effect">صواريخ دعم + ترقية</span></div>
-  <div class="guide-row"><span class="guide-gift">❤️ قلب / Heart</span><span class="guide-effect">+1 روح</span></div>
-  <div class="guide-row"><span class="guide-gift">👑 تاج / 🍦 آيس</span><span class="guide-effect">درع + ليزر قوي</span></div>
-  <div class="guide-row"><span class="guide-gift">🎁 أي هدية أخرى</span><span class="guide-effect">ترقية + درع + نقاط</span></div>
+  <div class="guide-row"><span class="guide-gift">🌹 وردة / Rose (1)</span><span class="guide-effect">ترقية سلاح +1</span></div>
+  <div class="guide-row"><span class="guide-gift">🍩 دونت / 30+ 💎</span><span class="guide-effect">هدية عامة (ترقية+درع+نقاط)</span></div>
+  <div class="guide-row"><span class="guide-gift">❤️ قلب / Heart (10)</span><span class="guide-effect">+1 روح</span></div>
+  <div class="guide-row"><span class="guide-gift">🎁 هدية 100+ 💎</span><span class="guide-effect">درع + ليزر قوي</span></div>
   <div class="guide-row rocket"><span class="guide-gift">🚀 صاروخ / مجرة (500+💎)</span><span class="guide-effect">يمسح كل الدجاج!</span></div>
 </div>
 
@@ -135,9 +134,10 @@
 </div>
 
 <div class="controls" id="controls">
-  <button class="pink" onclick="testGift('Rose', 1)">🌹 وردة</button>
-  <button class="pink" onclick="testGift('TikTok', 50)">✈️ طيارة</button>
-  <button class="gold" onclick="testGift('Heart', 10)">❤️ روح</button>
+  <button class="pink" onclick="testGift('Rose', 1)">🌹 وردة (1)</button>
+  <button class="pink" onclick="testGift('Donut', 30)">🍩 دونت (30)</button>
+  <button class="gold" onclick="testGift('Heart', 10)">❤️ روح (10)</button>
+  <button class="gold" onclick="testGift('Gift100', 100)">🎁 هدية (100)</button>
   <button class="rocket" onclick="fireRocketNow()">🚀 صاروخ</button>
   <button id="soundBtn" onclick="toggleSound()">🔊</button>
   <button class="cyan" onclick="toggleClean()">⛶ بث نظيف</button>
@@ -191,7 +191,7 @@ const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay'
 if (IS_OVERLAY) document.body.classList.add('overlay-mode');
 
 /* ================= إعدادات الدعم ================= */
-const ALERT_DURATION = 1000; // ✅ ثانية واحدة بس
+const ALERT_DURATION = 1000; // ثانية واحدة
 const MAX_QUEUE = 60;
 let soundOn = true;
 let lastSeq = null;
@@ -286,11 +286,12 @@ function getGiftInfo(giftName, diamonds){
   if (n.includes('rose') || n.includes('وردة') || n.includes('flower') || n.includes('زهرة')) return { type:'power', icon:'🌹', color:'#ff4d8d', label:'ترقية سلاح' };
   if (n.includes('tiktok') || n.includes('plane') || n.includes('طيارة') || n.includes('jet') || n.includes('طائرة')) return { type:'plane', icon:'✈️', color:'#38bdf8', label:'صواريخ دعم' };
   if (n.includes('heart') || n.includes('قلب') || n.includes('love')) return { type:'heart', icon:'❤️', color:'#ff4d6d', label:'+روح' };
-  if (n.includes('crown') || n.includes('تاج')) return { type:'crown', icon:'👑', color:'#ffd45a', label:'درع + ليزر' };
-  if (n.includes('ice') || n.includes('آيس') || n.includes('كريم')) return { type:'shield', icon:'🍦', color:'#7dd3fc', label:'درع' };
   if (n.includes('diamond') || n.includes('الماس') || n.includes('ألماس') || n.includes('جوهرة')) return { type:'power', icon:'💎', color:'#7df9ff', label:'ترقية سلاح' };
   if (n.includes('star') || n.includes('نجمة')) return { type:'power', icon:'⭐', color:'#fde047', label:'ترقية سلاح' };
   if (n.includes('car') || n.includes('سيارة')) return { type:'plane', icon:'🏎️', color:'#f97316', label:'صواريخ دعم' };
+  // أي هدية 100+ (أقل من 500) = درع + ليزر
+  if (diamonds >= 100) return { type:'crown', icon:'🎁', color:'#ffd45a', label:'درع + ليزر' };
+  // أي شي ثاني (دونت 30، هدايا عامة...) = صندوق عام 🎁
   return { type:'general', icon:'🎁', color:'#c084fc', label:'هدية عامة' };
 }
 
@@ -451,12 +452,12 @@ const canvas = el('gameCanvas');
 const ctx = canvas.getContext('2d');
 let W=0, H=0, DPR=1;
 let lastTs=0, gameTime=0, shake=0, flashRed=0;
-let SIMPLE_GFX = false; // يتحول تلقائياً إذا الجهاز بطيء
+let SIMPLE_GFX = false;
 let bgGrad = null;
 
 let score = 0;
 let level = 1;
-let chickensNeeded = 100;   // ✅ 100 ثم 200 ثم 300...
+let chickensNeeded = 100;
 let chickensKilled = 0;
 let phase = 'chickens';
 
@@ -531,7 +532,7 @@ function updateStatsHud(){
   }
 }
 
-/* ================= 🎨 باليتات الدجاج ================= */
+/* ================= باليتات الدجاج ================= */
 const CHICKEN_STYLES = [
   { top:'#ffffff', vest:'#2563eb', vest2:'#1d4ed8', trim:'#facc15', beak:'#f97316', comb:'#ef4444', aura:'#38bdf8' },
   { top:'#ffffff', vest:'#16a34a', vest2:'#15803d', trim:'#fde047', beak:'#f59e0b', comb:'#ef4444', aura:'#4ade80' },
@@ -564,7 +565,7 @@ function getChickenTheme(lvl){
   return th;
 }
 
-/* ================= 🎨 كاش الرسم (Sprites) ================= */
+/* ================= كاش الرسم (Sprites) ================= */
 const SPRITE_R = 48;
 const SPRITE_SIZE = 240;
 const SPRITE_MAX = 60;
@@ -627,7 +628,7 @@ function getBulletGlow(){
   return cv;
 }
 
-/* ================= 🎨 أشكال الرسم (تُرسم مرة للكاش) ================= */
+/* ================= أشكال الرسم ================= */
 function drawChickenExtras(g, r, th){
   if (!th) return;
   if (th.glowing || th.fiery){
@@ -721,7 +722,6 @@ function drawChickenExtras(g, r, th){
 }
 
 function drawChickenShape(g, r, th, flap){
-  // أجنحة
   for (const side of [-1, 1]){
     g.save();
     g.translate(side * r * 0.45, -r * 0.12 + flap * side * 4);
@@ -745,7 +745,6 @@ function drawChickenShape(g, r, th, flap){
     g.restore();
   }
 
-  // ذيل
   g.save();
   g.fillStyle = th.vest2;
   g.strokeStyle = th.trim;
@@ -761,7 +760,6 @@ function drawChickenShape(g, r, th, flap){
   g.stroke();
   g.restore();
 
-  // السترة
   const vestGrad = g.createLinearGradient(0, -r * 0.2, 0, r * 0.95);
   vestGrad.addColorStop(0, th.vest);
   vestGrad.addColorStop(1, th.vest2);
@@ -783,7 +781,6 @@ function drawChickenShape(g, r, th, flap){
     g.fill();
   }
 
-  // الجسم
   const topGrad = g.createRadialGradient(-r*0.15, -r*0.25, r*0.1, 0, -r*0.1, r*0.95);
   topGrad.addColorStop(0, '#ffffff');
   topGrad.addColorStop(1, th.top);
@@ -794,7 +791,6 @@ function drawChickenShape(g, r, th, flap){
 
   drawChickenExtras(g, r, th);
 
-  // العرف
   g.fillStyle = th.comb || '#ef4444';
   g.strokeStyle = '#991b1b';
   g.lineWidth = Math.max(1.1, r*0.03);
@@ -805,7 +801,6 @@ function drawChickenShape(g, r, th, flap){
   g.fill();
   g.stroke();
 
-  // المنقار
   const beakGrad = g.createLinearGradient(r*0.4, -r*0.1, r*1.15, r*0.15);
   beakGrad.addColorStop(0, th.beak || '#f97316');
   beakGrad.addColorStop(1, '#ea580c');
@@ -820,7 +815,6 @@ function drawChickenShape(g, r, th, flap){
   g.fill();
   g.stroke();
 
-  // العيون
   g.fillStyle = '#ffffff';
   g.strokeStyle = '#1e293b';
   g.lineWidth = Math.max(1, r*0.028);
@@ -853,7 +847,6 @@ function drawChickenShape(g, r, th, flap){
     g.stroke();
   }
 
-  // الأقدام
   g.strokeStyle = th.beak || '#f97316';
   g.lineWidth = Math.max(2.4, r*0.07);
   g.lineCap = 'round';
@@ -869,7 +862,7 @@ function drawChickenShape(g, r, th, flap){
   }
 }
 
-/* ================= 🎨 ثيمات الوحش ================= */
+/* ================= ثيمات الوحش ================= */
 function getBossTheme(lvl){
   const palettes = [
     { torso1:'#ff8da1', torso2:'#e11d48', torso3:'#881337', helmet1:'#c084fc', helmet2:'#5b21b6', chest:'#8b5cf6', chestGlow:'#f0abfc', belt:'#3b82f6', beltDark:'#1d4ed8', boots:'#4338ca', wing:'#f43f5e', feather:'#ffffff', aura:'#818cf8' },
@@ -896,7 +889,6 @@ function getBossTheme(lvl){
 }
 
 function drawBossShape(g, th){
-  // أجنحة
   for (const dir of [-1, 1]){
     g.save();
     g.fillStyle = th.wing;
@@ -929,7 +921,6 @@ function drawBossShape(g, th){
     g.restore();
   }
 
-  // البوت
   for (const dir of [-1, 1]){
     g.save();
     g.translate(dir * 38, 54);
@@ -950,7 +941,6 @@ function drawBossShape(g, th){
     g.restore();
   }
 
-  // الجسم
   const bodyGrad = g.createRadialGradient(-12, -8, 8, 0, 16, 58);
   bodyGrad.addColorStop(0, th.torso1);
   bodyGrad.addColorStop(0.55, th.torso2);
@@ -969,7 +959,6 @@ function drawBossShape(g, th){
   g.quadraticCurveTo(0, 28, 42, 14);
   g.stroke();
 
-  // شاشة الصدر
   const chGrad = g.createLinearGradient(0, -14, 0, 10);
   chGrad.addColorStop(0, '#e879f9');
   chGrad.addColorStop(0.5, th.chest);
@@ -983,7 +972,6 @@ function drawBossShape(g, th){
   g.fillRect(-8, -5, 16, 3);
   g.fillRect(-8, 1, 11, 2.5);
 
-  // الحزام
   const beltGrad = g.createLinearGradient(0, 22, 0, 34);
   beltGrad.addColorStop(0, '#60a5fa');
   beltGrad.addColorStop(0.5, th.belt);
@@ -1011,7 +999,6 @@ function drawBossShape(g, th){
     g.fill();
   }
 
-  // الخوذة
   const helmGrad = g.createLinearGradient(0, -68, 0, -14);
   helmGrad.addColorStop(0, th.helmet1);
   helmGrad.addColorStop(0.55, th.helmet2);
@@ -1099,7 +1086,7 @@ function spawnWave(){
   const startX = rand(W*0.22, W*0.78);
   const startY = rand(H*0.08, H*0.22);
   const speedBase = 30 + level*3.2;
-  const hpBase = 1 + (level - 1) * 0.5; // ✅ صحة تقوى كل ليفل
+  const hpBase = 1 + (level - 1) * 0.5;
   const theme = getChickenTheme(level);
 
   for (let i=0;i<batch;i++){
@@ -1142,7 +1129,7 @@ function spawnBoss(){
   eggs = [];
   enemyShots = [];
 
-  const maxHp = 300 + level * 240; // ✅ يقوى كل ليفل
+  const maxHp = 300 + level * 240;
   const baseR = Math.max(54, Math.min(76, Math.min(W,H)*0.125));
   const theme = getBossTheme(level);
 
@@ -1174,7 +1161,7 @@ function onBossDefeated(){
 
   level++;
   chickensKilled = 0;
-  chickensNeeded = 100 * level; // ✅ 100، 200، 300...
+  chickensNeeded = 100 * level; // 100، 200، 300...
   phase = 'chickens';
   waveTimer = 1.0;
 
@@ -1319,7 +1306,7 @@ function applyGiftEffect(drop){
   } else if (t === 'shield' || t === 'crown'){
     plane.shield = Math.max(plane.shield, t==='crown' ? 7 : 4);
     if (t === 'crown') plane.power = Math.min(5, plane.power + 1);
-    addFloatingText(plane.x, plane.y-58, t==='crown' ? '👑 درع + ليزر!' : '🛡️ درع حماية!', '#7df9ff');
+    addFloatingText(plane.x, plane.y-58, t==='crown' ? '🎁 درع + ليزر!' : '🛡️ درع حماية!', '#7df9ff');
   } else if (t === 'plane'){
     plane.rocketsStock += 2;
     plane.power = Math.min(5, plane.power + 1);
@@ -1477,7 +1464,6 @@ function updateGame(dt){
     g.y += g.vy*dt;
     g.x += g.vx*dt;
 
-    // ✅ جذب الهدايا للطيارة لسهولة جمعها
     if (g.y > H * 0.5){
       const gdx = plane.x - g.x;
       if (Math.abs(gdx) < 220){
@@ -1575,7 +1561,7 @@ function updateGame(dt){
     if (hit || b.y < -40 || b.x < -40 || b.x > W+40) playerShots.splice(i,1);
   }
 
-  /* ===== ✅ ذكاء الطيارة: تنبؤ مسار البيض + جمع الهدايا ===== */
+  /* ===== ذكاء الطيارة: تنبؤ مسار البيض + جمع الهدايا ===== */
   let avoid = 0;
   const predictAvoid = (obj, grav) => {
     let x = obj.x, y = obj.y, vx = obj.vx || 0, vy = obj.vy || 0;
@@ -1612,7 +1598,6 @@ function updateGame(dt){
   for (const e of eggs) predictAvoid(e, 65);
   for (const s of enemyShots) predictAvoid(s, 45);
 
-  // اختيار هدف: الهدية الأسرع وصولاً أولاً
   let giftTarget = null, bestGiftScore = 1e9;
   for (const g of giftDrops){
     const tHit = Math.max(0.08, (plane.y - 16 - g.y) / Math.max(1, g.vy));
@@ -1677,7 +1662,7 @@ function updateGame(dt){
   if (hudTimer > 0.18){ hudTimer = 0; updateStatsHud(); }
 }
 
-/* ================= 🎨 الرسم ================= */
+/* ================= الرسم ================= */
 function drawBg(){
   if (bgGrad){
     ctx.fillStyle = bgGrad;
@@ -1694,7 +1679,6 @@ function drawBg(){
   ctx.globalAlpha = 1;
 }
 
-/* ✅ رسم الدجاجة (كاش سريع) */
 function drawChicken(c){
   const th = c.theme;
   const dir = c.vx >= 0 ? 1 : -1;
@@ -1704,7 +1688,6 @@ function drawChicken(c){
   ctx.scale(dir, 1);
 
   if (SIMPLE_GFX){
-    // ✅ نسخة خفيفة جداً للطوارئ
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.ellipse(0, 0, c.r*0.85, c.r*0.7, 0, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = th.vest;
@@ -1740,7 +1723,6 @@ function drawChicken(c){
     ctx.stroke();
   }
 
-  // ✅ شريط صحة فقط بدون أرقام
   if (c.maxHp > 1){
     const bw = c.r * 1.5;
     const pct = clamp(c.hp / c.maxHp, 0, 1);
@@ -1789,7 +1771,6 @@ function drawBoss(b){
   if (!SIMPLE_GFX) drawBossAura(b, th);
 
   if (SIMPLE_GFX){
-    // ✅ نسخة خفيفة
     ctx.fillStyle = th.wing;
     ctx.beginPath(); ctx.ellipse(-b.r*0.8, -b.r*0.2, b.r*0.7, b.r*0.3, 0.4, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(b.r*0.8, -b.r*0.2, b.r*0.7, b.r*0.3, -0.4, 0, Math.PI*2); ctx.fill();
@@ -1819,7 +1800,6 @@ function drawBoss(b){
 
   ctx.restore();
 
-  // شريط صحة الوحش (بدون أرقام ليفل)
   const barW = Math.min(200, b.r * 3.4);
   const bx = b.x - barW / 2;
   const by = b.y - b.r - 28;
@@ -1857,7 +1837,6 @@ function drawPlane(){
     ctx.stroke();
   }
 
-  // لهب المحرك
   const flame = 18 + Math.sin(gameTime*24)*4;
   ctx.fillStyle = '#38bdf8';
   ctx.beginPath();
@@ -1867,7 +1846,6 @@ function drawPlane(){
   ctx.closePath();
   ctx.fill();
 
-  // الأجنحة
   ctx.fillStyle = '#312e81';
   ctx.beginPath();
   ctx.moveTo(-36, 2);
@@ -1883,7 +1861,6 @@ function drawPlane(){
   ctx.fillRect(-30, 2, 12, 4.5);
   ctx.fillRect(18, 2, 12, 4.5);
 
-  // الجسم
   ctx.fillStyle = p >= 3 ? '#7c3aed' : '#6d28d9';
   ctx.beginPath();
   ctx.moveTo(0, -27);
@@ -2050,7 +2027,7 @@ function drawGame(){
   ctx.restore();
 }
 
-/* ================= ✅ حلقة الرسم + مراقبة الأداء ================= */
+/* ================= حلقة الرسم + مراقبة الأداء ================= */
 let perfAccum = 0, perfFrames = 0, perfTimer = 0;
 
 function frame(ts){
@@ -2065,7 +2042,6 @@ function frame(ts){
     updateGame(dt);
     drawGame();
 
-    // مراقبة الأداء: إذا الجهاز بطيء فعلياً، ننتقل للرسم الخفيف تلقائياً
     perfAccum += dt;
     perfFrames++;
     perfTimer += dt;
@@ -2083,7 +2059,7 @@ function frame(ts){
 }
 requestAnimationFrame(frame);
 
-/* ================= 📡 Polling ================= */
+/* ================= Polling ================= */
 function updateStatus(status){
   if (!status) return;
   if (status.connected){
@@ -2125,7 +2101,7 @@ async function pollLoop(){
   setTimeout(pollLoop, 450);
 }
 
-/* ================= 🎛️ أزرار ================= */
+/* ================= أزرار ================= */
 async function testGift(gift, diamonds){
   const names = ['أحمد','سارة','محمد','ليلى','علي','نور','كريم','رنا'];
   const user = names[Math.floor(Math.random()*names.length)];
