@@ -31,7 +31,7 @@ if API_KEY:
 MIN_DIAMONDS = int(os.getenv("MIN_DIAMONDS", "1"))
 
 state_lock = threading.Lock()
-event_log = deque(maxlen=300)
+event_log = deque(maxlen=400)
 event_seq = 0
 leaderboard = {}
 connected = False
@@ -42,9 +42,9 @@ client_loop = None
 client_generation = 0
 
 last_emit = {}
-DEDUPE_SEC = 2.0
+DEDUPE_SEC = 1.5
 
-app = FastAPI(title="TikTok Support Alerts - Chicken Flight")
+app = FastAPI(title="TikTok Support Alerts - Space Chickens 100")
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
@@ -95,21 +95,19 @@ def emit_alert(user_key: str, nickname: str, avatar: str, gift_name: str,
         "repeatCount": repeat_count,
         "diamonds": total,
     })
-    print(f"💎 {nickname or user_key} أرسل {gift_name} x{repeat_count} ({total} 💎)")
+    print(f"🎁 {nickname or user_key} أرسل {gift_name} x{repeat_count} ({total} 💎)")
 
 
 def handle_gift(user_key, nickname, avatar, gift_id, gift_name,
                 single_diamonds, repeat_count, repeat_end):
     if not repeat_end:
         return
-
     now = time.time()
     key = (user_key, str(gift_id))
     prev = last_emit.get(key)
     if prev and (now - prev[0]) < DEDUPE_SEC:
         return
     last_emit[key] = (now, repeat_count)
-
     emit_alert(user_key, nickname, avatar, gift_name, single_diamonds, repeat_count)
 
 
@@ -385,8 +383,8 @@ async def api_disconnect():
 
 
 @app.get("/api/test")
-async def api_test(user: str = "مشاهد تجريبي", gift: str = "Galaxy",
-                   diamonds: int = 500, avatar: str = "", repeat: int = 1):
+async def api_test(user: str = "مشاهد تجريبي", gift: str = "Rose",
+                   diamonds: int = 1, avatar: str = "", repeat: int = 1):
     single = max(1, diamonds)
     total = max(1, single * max(1, repeat))
     update_leaderboard(user, avatar, total)
