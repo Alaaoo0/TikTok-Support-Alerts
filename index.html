@@ -3,140 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Chicken Invaders — TikTok LIVE</title>
+<title>Chicken Invaders Live — TikTok</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; width: 100%; overflow: hidden; background: #050117; color: #fff; }
   #gameStage { position: fixed; inset: 0; z-index: 0; background: #050117; }
   #gameCanvas { width: 100%; height: 100%; display: block; }
 
-  /* HUD أعلى يسار مثل اللعبة */
-  .top-hud {
-    position: fixed; top: 10px; left: 12px;
-    display: flex; flex-direction: column; gap: 4px;
-    z-index: 35; pointer-events: none;
-  }
-  .score-board {
-    font-size: clamp(20px, 4.4vmin, 32px);
-    font-weight: 900; color: #fff;
-    text-shadow: 0 0 12px #b388ff, 0 2px 0 #000;
-    direction: ltr; letter-spacing: 1px;
-    font-variant-numeric: tabular-nums;
-  }
-  .level-pill {
-    background: rgba(25, 10, 55, 0.82);
-    border: 1.5px solid rgba(179, 136, 255, 0.7);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 12px; font-weight: 900; color: #e9d5ff;
-    box-shadow: 0 0 14px rgba(179, 136, 255, 0.35);
-  }
+  /* HUD أعلى يسار */
+  .top-hud { position: fixed; top: 10px; left: 12px; display: flex; flex-direction: column; gap: 5px; z-index: 35; pointer-events: none; }
+  .score-board { font-size: clamp(20px, 4.4vmin, 32px); font-weight: 900; color: #fff; text-shadow: 0 0 12px #b388ff, 0 2px 0 #000; direction: ltr; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .level-pill { background: rgba(25, 10, 55, 0.84); border: 1.5px solid rgba(179, 136, 255, 0.7); border-radius: 999px; padding: 4px 12px; font-size: 11.5px; font-weight: 900; color: #e9d5ff; box-shadow: 0 0 14px rgba(179, 136, 255, 0.35); }
+  .progress-track { width: 150px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(125,249,255,0.45); overflow: hidden; }
+  #progressFill { height: 100%; width: 0%; background: linear-gradient(90deg,#38bdf8,#a855f7,#ffd45a); transition: width 0.15s linear; }
 
-  /* ================= دليل الهدايا (لا يختفي مع بث نظيف) ================= */
-  .gift-guide {
-    position: fixed;
-    top: 80px; right: 12px;
-    width: min(235px, 43vw);
-    background: rgba(14, 6, 38, 0.84);
-    border: 1.5px solid rgba(179, 136, 255, 0.6);
-    border-radius: 14px;
-    padding: 7px 9px;
-    backdrop-filter: blur(8px);
-    z-index: 45;
-    box-shadow: 0 0 22px rgba(139, 92, 246, 0.3);
-  }
-  .guide-title {
-    text-align: center; color: #ffd45a; font-size: 11.5px; font-weight: 900;
-    margin-bottom: 5px; text-shadow: 0 0 8px rgba(255,212,90,0.7);
-  }
-  .guide-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    font-size: 10.5px; font-weight: 800;
-    padding: 3px 5px; border-radius: 7px; margin-bottom: 3px;
-    background: rgba(255,255,255,0.045);
-  }
+  /* دليل الهدايا (يبقى ظاهراً في بث نظيف) */
+  .gift-guide { position: fixed; top: 105px; right: 10px; width: min(220px, 42vw); background: rgba(14, 6, 38, 0.86); border: 1.5px solid rgba(179, 136, 255, 0.6); border-radius: 14px; padding: 7px 8px; backdrop-filter: blur(8px); z-index: 45; box-shadow: 0 0 22px rgba(139, 92, 246, 0.3); }
+  .guide-title { text-align: center; color: #ffd45a; font-size: 11px; font-weight: 900; margin-bottom: 5px; }
+  .guide-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10px; font-weight: 800; padding: 3px 5px; border-radius: 7px; margin-bottom: 3px; background: rgba(255,255,255,0.045); }
   .guide-row:last-child { margin-bottom: 0; }
   .guide-gift { color: #fff; white-space: nowrap; }
-  .guide-effect { color: #7df9ff; text-align: left; font-size: 9.8px; }
-  .guide-row.rocket { border: 1px solid rgba(255, 82, 82, 0.65); background: rgba(255, 82, 82, 0.14); }
+  .guide-effect { color: #7df9ff; text-align: left; font-size: 9.2px; }
+  .guide-row.rocket { border: 1px solid rgba(255, 82, 82, 0.7); background: rgba(255, 82, 82, 0.15); }
   .guide-row.rocket .guide-effect { color: #ffb3b3; }
 
-  /* لوحة الداعمين فوق دليل الهدايا */
-  .hud-leaderboard {
-    position: fixed; top: 12px; right: 12px;
-    width: min(225px, 42vw);
-    background: rgba(15, 8, 38, 0.78);
-    border: 1.5px solid rgba(125, 249, 255, 0.55);
-    border-radius: 14px;
-    padding: 6px 8px;
-    backdrop-filter: blur(8px);
-    z-index: 32;
-  }
-  .hud-title { text-align: center; color: #7df9ff; font-size: 11px; font-weight: 900; margin-bottom: 4px; }
-  .supporter-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 5px; padding: 3px 5px; border-radius: 9px; margin-bottom: 3px;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-  }
+  /* لوحة الداعمين أعلى اليمين */
+  .hud-leaderboard { position: fixed; top: 10px; right: 10px; width: min(215px, 42vw); background: rgba(15, 8, 38, 0.80); border: 1.5px solid rgba(125, 249, 255, 0.55); border-radius: 14px; padding: 6px 8px; backdrop-filter: blur(8px); z-index: 32; }
+  .hud-title { text-align: center; color: #7df9ff; font-size: 10.5px; font-weight: 900; margin-bottom: 4px; }
+  .supporter-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 3px 5px; border-radius: 9px; margin-bottom: 3px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
   .supporter-row.first { border-color: rgba(255, 212, 90, 0.85); background: rgba(255, 212, 90, 0.14); }
   .supporter-row.second { border-color: rgba(180, 200, 255, 0.55); }
   .sup-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
-  .sup-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #1e293b; border: 1.5px solid rgba(255,255,255,0.6); flex-shrink: 0; }
+  .sup-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #1e293b; border: 1.5px solid rgba(255,255,255,0.6); flex-shrink: 0; }
   .sup-info { display: flex; flex-direction: column; min-width: 0; }
-  .sup-rank { font-size: 8px; font-weight: 900; color: #ffe9a8; white-space: nowrap; }
-  .sup-name { font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
-  .sup-dia { font-size: 9px; font-weight: 900; color: #ffd45a; direction: ltr; }
-  .hud-queue { margin-top: 4px; text-align: center; font-size: 9px; font-weight: 800; color: #d8b4fe; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 3px; }
+  .sup-rank { font-size: 7.5px; font-weight: 900; color: #ffe9a8; white-space: nowrap; }
+  .sup-name { font-size: 9.5px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85px; }
+  .sup-dia { font-size: 8.5px; font-weight: 900; color: #ffd45a; direction: ltr; }
+  .hud-queue { margin-top: 4px; text-align: center; font-size: 8.5px; font-weight: 800; color: #d8b4fe; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 3px; }
 
-  /* شريط القوى أسفل يسار (مثل الصورة: قلب، طلقة، برق، بيض) */
-  .bottom-stats {
-    position: fixed; bottom: 12px; left: 12px;
-    display: flex; align-items: center; gap: 10px;
-    background: rgba(20, 8, 45, 0.86);
-    border: 1.5px solid rgba(179, 136, 255, 0.6);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 12.5px; font-weight: 900; color: #fff;
-    z-index: 35;
-    direction: ltr;
-  }
+  /* إحصائيات الطيارة أسفل يسار */
+  .bottom-stats { position: fixed; bottom: 10px; left: 10px; display: flex; align-items: center; gap: 9px; background: rgba(20, 8, 45, 0.88); border: 1.5px solid rgba(179, 136, 255, 0.6); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 900; color: #fff; z-index: 35; direction: ltr; }
 
   /* حالة الاتصال */
-  .status-pill {
-    position: fixed; top: 12px; left: 12px; transform: translateY(46px);
-    background: rgba(15, 12, 18, 0.85);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 14px; padding: 3px 9px;
-    font-size: 10px; font-weight: 800;
-    display: flex; align-items: center; gap: 5px; z-index: 90;
-  }
+  .status-pill { position: fixed; top: 10px; left: 12px; transform: translateY(50px); background: rgba(15, 12, 18, 0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; z-index: 90; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #ffca28; }
   .dot.online { background: #00e676; box-shadow: 0 0 8px #00e676; }
   .dot.off { background: #ff5252; }
 
-  /* أزرار التحكم (تختفي مع بث نظيف) */
-  .controls {
-    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 5px; flex-wrap: wrap; justify-content: center;
-    z-index: 200; max-width: 64vw;
-  }
-  .controls button {
-    background: rgba(10, 14, 28, 0.92);
-    border: 1px solid rgba(125, 249, 255, 0.35);
-    color: #fff; padding: 6px 10px; border-radius: 999px;
-    font-size: 10.5px; font-weight: 800; cursor: pointer;
-    white-space: nowrap;
-  }
+  /* أزرار التحكم */
+  .controls { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; z-index: 200; max-width: 65vw; }
+  .controls button { background: rgba(10, 14, 28, 0.92); border: 1px solid rgba(125, 249, 255, 0.35); color: #fff; padding: 6px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   .controls button.gold { border-color: #ffd45a; color: #ffd45a; }
   .controls button.red { border-color: #ff5252; color: #ff8a8a; }
   .controls button.cyan { border-color: #00e5ff; color: #a8f9ff; }
   .controls button.pink { border-color: #ff6b9d; color: #ffb3cd; }
-  .controls button.rocket { border-color: #ff4500; color: #ffcc80; background: rgba(120,20,0,0.75); }
+  .controls button.rocket { border-color: #ff4500; color: #ffcc80; background: rgba(120,20,0,0.8); }
 
   body.overlay-mode .controls,
   body.overlay-mode .status-pill { display: none !important; }
-
-  /* بث نظيف: يخفي الأزرار والحالة فقط، ويُبقي دليل الهدايا ظاهراً */
   body.clean-mode .controls,
   body.clean-mode .status-pill { display: none !important; }
   body.clean-mode .gift-guide { display: block !important; }
@@ -151,122 +75,80 @@
   .modal-actions button { flex: 1; border: none; padding: 9px 12px; border-radius: 999px; font-weight: 900; cursor: pointer; font-size: 12px; }
 
   /* تنبيه الداعم (5 ثوانٍ) */
-  .alert { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 100; overflow: hidden; }
+  .alert { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 100; overflow: hidden; pointer-events: none; }
   .alert.show { display: flex; }
-  .alert-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(120,40,220,0.20) 0%, rgba(8,3,25,0.45) 50%, rgba(2,0,10,0.72) 100%); }
-  .portal {
-    position: absolute; top: 42%; left: 50%; width: 85vmin; height: 85vmin;
-    transform: translate(-50%,-50%); border-radius: 50%;
-    background: radial-gradient(circle, rgba(179,136,255,0.38) 0%, rgba(88,28,135,0.2) 38%, transparent 72%);
-    box-shadow: 0 0 80px rgba(168,85,247,0.45);
-    animation: portalPulse 2.2s ease-in-out infinite; pointer-events: none;
-  }
-  @keyframes portalPulse { 0%,100% { transform: translate(-50%,-50%) scale(0.96); opacity: 0.78; } 50% { transform: translate(-50%,-50%) scale(1.05); opacity: 1; } }
-
-  .alert-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; text-align: center; animation: contentIn 0.5s cubic-bezier(0.17,0.89,0.32,1.28); }
-  @keyframes contentIn { 0% { opacity: 0; transform: scale(0.5) translateY(24px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-  .badge { font-size: 12px; font-weight: 900; padding: 4px 16px; border-radius: 999px; color: #12082b; background: linear-gradient(90deg,#ffd45a,#fff2b2,#ff9d00,#ffd45a); box-shadow: 0 0 18px rgba(255,212,90,0.9); }
-  .avatar-wrap { position: relative; width: clamp(110px, 25vmin, 165px); height: clamp(110px, 25vmin, 165px); display: flex; align-items: center; justify-content: center; }
+  .alert-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(120,40,220,0.18) 0%, rgba(8,3,25,0.40) 50%, rgba(2,0,10,0.65) 100%); }
+  .alert-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; text-align: center; }
+  .badge { font-size: 11px; font-weight: 900; padding: 4px 15px; border-radius: 999px; color: #12082b; background: linear-gradient(90deg,#ffd45a,#fff2b2,#ff9d00,#ffd45a); box-shadow: 0 0 18px rgba(255,212,90,0.9); }
+  .avatar-wrap { position: relative; width: clamp(100px, 23vmin, 150px); height: clamp(100px, 23vmin, 150px); display: flex; align-items: center; justify-content: center; }
   .avatar-aura { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(circle, rgba(179,136,255,0.85) 0%, rgba(100,80,255,0.35) 44%, transparent 70%); filter: blur(14px); }
-  .orbit-ring { position: absolute; inset: -12px; border-radius: 50%; border: 3px solid transparent; border-top-color: #d8b4fe; border-right-color: #7df9ff; border-bottom-color: #ffd45a; border-left-color: #ff4d6d; animation: spinSlow 3s linear infinite; }
-  @keyframes spinSlow { to { transform: rotate(360deg); } }
   .avatar-frame { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,0.95), 0 0 18px rgba(168,85,247,0.9); z-index: 3; pointer-events: none; }
   .avatar { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #12082b; }
-  .name { font-size: clamp(20px, 4.8vmin, 34px); font-weight: 900; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 0 14px #b388ff, 0 2px 0 #000; }
-  .gift-line { display: inline-flex; align-items: center; gap: 8px; font-size: clamp(13px, 2.6vmin, 17px); font-weight: 900; color: #fff4cc; background: rgba(12,4,32,0.78); border: 1.5px solid rgba(179,136,255,0.65); padding: 5px 16px; border-radius: 999px; }
+  .name { font-size: clamp(18px, 4.4vmin, 30px); font-weight: 900; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 0 14px #b388ff, 0 2px 0 #000; }
+  .gift-line { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(12px, 2.4vmin, 15px); font-weight: 900; color: #fff4cc; background: rgba(12,4,32,0.78); border: 1.5px solid rgba(179,136,255,0.65); padding: 4px 14px; border-radius: 999px; }
   .gift-line b { color: #ffd45a; direction: ltr; }
-
-  .alert-footer { position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); width: min(82vw, 480px); z-index: 12; text-align: center; }
-  .alert-progress { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(216,180,254,0.5); overflow: hidden; }
+  .alert-footer { position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); width: min(82vw, 460px); z-index: 12; text-align: center; }
+  .alert-progress { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(216,180,254,0.5); overflow: hidden; }
   #alertProgressFill { height: 100%; width: 100%; background: linear-gradient(90deg,#b388ff,#ffd45a,#7df9ff); border-radius: 999px; transition: width 0.1s linear; }
-  .alert-meta { margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 11px; font-weight: 900; color: #e9d5ff; }
+  .alert-meta { margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10.5px; font-weight: 900; color: #e9d5ff; }
   .alert-meta b { color: #ffd45a; }
 
-  /* إشعار سريع */
-  .quick-toast {
-    position: fixed; top: 92px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(90deg, rgba(120,20,80,0.94), rgba(88,28,135,0.94));
-    border: 1.5px solid #ffd45a; color: #fff; padding: 4px 14px;
-    border-radius: 999px; font-size: 11.5px; font-weight: 900; z-index: 95;
-    opacity: 0; transition: opacity 0.2s ease; pointer-events: none; white-space: nowrap;
-  }
+  .quick-toast { position: fixed; top: 90px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(120,20,80,0.94), rgba(88,28,135,0.94)); border: 1.5px solid #ffd45a; color: #fff; padding: 4px 14px; border-radius: 999px; font-size: 11px; font-weight: 900; z-index: 95; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; white-space: nowrap; }
   .quick-toast.show { opacity: 1; }
 
-  /* لافتة Level */
-  .stage-banner {
-    position: fixed; top: 45%; left: 50%;
-    transform: translate(-50%,-50%) scale(0.75);
-    background: linear-gradient(90deg, rgba(88,28,135,0.95), rgba(190,24,93,0.95));
-    border: 2px solid #ffd45a; color: #fff;
-    padding: 12px 30px; border-radius: 18px;
-    font-size: clamp(20px, 4.8vmin, 34px); font-weight: 900;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
-    box-shadow: 0 0 40px rgba(168,85,247,0.85);
-    opacity: 0; pointer-events: none; z-index: 80;
-    transition: all 0.3s cubic-bezier(0.17,0.89,0.32,1.28);
-    white-space: nowrap;
-  }
+  .stage-banner { position: fixed; top: 44%; left: 50%; transform: translate(-50%,-50%) scale(0.75); background: linear-gradient(90deg, rgba(88,28,135,0.95), rgba(190,24,93,0.95)); border: 2px solid #ffd45a; color: #fff; padding: 11px 28px; border-radius: 18px; font-size: clamp(18px, 4.4vmin, 30px); font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.85); box-shadow: 0 0 40px rgba(168,85,247,0.85); opacity: 0; pointer-events: none; z-index: 80; transition: all 0.3s cubic-bezier(0.17,0.89,0.32,1.28); white-space: nowrap; }
   .stage-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
 </style>
 </head>
 <body>
 
-<div id="gameStage">
-  <canvas id="gameCanvas"></canvas>
-</div>
+<div id="gameStage"><canvas id="gameCanvas"></canvas></div>
 
-<!-- HUD النقاط والمستوى -->
 <div class="top-hud">
   <div class="score-board" id="scoreBoard">0</div>
-  <div class="level-pill" id="levelPill">👾 Level 1</div>
+  <div class="level-pill" id="levelPill">👾 Level 1 • 🐔 0/100</div>
+  <div class="progress-track"><div id="progressFill"></div></div>
 </div>
 
-<!-- لوحة الداعمين -->
 <div class="hud-leaderboard">
   <div class="hud-title">⚔️ تحدي الداعمين</div>
-  <div id="topSupporters">
-    <div class="supporter-empty" style="text-align:center;font-size:10px;color:#c4b5fd;">لسا ما في داعمين...</div>
-  </div>
+  <div id="topSupporters"><div style="text-align:center;font-size:9.5px;color:#c4b5fd;">لسا ما في داعمين...</div></div>
   <div class="hud-queue" id="hudQueue">في الانتظار: 0</div>
 </div>
 
-<!-- دليل الهدايا (يبقى ظاهراً في بث نظيف) -->
 <div class="gift-guide" id="giftGuide">
-  <div class="guide-title">🎁 دليل الهدايا وتأثيرها على الطيارة</div>
-  <div class="guide-row"><span class="guide-gift">🌹 وردة / Rose</span><span class="guide-effect">ترقية السلاح +1</span></div>
+  <div class="guide-title">🎁 دليل الهدايا وتأثيرها</div>
+  <div class="guide-row"><span class="guide-gift">🌹 وردة / Rose</span><span class="guide-effect">ترقية سلاح +1</span></div>
   <div class="guide-row"><span class="guide-gift">✈️ طيارة / TikTok</span><span class="guide-effect">صواريخ دعم + ترقية</span></div>
-  <div class="guide-row"><span class="guide-gift">❤️ قلب / آيس</span><span class="guide-effect">+روح أو درع حماية</span></div>
-  <div class="guide-row"><span class="guide-gift">👑 تاج / Crown</span><span class="guide-effect">درع + ليزر قوي</span></div>
-  <div class="guide-row rocket"><span class="guide-gift">🚀 صاروخ / مجرة (500+💎)</span><span class="guide-effect">صاروخ يقتل كل الدجاج!</span></div>
+  <div class="guide-row"><span class="guide-gift">❤️ قلب / Heart</span><span class="guide-effect">+1 روح</span></div>
+  <div class="guide-row"><span class="guide-gift">👑 تاج / 🍦 آيس</span><span class="guide-effect">درع + ليزر قوي</span></div>
+  <div class="guide-row"><span class="guide-gift">🎁 أي هدية أخرى</span><span class="guide-effect">ترقية + درع + نقاط</span></div>
+  <div class="guide-row rocket"><span class="guide-gift">🚀 صاروخ / مجرة (500+💎)</span><span class="guide-effect">يمسح كل الدجاج!</span></div>
 </div>
 
-<!-- إحصائيات الطيارة أسفل يسار -->
-<div class="bottom-stats" id="bottomStats">
+<div class="bottom-stats">
   <span id="statHearts">❤️ 5</span>
   <span id="statPower">⚡ 0</span>
   <span id="statShield">🛡️ 0</span>
   <span id="statRockets">🚀 0</span>
 </div>
 
-<!-- حالة الاتصال -->
 <div class="status-pill">
   <span id="statusText">جاري الاتصال...</span>
   <span class="dot" id="statusDot"></span>
 </div>
 
-<!-- أزرار التحكم (تختفي مع بث نظيف) -->
 <div class="controls" id="controls">
   <button class="pink" onclick="testGift('Rose', 1)">🌹 وردة</button>
   <button class="pink" onclick="testGift('TikTok', 50)">✈️ طيارة</button>
   <button class="gold" onclick="testGift('Heart', 10)">❤️ روح</button>
-  <button class="rocket" onclick="fireRocketNow()">🚀 صاروخ (يمسح كل الدجاج)</button>
+  <button class="rocket" onclick="fireRocketNow()">🚀 صاروخ</button>
   <button id="soundBtn" onclick="toggleSound()">🔊</button>
-  <button class="cyan" id="cleanBtn" onclick="toggleClean()">⛶ بث نظيف</button>
-  <button class="red" id="disconnectBtn" onclick="disconnectAccount()">⏹ إيقاف الاتصال</button>
-  <button class="gold" id="settingsBtn" onclick="openSettings()">⚙️ إعدادات</button>
+  <button class="cyan" onclick="toggleClean()">⛶ بث نظيف</button>
+  <button class="red" onclick="disconnectAccount()">⏹ إيقاف</button>
+  <button class="gold" onclick="openSettings()">⚙️ إعدادات</button>
 </div>
 
-<!-- نافذة الإعدادات -->
 <div class="modal" id="settingsModal">
   <div class="modal-box">
     <h3>⚙️ الإعدادات وربط الحساب</h3>
@@ -281,15 +163,12 @@
   </div>
 </div>
 
-<!-- تنبيه الداعم (5 ثوانٍ) -->
 <div class="alert" id="alert">
   <div class="alert-bg"></div>
-  <div class="portal"></div>
   <div class="alert-content">
     <div class="badge">💎 داعم مميز</div>
     <div class="avatar-wrap">
       <div class="avatar-aura"></div>
-      <div class="orbit-ring"></div>
       <div class="avatar-frame"></div>
       <img class="avatar" id="avatar" alt="">
     </div>
@@ -314,40 +193,26 @@ const params = new URLSearchParams(location.search);
 const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay') === '1';
 if (IS_OVERLAY) document.body.classList.add('overlay-mode');
 
-/* ================= إعدادات ================= */
-const ALERT_DURATION = 5000;   // ⏱️ 5 ثوانٍ فقط لصورة الداعم
+/* ================= إعدادات الدعم ================= */
+const ALERT_DURATION = 5000;
 const MAX_QUEUE = 60;
-
 let soundOn = true;
 let lastSeq = null;
 let lastEventId = null;
-
 let alertQueue = [];
 let alertActive = false;
 let alertTimer = null;
 let alertTickTimer = null;
 let alertStartTs = 0;
 
-const alertEl = document.getElementById('alert');
-const avatarEl = document.getElementById('avatar');
-const nameEl = document.getElementById('name');
-const giftLineEl = document.getElementById('giftLine');
-const soundBtn = document.getElementById('soundBtn');
-const statusText = document.getElementById('statusText');
-const statusDot = document.getElementById('statusDot');
-const topSupportersEl = document.getElementById('topSupporters');
-const hudQueueEl = document.getElementById('hudQueue');
-const alertProgressFill = document.getElementById('alertProgressFill');
-const alertCountdown = document.getElementById('alertCountdown');
-const queueInfo = document.getElementById('queueInfo');
-const scoreBoardEl = document.getElementById('scoreBoard');
-const levelPillEl = document.getElementById('levelPill');
-const statHeartsEl = document.getElementById('statHearts');
-const statPowerEl = document.getElementById('statPower');
-const statShieldEl = document.getElementById('statShield');
-const statRocketsEl = document.getElementById('statRockets');
-const stageBannerEl = document.getElementById('stageBanner');
-const quickToastEl = document.getElementById('quickToast');
+const el = id => document.getElementById(id);
+const alertEl = el('alert'), avatarEl = el('avatar'), nameEl = el('name'), giftLineEl = el('giftLine');
+const soundBtn = el('soundBtn'), statusText = el('statusText'), statusDot = el('statusDot');
+const topSupportersEl = el('topSupporters'), hudQueueEl = el('hudQueue');
+const alertProgressFill = el('alertProgressFill'), alertCountdown = el('alertCountdown'), queueInfo = el('queueInfo');
+const scoreBoardEl = el('scoreBoard'), levelPillEl = el('levelPill'), progressFillEl = el('progressFill');
+const statHeartsEl = el('statHearts'), statPowerEl = el('statPower'), statShieldEl = el('statShield'), statRocketsEl = el('statRockets');
+const stageBannerEl = el('stageBanner'), quickToastEl = el('quickToast');
 
 function rand(a,b){ return a + Math.random()*(b-a); }
 function clamp(v,a,b){ return v<a?a:v>b?b:v; }
@@ -360,47 +225,26 @@ function fallbackAvatar(name){
 }
 function setAvatar(imgEl, url, name){
   const fb = fallbackAvatar(name);
-  if (url && /^https?:\/\//i.test(url)) {
-    imgEl.onerror = ()=>{ imgEl.onerror=null; imgEl.src=fb; };
-    imgEl.src = url;
-  } else {
-    imgEl.onerror = null; imgEl.src = fb;
-  }
+  if (url && /^https?:\/\//i.test(url)) { imgEl.onerror = ()=>{ imgEl.onerror=null; imgEl.src=fb; }; imgEl.src = url; }
+  else { imgEl.onerror = null; imgEl.src = fb; }
 }
 
-/* ================= تحديد شكل ونوع الهدية ================= */
+/* ================= نوع الهدية ================= */
 function getGiftInfo(giftName, diamonds){
   const n = (giftName||'').toLowerCase();
-
-  // 🚀 الصاروخ القاتل لكل الدجاج
   if (n.includes('rocket') || n.includes('صاروخ') || n.includes('galaxy') || n.includes('مجرة') || n.includes('universe') || n.includes('كون') || (diamonds && diamonds >= 500)) {
     return { type:'rocket', icon:'🚀', color:'#ff4d4d', label:'صاروخ شامل' };
   }
-  if (n.includes('rose') || n.includes('وردة') || n.includes('flower') || n.includes('زهرة')) {
-    return { type:'power', icon:'🌹', color:'#ff4d8d', label:'ترقية سلاح' };
-  }
-  if (n.includes('tiktok') || n.includes('plane') || n.includes('طيارة') || n.includes('jet') || n.includes('طائرة')) {
-    return { type:'plane', icon:'✈️', color:'#38bdf8', label:'صواريخ دعم' };
-  }
-  if (n.includes('heart') || n.includes('قلب') || n.includes('love')) {
-    return { type:'heart', icon:'❤️', color:'#ff4d6d', label:'+روح' };
-  }
-  if (n.includes('crown') || n.includes('تاج')) {
-    return { type:'crown', icon:'👑', color:'#ffd45a', label:'درع + ليزر' };
-  }
-  if (n.includes('ice') || n.includes('آيس') || n.includes('كريم')) {
-    return { type:'shield', icon:'🍦', color:'#7dd3fc', label:'درع' };
-  }
-  if (n.includes('diamond') || n.includes('الماس') || n.includes('ألماس') || n.includes('جوهرة')) {
-    return { type:'power', icon:'💎', color:'#7df9ff', label:'ترقية سلاح' };
-  }
-  if (n.includes('star') || n.includes('نجمة')) {
-    return { type:'power', icon:'⭐', color:'#fde047', label:'ترقية سلاح' };
-  }
-  if (n.includes('car') || n.includes('سيارة')) {
-    return { type:'plane', icon:'🏎️', color:'#f97316', label:'صواريخ دعم' };
-  }
-  return { type:'power', icon:'🎁', color:'#c084fc', label:'ترقية' };
+  if (n.includes('rose') || n.includes('وردة') || n.includes('flower') || n.includes('زهرة')) return { type:'power', icon:'🌹', color:'#ff4d8d', label:'ترقية سلاح' };
+  if (n.includes('tiktok') || n.includes('plane') || n.includes('طيارة') || n.includes('jet') || n.includes('طائرة')) return { type:'plane', icon:'✈️', color:'#38bdf8', label:'صواريخ دعم' };
+  if (n.includes('heart') || n.includes('قلب') || n.includes('love')) return { type:'heart', icon:'❤️', color:'#ff4d6d', label:'+روح' };
+  if (n.includes('crown') || n.includes('تاج')) return { type:'crown', icon:'👑', color:'#ffd45a', label:'درع + ليزر' };
+  if (n.includes('ice') || n.includes('آيس') || n.includes('كريم')) return { type:'shield', icon:'🍦', color:'#7dd3fc', label:'درع' };
+  if (n.includes('diamond') || n.includes('الماس') || n.includes('ألماس') || n.includes('جوهرة')) return { type:'power', icon:'💎', color:'#7df9ff', label:'ترقية سلاح' };
+  if (n.includes('star') || n.includes('نجمة')) return { type:'power', icon:'⭐', color:'#fde047', label:'ترقية سلاح' };
+  if (n.includes('car') || n.includes('سيارة')) return { type:'plane', icon:'🏎️', color:'#f97316', label:'صواريخ دعم' };
+  // أي هدية غير معروفة: هدية عامة 🎁 تعطي ترقية + درع + نقاط
+  return { type:'general', icon:'🎁', color:'#c084fc', label:'هدية عامة' };
 }
 
 /* ================= لوحة الداعمين ================= */
@@ -408,16 +252,16 @@ let lastLeaderboardSig = '';
 function buildSupporterRow(entry, rank){
   const row = document.createElement('div');
   row.className = 'supporter-row ' + (rank===1?'first':'second');
-  const left = document.createElement('div'); left.className = 'sup-left';
-  const img = document.createElement('img'); img.className = 'sup-avatar'; img.alt='';
+  const left = document.createElement('div'); left.className='sup-left';
+  const img = document.createElement('img'); img.className='sup-avatar'; img.alt='';
   setAvatar(img, entry.avatar||'', entry.user||'داعم');
-  const info = document.createElement('div'); info.className = 'sup-info';
-  const rEl = document.createElement('div'); rEl.className = 'sup-rank';
+  const info = document.createElement('div'); info.className='sup-info';
+  const rEl = document.createElement('div'); rEl.className='sup-rank';
   rEl.textContent = rank===1?'👑 أكثر داعم':'🥈 المنافس التالي';
-  const nEl = document.createElement('div'); nEl.className = 'sup-name';
+  const nEl = document.createElement('div'); nEl.className='sup-name';
   nEl.textContent = entry.user||'داعم';
   info.append(rEl, nEl); left.append(img, info);
-  const dia = document.createElement('div'); dia.className = 'sup-dia';
+  const dia = document.createElement('div'); dia.className='sup-dia';
   dia.textContent = `${entry.diamonds||0} 💎`;
   row.append(left, dia);
   return row;
@@ -428,19 +272,19 @@ function renderTopSupporters(top){
   if (sig === lastLeaderboardSig) return;
   lastLeaderboardSig = sig;
   topSupportersEl.innerHTML = '';
-  if (!list.length) {
-    const e = document.createElement('div'); e.className='supporter-empty'; e.style.cssText='text-align:center;font-size:10px;color:#c4b5fd'; e.textContent='لسا ما في داعمين...';
+  if (!list.length){
+    const e = document.createElement('div'); e.style.cssText='text-align:center;font-size:9.5px;color:#c4b5fd'; e.textContent='لسا ما في داعمين...';
     topSupportersEl.appendChild(e); return;
   }
   topSupportersEl.appendChild(buildSupporterRow(list[0],1));
   if (list[1]) topSupportersEl.appendChild(buildSupporterRow(list[1],2));
 }
 
-/* ================= طابور تنبيه الداعم (5 ثوانٍ) ================= */
+/* ================= طابور التنبيهات ================= */
 function updateQueueInfo(){
   const n = alertQueue.length;
   if (hudQueueEl) hudQueueEl.textContent = `في الانتظار: ${n}`;
-  if (queueInfo) {
+  if (queueInfo){
     if (n>0) queueInfo.innerHTML = `التالي: <b>${escapeHtml(alertQueue[0].user||'داعم')}</b> (${n})`;
     else queueInfo.textContent = 'لا يوجد في الانتظار';
   }
@@ -452,7 +296,7 @@ function enqueueAlert(ev){
   if (!alertActive) processQueue();
 }
 function processQueue(){
-  if (alertActive || !alertQueue.length) { updateQueueInfo(); return; }
+  if (alertActive || !alertQueue.length){ updateQueueInfo(); return; }
   alertActive = true;
   const ev = alertQueue.shift();
   updateQueueInfo();
@@ -465,14 +309,12 @@ function showAlert(ev){
   const repeat = ev.repeatCount || 1;
   const avatar = ev.avatar || '';
   const info = getGiftInfo(gift, diamonds);
-
   nameEl.textContent = user;
   setAvatar(avatarEl, avatar, user);
   let text = `${info.icon} <bdi>${escapeHtml(gift)}</bdi>`;
   if (repeat>1) text += ` × <b>${repeat}</b>`;
   text += ` • <b>${diamonds} 💎</b>`;
   giftLineEl.innerHTML = text;
-
   alertEl.classList.add('show');
   alertStartTs = performance.now();
   alertProgressFill.style.width = '100%';
@@ -499,7 +341,7 @@ function finishAlert(){
 /* ================= صوت ================= */
 let audioCtx = null;
 function getAudio(){ if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return audioCtx; }
-function sfxTone(freq, dur=0.1, type='sine', vol=0.06){
+function sfxTone(freq, dur=0.09, type='sine', vol=0.05){
   if (!soundOn) return;
   try {
     const c = getAudio(); if(!c) return;
@@ -513,7 +355,6 @@ function sfxTone(freq, dur=0.1, type='sine', vol=0.06){
   } catch(e){}
 }
 
-/* إشعارات ولافتة */
 let quickToastTimer = null;
 function showQuickToast(text){
   quickToastEl.textContent = text;
@@ -529,27 +370,36 @@ function showBanner(text){
   bannerTimeout = setTimeout(()=>stageBannerEl.classList.remove('show'), 1900);
 }
 
-/* ============================================================
-   🎮 اللعبة: Chicken Invaders (دجاج بأجنحة شطرنج + وحش عضلي)
-   ============================================================ */
-const canvas = document.getElementById('gameCanvas');
+/* ================= Canvas آمن (بدون roundRect) ================= */
+function rrect(c, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  c.beginPath();
+  c.moveTo(x+r, y);
+  c.arcTo(x+w, y, x+w, y+h, r);
+  c.arcTo(x+w, y+h, x, y+h, r);
+  c.arcTo(x, y+h, x, y, r);
+  c.arcTo(x, y, x+w, y, r);
+  c.closePath();
+}
+
+/* ================= اللعبة ================= */
+const canvas = el('gameCanvas');
 const ctx = canvas.getContext('2d');
 let W=0, H=0, DPR=1;
 let lastTs=0, gameTime=0, shake=0, flashRed=0;
 
 let score = 0;
 let level = 1;
-let gameOverResetTimer = 0;
+let chickensNeeded = 100 * level;
+let chickensKilled = 0;
+let phase = 'chickens'; // 'chickens' | 'boss'
 
-/* الطيارة */
 const plane = {
-  x: 0, y: 0,
-  vx: 0,
-  hearts: 5,
-  maxHearts: 5,
-  power: 0,          // 0 = بدون تقوية، كل ترقية تزيد السلاح (حتى 5)
-  shield: 0,         // ثواني الدرع
-  rocketsStock: 0,   // صواريخ إضافية
+  x: 0, y: 0, vx: 0,
+  hearts: 5, maxHearts: 5,
+  power: 0,       // 0..5
+  shield: 0,      // ثوانٍ
+  rocketsStock: 0,
   invuln: 0,
   fireCooldown: 0
 };
@@ -565,10 +415,7 @@ let shockwaves = [];
 let floatingTexts = [];
 let stars = [];
 let boss = null;
-let bossHudEl = null;
-
-let waveTimer = 1.5;
-let bannerBossWarned = false;
+let waveTimer = 0.8;
 
 function resize(){
   DPR = Math.min(window.devicePixelRatio||1, 2);
@@ -580,230 +427,236 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
 
   if (!plane.x) plane.x = W/2;
-  plane.y = H - Math.max(66, Math.min(90, H*0.10));
+  plane.y = H - Math.max(64, Math.min(88, H*0.10));
   plane.x = clamp(plane.x, 44, W-44);
 
   stars = [];
   const sc = Math.min(130, Math.max(65, Math.floor((W*H)/15000)));
-  for(let i=0;i<sc;i++){
+  for (let i=0;i<sc;i++){
     stars.push({
       x: Math.random()*W, y: Math.random()*H,
       r: 0.6 + Math.random()*1.6,
       a: 0.25 + Math.random()*0.65,
-      sp: 20 + Math.random()*55
+      sp: 12 + Math.random()*40
     });
   }
 }
 window.addEventListener('resize', resize);
 resize();
 
-/* ---------- تحديث HUD ---------- */
 function updateStatsHud(){
   statHeartsEl.textContent = `❤️ ${plane.hearts}`;
   statPowerEl.textContent = `⚡ ${plane.power}`;
   statShieldEl.textContent = `🛡️ ${Math.ceil(plane.shield)}`;
   statRocketsEl.textContent = `🚀 ${plane.rocketsStock}`;
   scoreBoardEl.textContent = score.toLocaleString('en-US');
-  levelPillEl.textContent = `👾 Level ${level}`;
-}
-
-/* ---------- إعادة ضبط / فقدان التقويات ---------- */
-function loseAllPowerAndReset(){
-  plane.power = 0;
-  plane.shield = 0;
-  plane.rocketsStock = 0;
-  plane.hearts = 3;
-  plane.invuln = 2.5;
-  plane.x = W/2;
-  plane.vx = 0;
-  eggs = [];
-  enemyShots = [];
-  addFloatingText(plane.x, plane.y-70, '💥 رجعت بدون تقويات!', '#ff8a8a');
-  updateStatsHud();
-}
-
-function damagePlane(){
-  if (plane.invuln > 0) return;
-
-  // الدرع يمتص الضربة الأولى
-  if (plane.shield > 0){
-    plane.shield = 0;
-    plane.invuln = 1.2;
-    shake = 10;
-    spawnShockwave(plane.x, plane.y-10, '#7df9ff', 150);
-    addFloatingText(plane.x, plane.y-60, '🛡️ الدرع اتكسر!', '#7df9ff');
-    sfxTone(380, 0.15, 'sine', 0.08);
-    updateStatsHud();
-    return;
+  if (phase === 'boss' && boss){
+    levelPillEl.textContent = `👹 الوحش — Level ${level}`;
+    progressFillEl.style.width = clamp((boss.hp/boss.maxHp)*100,0,100) + '%';
+  } else {
+    levelPillEl.textContent = `👾 Level ${level} • 🐔 ${chickensKilled}/${chickensNeeded}`;
+    progressFillEl.style.width = clamp((chickensKilled/Math.max(1,chickensNeeded))*100,0,100) + '%';
   }
-
-  plane.hearts--;
-  plane.power = Math.max(0, plane.power - 1); // كل بيضة تخفف تقوية
-  plane.invuln = 2.0;
-  shake = 20;
-  flashRed = 0.35;
-  spawnShockwave(plane.x, plane.y-10, '#ff4d6d', 170);
-  sfxTone(180, 0.25, 'sawtooth', 0.12);
-
-  if (plane.hearts <= 0){
-    loseAllPowerAndReset();
-    return;
-  }
-
-  addFloatingText(plane.x, plane.y-60, `💔 -1 روح وتقوية! (⚡${plane.power})`, '#ff8a8a');
-  updateStatsHud();
 }
 
-/* ---------- توليد موجات الدجاج (دفعات) ---------- */
-const WING_COLORS = ['#e5e7eb','#94a3b8','#f8fafc','#cbd5e1'];
+/* ================= توليد الدجاج (دفعات مثل اللعبة) ================= */
+const CHICKEN_THEMES = [
+  { body:'#ffffff', wing:'#38bdf8' },
+  { body:'#ffffff', wing:'#22c55e' },
+  { body:'#ffffff', wing:'#a855f7' },
+  { body:'#ffffff', wing:'#ef4444' },
+  { body:'#ffffff', wing:'#f59e0b' },
+  { body:'#ffffff', wing:'#eab308' },
+  { body:'#f1f5f9', wing:'#06b6d4' },
+  { body:'#ffffff', wing:'#f43f5e' }
+];
+
 function spawnWave(){
-  const batchSize = Math.min(9, 4 + Math.floor(level*0.45));
-  const pattern = Math.floor(Math.random()*3); // 0: صف أفقي، 1: قوس، 2: عمودين
-  const speedBase = (42 + level*4.5) * rand(0.85, 1.15);
-  const hpBase = 1 + Math.floor(level/4);
+  if (phase !== 'chickens') return;
+  if (chickensKilled + chickens.length >= chickensNeeded) return;
+  if (chickens.length >= 14) return;
 
-  const startX = rand(W*0.18, W*0.82);
-  const startY = rand(H*0.10, H*0.26);
+  const batch = Math.min(8, chickensNeeded - chickensKilled - chickens.length);
+  if (batch <= 0) return;
 
-  for (let i=0;i<batchSize;i++){
+  const pattern = Math.floor(Math.random()*3);
+  const startX = rand(W*0.22, W*0.78);
+  const startY = rand(H*0.08, H*0.22);
+  const speedBase = 30 + level*3.2;
+  const hpBase = 1 + Math.floor(level/5);
+
+  for (let i=0;i<batch;i++){
     let cx = startX, cy = startY;
     if (pattern === 0){
-      cx = clamp(startX + (i - batchSize/2)*46, 30, W-30);
-      cy = startY + Math.abs(i - batchSize/2)*12;
+      cx = clamp(startX + (i - batch/2)*44, 30, W-30);
+      cy = startY + Math.abs(i - batch/2)*10;
     } else if (pattern === 1){
-      const ang = (i/(batchSize-1 || 1) - 0.5) * 1.6;
-      cx = clamp(W/2 + Math.sin(ang)*W*0.36, 30, W-30);
-      cy = startY + Math.cos(ang)*42;
+      const ang = (i/Math.max(1,batch-1) - 0.5)*1.5;
+      cx = clamp(W/2 + Math.sin(ang)*W*0.34, 30, W-30);
+      cy = startY + Math.cos(ang)*36;
     } else {
-      cx = clamp(startX + (i%2===0 ? -32 : 32), 30, W-30);
-      cy = startY + Math.floor(i/2)*44;
+      cx = clamp(startX + (i%2===0 ? -30 : 30), 30, W-30);
+      cy = startY + Math.floor(i/2)*38;
     }
 
+    const theme = CHICKEN_THEMES[Math.floor(Math.random()*CHICKEN_THEMES.length)];
     chickens.push({
-      x: cx,
-      y: cy,
-      baseX: cx,
-      vx: (Math.random()<0.5 ? -1 : 1) * speedBase * rand(0.6, 1.1),
-      vy: 12 + level*0.8,
-      r: 21 + Math.min(6, level*0.4),
-      hp: hpBase,
-      maxHp: hpBase,
+      x: cx, y: cy,
+      vx: (Math.random()<0.5 ? -1 : 1) * speedBase * rand(0.5, 0.9),
+      vy: 5 + level*0.4,
+      r: 21 + Math.min(5, level*0.35),
+      hp: hpBase, maxHp: hpBase,
       wingPhase: Math.random()*Math.PI*2,
-      layTimer: rand(1.0, 2.2),
-      layInterval: Math.max(1.0, 2.6 - level*0.06),
-      layFlash: 0,
-      hitFlash: 0,
-      color: WING_COLORS[Math.floor(Math.random()*WING_COLORS.length)]
+      layTimer: rand(1.1, 2.4),
+      layInterval: Math.max(1.1, 2.8 - level*0.06),
+      layFlash: 0, hitFlash: 0,
+      bodyColor: theme.body, wingColor: theme.wing
     });
   }
 }
 
-/* ---------- توليد الوحش العضلي ---------- */
-function spawnBossIfNeeded(){
-  if (boss) return;
-  const maxHp = 260 + level * 190;
+/* ================= الوحش العضلي ================= */
+function spawnBoss(){
+  phase = 'boss';
+  // مسح الدجاج المتبقي بانفجار
+  for (const c of chickens){
+    spawnParticles(c.x, c.y, c.wingColor, 6, 0.7, true);
+  }
+  chickens = [];
+  eggs = [];
+  enemyShots = [];
+
+  const maxHp = 280 + level * 220;
   boss = {
-    x: W/2,
-    y: Math.max(115, H*0.20),
-    r: Math.max(54, Math.min(76, Math.min(W,H)*0.125)),
-    hp: maxHp,
-    maxHp,
-    vx: (Math.random()<0.5 ? -1 : 1) * (58 + level*4),
-    attackTimer: 1.0,
-    wingPhase: 0,
-    hitFlash: 0
+    x: W/2, y: Math.max(110, H*0.19),
+    r: Math.max(52, Math.min(74, Math.min(W,H)*0.12)),
+    hp: maxHp, maxHp,
+    vx: (Math.random()<0.5 ? -1 : 1) * (48 + level*3.5),
+    attackTimer: 1.1,
+    wingPhase: 0, hitFlash: 0
   };
-  bannerBossWarned = true;
   showBanner(`💪 الوحش العضلي — Level ${level}`);
-  sfxTone(130, 0.35, 'sawtooth', 0.12);
+  sfxTone(130, 0.35, 'sawtooth', 0.1);
+  updateStatsHud();
 }
 
 function onBossDefeated(){
-  spawnShockwave(boss.x, boss.y, '#ff4d6d', 380);
-  spawnShockwave(boss.x, boss.y, '#ffd45a', 260);
-  spawnParticles(boss.x, boss.y, '#ff4d6d', 44, 1.4);
-  spawnParticles(boss.x, boss.y, '#ffd45a', 34, 1.2);
-  shake = 24;
-  score += 200 * level;
+  spawnShockwave(boss.x, boss.y, '#ff4d6d', 360);
+  spawnShockwave(boss.x, boss.y, '#ffd45a', 240);
+  spawnParticles(boss.x, boss.y, '#ff4d6d', 40, 1.3);
+  spawnParticles(boss.x, boss.y, '#ffd45a', 30, 1.1);
+  shake = 22;
+  score += 300 * level;
   boss = null;
   chickens = [];
   eggs = [];
   enemyShots = [];
 
   level++;
-  showBanner(`🎉 Level ${level} — أقوى وأصعب!`);
-  sfxTone(660, 0.2, 'triangle', 0.1);
-  setTimeout(()=>sfxTone(880, 0.25, 'triangle', 0.1), 120);
+  chickensKilled = 0;
+  chickensNeeded = 100 * level;
+  phase = 'chickens';
+  waveTimer = 1.0;
 
-  // بدء دفعات جديدة + وحش جديد للمرحلة الجديدة
-  waveTimer = 1.2;
-  spawnWave();
-  spawnBossIfNeeded();
+  showBanner(`🎉 Level ${level} — ${chickensNeeded} دجاجة!`);
+  sfxTone(660, 0.18, 'triangle', 0.08);
+  setTimeout(()=>{ try { sfxTone(880, 0.22, 'triangle', 0.08); } catch(e){} }, 110);
   updateStatsHud();
 }
 
-/* ---------- تأثيرات ---------- */
+/* ================= الضرر وإعادة البداية بدون تقويات ================= */
+function damagePlane(){
+  if (plane.invuln > 0) return;
+
+  if (plane.shield > 0){
+    plane.shield = 0;
+    plane.invuln = 1.1;
+    shake = 10;
+    spawnShockwave(plane.x, plane.y-10, '#7df9ff', 140);
+    addFloatingText(plane.x, plane.y-58, '🛡️ الدرع اتكسر!', '#7df9ff');
+    sfxTone(380, 0.13, 'sine', 0.07);
+    updateStatsHud();
+    return;
+  }
+
+  plane.hearts--;
+  plane.power = Math.max(0, plane.power - 1);
+  plane.invuln = 1.8;
+  shake = 18;
+  flashRed = 0.3;
+  spawnShockwave(plane.x, plane.y-10, '#ff4d6d', 160);
+  sfxTone(170, 0.2, 'sawtooth', 0.1);
+
+  if (plane.hearts <= 0){
+    // ✅ إعادة فورية بدون تعليق
+    plane.hearts = 5;
+    plane.power = 0;
+    plane.shield = 0;
+    plane.rocketsStock = 0;
+    plane.invuln = 2.4;
+    plane.x = W/2;
+    plane.vx = 0;
+    eggs = [];
+    enemyShots = [];
+    addFloatingText(W/2, H*0.62, '💥 رجعت من البداية بدون تقويات!', '#ffd45a');
+    sfxTone(260, 0.25, 'sine', 0.1);
+    updateStatsHud();
+    return;
+  }
+
+  addFloatingText(plane.x, plane.y-58, `💔 -1 روح وتقوية! (⚡${plane.power})`, '#ff8a8a');
+  updateStatsHud();
+}
+
+/* ================= مؤثرات ================= */
 function spawnParticles(x,y,color,count,power=1,feather=false){
   for(let i=0;i<count;i++){
     const ang = Math.random()*Math.PI*2;
-    const sp = rand(40,230)*power;
+    const sp = rand(40,220)*power;
     particles.push({
-      x,y,
-      vx: Math.cos(ang)*sp,
-      vy: Math.sin(ang)*sp,
-      r: feather ? rand(2.5,4.2) : rand(1.8,4.2),
-      life: rand(0.3,0.8),
-      maxLife: 0.8,
-      color,
-      feather,
-      rot: Math.random()*Math.PI*2,
-      rotSpeed: rand(-6,6)
+      x,y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp,
+      r: feather ? rand(2.4,4.2) : rand(1.7,4.1),
+      life: rand(0.28,0.75), maxLife: 0.75,
+      color, feather, rot: Math.random()*Math.PI*2, rotSpeed: rand(-6,6)
     });
   }
 }
-function spawnShockwave(x,y,color,maxR=150){
-  shockwaves.push({ x,y,r:8,maxR,life:0.45,maxLife:0.45,color });
+function spawnShockwave(x,y,color,maxR=140){
+  shockwaves.push({ x,y,r:8,maxR,life:0.42,maxLife:0.42,color });
 }
 function addFloatingText(x,y,text,color='#ffd45a'){
-  floatingTexts.push({ x,y,text,color,life:1.1,maxLife:1.1,vy:-38 });
+  floatingTexts.push({ x,y,text,color,life:1.05,maxLife:1.05,vy:-36 });
 }
 
-/* ---------- إطلاق الصاروخ الشامل (هدية/زر) ---------- */
+/* ================= الصاروخ ================= */
 function launchSupporterRocket(xStart, color='#ff4d4d', label='صاروخ داعم'){
   supporterRockets.push({
     x: xStart !== undefined ? xStart : rand(W*0.2, W*0.8),
-    y: H - 30,
-    vy: -820,
-    r: 16,
-    color,
-    label,
-    trailTimer: 0
+    y: H - 26, vy: -860, r: 15, color, label, trailTimer: 0
   });
-  shake = 14;
-  sfxTone(220, 0.25, 'sawtooth', 0.1);
+  shake = 12;
+  sfxTone(220, 0.22, 'sawtooth', 0.09);
 }
-
 function fireRocketNow(){
   launchSupporterRocket(W/2, '#ff4d4d', 'صاروخ شامل');
   showQuickToast('🚀 صاروخ شامل — يمسح كل الدجاج!');
 }
 
-/* ---------- هدية الداعم ---------- */
+/* ================= الهدايا ================= */
 function spawnGiftDrop(ev){
   const diamonds = ev.diamonds || ev.singleDiamonds || 1;
   const info = getGiftInfo(ev.gift, diamonds);
 
-  // إذا كانت هدية صاروخ: نطلق صاروخ داعم فوراً + ننزل هدية
   if (info.type === 'rocket'){
     launchSupporterRocket(rand(W*0.25, W*0.75), info.color, `صاروخ ${ev.user||'داعم'}`);
   }
 
   giftDrops.push({
     x: rand(38, Math.max(42, W-38)),
-    y: -30,
-    vy: rand(75, 105),
-    vx: rand(-15, 15),
-    r: 16 + Math.min(6, Math.floor(diamonds/150)),
+    y: -28,
+    vy: rand(72, 100),
+    vx: rand(-14, 14),
+    r: 15 + Math.min(6, Math.floor(diamonds/150)),
     icon: info.icon,
     color: info.color,
     giftName: ev.gift || 'هدية',
@@ -819,152 +672,153 @@ function spawnGiftDrop(ev){
 function applyGiftEffect(drop){
   const d = drop.diamonds;
   const t = drop.type;
-  const info = getGiftInfo(drop.giftName, d);
 
-  spawnShockwave(drop.x, drop.y, drop.color, 110);
-  spawnParticles(drop.x, drop.y, drop.color, 16, 0.9);
+  spawnShockwave(drop.x, drop.y, drop.color, 100);
+  spawnParticles(drop.x, drop.y, drop.color, 14, 0.85);
 
   if (t === 'rocket'){
     launchSupporterRocket(plane.x, '#ff4d4d', `صاروخ ${drop.user}`);
     plane.rocketsStock++;
     score += 25;
-    addFloatingText(plane.x, plane.y-60, '🚀 صاروخ داعم قادم!', '#ff8a8a');
+    addFloatingText(plane.x, plane.y-58, '🚀 صاروخ داعم قادم!', '#ff8a8a');
   } else if (t === 'heart'){
-    plane.hearts = Math.min(plane.maxHearts + 3, plane.hearts + 1);
-    addFloatingText(plane.x, plane.y-60, '❤️ +1 روح', '#ff6b9d');
+    plane.hearts = Math.min(plane.maxHearts + 4, plane.hearts + 1);
+    addFloatingText(plane.x, plane.y-58, '❤️ +1 روح', '#ff6b9d');
   } else if (t === 'shield' || t === 'crown'){
     plane.shield = Math.max(plane.shield, t==='crown' ? 7 : 4);
     if (t === 'crown') plane.power = Math.min(5, plane.power + 1);
-    addFloatingText(plane.x, plane.y-60, t==='crown' ? '👑 درع + ليزر!' : '🛡️ درع حماية!', '#7df9ff');
+    addFloatingText(plane.x, plane.y-58, t==='crown' ? '👑 درع + ليزر!' : '🛡️ درع حماية!', '#7df9ff');
   } else if (t === 'plane'){
     plane.rocketsStock += 2;
     plane.power = Math.min(5, plane.power + 1);
     launchSupporterRocket(rand(W*0.2, W*0.8), '#38bdf8', `دعم ${drop.user}`);
-    addFloatingText(plane.x, plane.y-60, '✈️ صواريخ دعم + ترقية!', '#38bdf8');
-  } else {
-    // power
+    addFloatingText(plane.x, plane.y-58, '✈️ صواريخ دعم + ترقية!', '#38bdf8');
+  } else if (t === 'general'){
+    // أي هدية أخرى غير معروفة: ترقية + درع + نقاط
     plane.power = Math.min(5, plane.power + 1);
-    addFloatingText(plane.x, plane.y-60, `🌹 ترقية سلاح ⚡${plane.power}`, '#ffd45a');
+    plane.shield = Math.max(plane.shield, 3);
+    score += Math.max(5, Math.round(d/2));
+    addFloatingText(plane.x, plane.y-58, `🎁 هدية عامة: ترقية + درع`, '#c084fc');
+  } else {
+    plane.power = Math.min(5, plane.power + 1);
+    addFloatingText(plane.x, plane.y-58, `🌹 ترقية سلاح ⚡${plane.power}`, '#ffd45a');
   }
+
   score += Math.max(3, Math.round(d/2));
-  sfxTone(760 + plane.power*90, 0.12, 'triangle', 0.08);
+  sfxTone(760 + plane.power*90, 0.11, 'triangle', 0.07);
   updateStatsHud();
 }
 
-/* ---------- إطلاق رصاص الطيارة حسب الترقية ---------- */
+/* ================= إطلاق نار الطيارة ================= */
 function firePlane(){
   plane.fireCooldown -= 1/60;
   if (plane.fireCooldown > 0) return;
 
   const p = plane.power;
-  plane.fireCooldown = Math.max(0.06, 0.17 - p*0.018);
+  plane.fireCooldown = Math.max(0.055, 0.15 - p*0.016);
 
-  // رصاص أزرق أساسي (مثل الصورة)
   playerShots.push({
-    x: plane.x, y: plane.y - 26,
-    vx: 0, vy: -720,
+    x: plane.x, y: plane.y - 24,
+    vx: 0, vy: -760,
     r: 5 + p*0.4,
-    dmg: 1 + Math.floor(p*0.6),
+    dmg: 1 + Math.floor(p*0.65),
     color: '#38bdf8', glow: '#7df9ff'
   });
 
   if (p >= 2){
-    playerShots.push({ x: plane.x - 14, y: plane.y - 18, vx: -60, vy: -680, r: 4.5, dmg: 1, color: '#60a5fa', glow: '#bae6fd' });
-    playerShots.push({ x: plane.x + 14, y: plane.y - 18, vx: 60, vy: -680, r: 4.5, dmg: 1, color: '#60a5fa', glow: '#bae6fd' });
+    playerShots.push({ x: plane.x - 13, y: plane.y - 16, vx: -55, vy: -700, r: 4.2, dmg: 1, color:'#60a5fa', glow:'#bae6fd' });
+    playerShots.push({ x: plane.x + 13, y: plane.y - 16, vx: 55, vy: -700, r: 4.2, dmg: 1, color:'#60a5fa', glow:'#bae6fd' });
   }
   if (p >= 4){
-    // شعاع ليزر برتقالي/أحمر قوي (مثل صورة الصاروخ/الليزر)
     playerShots.push({
-      x: plane.x, y: plane.y - 32,
-      vx: 0, vy: -960,
-      r: 8, dmg: 3, color: '#f97316', glow: '#fef08a', laser: true
+      x: plane.x, y: plane.y - 30,
+      vx: 0, vy: -980,
+      r: 8, dmg: 3, color:'#f97316', glow:'#fef08a', laser: true
     });
   }
-  sfxTone(600 + p*30, 0.035, 'square', 0.018);
+  sfxTone(600 + p*30, 0.03, 'square', 0.015);
 }
 
-/* ---------- حلقة التحديث ---------- */
+/* ================= حلقة التحديث ================= */
 function updateGame(dt){
   gameTime += dt;
-
   if (shake > 0) shake = Math.max(0, shake - dt*42);
   if (flashRed > 0) flashRed = Math.max(0, flashRed - dt*1.4);
   if (plane.invuln > 0) plane.invuln -= dt;
   if (plane.shield > 0) plane.shield = Math.max(0, plane.shield - dt);
 
-  // الحفاظ على الوحش موجوداً في كل لفل
-  if (!boss) spawnBossIfNeeded();
-
-  // موجات الدجاج دفعات
-  waveTimer -= dt;
-  if (waveTimer <= 0 && chickens.length < 14){
-    waveTimer = Math.max(1.3, 3.4 - level*0.09) * rand(0.85, 1.2);
-    spawnWave();
+  /* الدجاج: موجات دفعات حتى نصل للعدد المطلوب */
+  if (phase === 'chickens'){
+    waveTimer -= dt;
+    if (waveTimer <= 0){
+      waveTimer = Math.max(0.55, 1.55 - level*0.05) * rand(0.85, 1.15);
+      spawnWave();
+    }
+    if (chickensKilled >= chickensNeeded){
+      spawnBoss();
+    }
   }
 
-  // تحديث الدجاج
+  /* تحديث الدجاج */
   for (let i=chickens.length-1;i>=0;i--){
     const c = chickens[i];
-    c.wingPhase += dt*13;
+    c.wingPhase += dt*12;
     c.x += c.vx*dt;
-    c.y += c.vy*dt + Math.sin(gameTime*2 + c.wingPhase)*8*dt;
+    c.y += c.vy*dt + Math.sin(gameTime*2 + c.wingPhase)*6*dt;
 
     if (c.x < 22){ c.x = 22; c.vx = Math.abs(c.vx); }
     if (c.x > W-22){ c.x = W-22; c.vx = -Math.abs(c.vx); }
+    if (c.y > H*0.58) c.y = H*0.58;
 
     if (c.layFlash > 0) c.layFlash -= dt;
     if (c.hitFlash > 0) c.hitFlash -= dt;
 
-    // الدجاجة تبيض من فوق (البيضة تنزل على الطيارة)
     c.layTimer -= dt;
-    if (c.layTimer <= 0 && c.y < H*0.68 && Math.random() < 0.65){
+    if (c.layTimer <= 0 && c.y < H*0.62){
       c.layTimer = c.layInterval * rand(0.85, 1.25);
       c.layFlash = 0.4;
       eggs.push({
-        x: c.x, y: c.y + c.r*0.75,
-        vx: rand(-12, 12),
-        vy: 90 + level*5,
-        r: 9.5 + Math.min(3, level*0.15),
+        x: c.x, y: c.y + c.r*0.8,
+        vx: rand(-10, 10),
+        vy: 85 + level*4,
+        r: 9 + Math.min(3, level*0.14),
         rot: rand(-0.2,0.2)
       });
     }
   }
 
-  // تحديث الوحش العضلي (خط الصحة فوقه)
-  if (boss){
+  /* تحديث الوحش */
+  if (phase === 'boss' && boss){
     boss.wingPhase += dt*5;
     if (boss.hitFlash > 0) boss.hitFlash -= dt;
     boss.x += boss.vx*dt;
     if (boss.x < boss.r+20){ boss.x = boss.r+20; boss.vx = Math.abs(boss.vx); }
     if (boss.x > W-boss.r-20){ boss.x = W-boss.r-20; boss.vx = -Math.abs(boss.vx); }
-    boss.y = Math.max(105, H*0.20) + Math.sin(gameTime*1.6)*14;
+    boss.y = Math.max(105, H*0.19) + Math.sin(gameTime*1.5)*12;
 
     boss.attackTimer -= dt;
     if (boss.attackTimer <= 0){
-      boss.attackTimer = Math.max(0.55, 1.4 - level*0.05);
-      for (const off of [-24, 0, 24]){
+      boss.attackTimer = Math.max(0.55, 1.35 - level*0.05);
+      for (const off of [-26, 0, 26]){
         enemyShots.push({
           x: boss.x + off, y: boss.y + boss.r*0.55,
-          vx: off*0.9, vy: 170 + level*4,
-          r: 8 + Math.min(4, level*0.2),
+          vx: off*0.85, vy: 165 + level*3.5,
+          r: 8 + Math.min(4, level*0.18),
           color: '#ffffff'
         });
       }
-      sfxTone(210, 0.1, 'sawtooth', 0.05);
+      sfxTone(200, 0.08, 'sawtooth', 0.04);
     }
   }
 
-  // تحديث البيض الساقط من فوق
+  /* البيض */
   for (let i=eggs.length-1;i>=0;i--){
     const e = eggs[i];
-    e.vy += 70*dt;
-    e.x += e.vx*dt;
-    e.y += e.vy*dt;
-    e.rot += dt*2;
+    e.vy += 65*dt;
+    e.x += e.vx*dt; e.y += e.vy*dt; e.rot += dt*2;
 
-    const dx = e.x - plane.x;
-    const dy = e.y - (plane.y - 14);
-    if (dx*dx + dy*dy < (e.r + 24)*(e.r + 24) && plane.invuln <= 0){
+    const dx = e.x - plane.x, dy = e.y - (plane.y - 12);
+    if (dx*dx + dy*dy < (e.r+22)*(e.r+22) && plane.invuln <= 0){
       eggs.splice(i,1);
       damagePlane();
       continue;
@@ -972,13 +826,13 @@ function updateGame(dt){
     if (e.y - e.r > H + 20) eggs.splice(i,1);
   }
 
-  // قذائف الوحش
+  /* قذائف الوحش */
   for (let i=enemyShots.length-1;i>=0;i--){
     const s = enemyShots[i];
-    s.vy += 50*dt;
+    s.vy += 45*dt;
     s.x += s.vx*dt; s.y += s.vy*dt;
-    const dx = s.x - plane.x, dy = s.y - (plane.y - 14);
-    if (dx*dx + dy*dy < (s.r+22)*(s.r+22) && plane.invuln <= 0){
+    const dx = s.x - plane.x, dy = s.y - (plane.y - 12);
+    if (dx*dx + dy*dy < (s.r+20)*(s.r+20) && plane.invuln <= 0){
       enemyShots.splice(i,1);
       damagePlane();
       continue;
@@ -986,15 +840,14 @@ function updateGame(dt){
     if (s.y - s.r > H + 30) enemyShots.splice(i,1);
   }
 
-  // هدايا الداعمين النازلة
+  /* هدايا الداعمين */
   for (let i=giftDrops.length-1;i>=0;i--){
     const g = giftDrops[i];
     g.life -= dt;
     g.y += g.vy*dt;
     g.x += g.vx*dt;
-
-    const dx = g.x - plane.x, dy = g.y - (plane.y - 20);
-    if (dx*dx + dy*dy < (g.r+30)*(g.r+30)){
+    const dx = g.x - plane.x, dy = g.y - (plane.y - 16);
+    if (dx*dx + dy*dy < (g.r+28)*(g.r+28)){
       applyGiftEffect(g);
       giftDrops.splice(i,1);
       continue;
@@ -1002,44 +855,43 @@ function updateGame(dt){
     if (g.life <= 0 || g.y - g.r > H + 30) giftDrops.splice(i,1);
   }
 
-  // الصواريخ الداعمة (تنطلق من الدعم/الطيارة للأعلى)
+  /* الصواريخ الداعمة */
   for (let i=supporterRockets.length-1;i>=0;i--){
     const r = supporterRockets[i];
     r.y += r.vy*dt;
     r.trailTimer -= dt;
     if (r.trailTimer <= 0){
-      r.trailTimer = 0.03;
+      r.trailTimer = 0.025;
       particles.push({
         x: r.x + rand(-4,4), y: r.y + 10,
-        vx: rand(-18,18), vy: rand(40,110),
-        r: rand(3,5.5), life: 0.4, maxLife: 0.4,
+        vx: rand(-16,16), vy: rand(35,95),
+        r: rand(2.5,5), life: 0.35, maxLife: 0.35,
         color: '#ff9d00', feather: false, rot: 0, rotSpeed: 0
       });
     }
-    if (r.y < -30){
-      // انفجار شامل يمسح كل الدجاج ويضرب الوحش
-      spawnShockwave(W/2, H*0.45, '#ff4d4d', 520);
-      spawnShockwave(W/2, H*0.45, '#ffd45a', 360);
+    if (r.y < -26){
+      spawnShockwave(W/2, H*0.45, '#ff4d4d', 500);
+      spawnShockwave(W/2, H*0.45, '#ffd45a', 340);
       for (const c of chickens){
-        spawnParticles(c.x, c.y, c.color, 8, 0.8, true);
+        spawnParticles(c.x, c.y, c.wingColor, 8, 0.8, true);
         score += 2;
       }
       chickens = [];
       eggs = [];
       enemyShots = [];
       if (boss){
-        boss.hp -= boss.maxHp * 0.34;
+        boss.hp -= boss.maxHp * 0.35;
         boss.hitFlash = 0.25;
         if (boss.hp <= 0) onBossDefeated();
       }
-      addFloatingText(W/2, H*0.42, '🚀 صاروخ الداعم مسح كل الدجاج!', '#ffd45a');
-      shake = 22;
-      sfxTone(300, 0.3, 'sawtooth', 0.12);
+      addFloatingText(W/2, H*0.40, '🚀 صاروخ الداعم مسح الدجاج!', '#ffd45a');
+      shake = 20;
+      sfxTone(300, 0.26, 'sawtooth', 0.1);
       supporterRockets.splice(i,1);
     }
   }
 
-  // رصاص الطيارة
+  /* رصاص الطيارة */
   for (let i=playerShots.length-1;i>=0;i--){
     const b = playerShots[i];
     b.x += b.vx*dt; b.y += b.vy*dt;
@@ -1047,10 +899,10 @@ function updateGame(dt){
 
     if (boss){
       const dx = b.x - boss.x, dy = b.y - boss.y;
-      if (dx*dx + dy*dy < (boss.r*0.95 + b.r)*(boss.r*0.95 + b.r)){
+      if (dx*dx + dy*dy < (boss.r*0.92 + b.r)*(boss.r*0.92 + b.r)){
         boss.hp -= b.dmg;
-        boss.hitFlash = 0.12;
-        spawnParticles(b.x, b.y, '#7df9ff', 4, 0.5);
+        boss.hitFlash = 0.1;
+        spawnParticles(b.x, b.y, '#7df9ff', 3, 0.4);
         if (boss.hp <= 0) onBossDefeated();
         hit = true;
       }
@@ -1062,15 +914,20 @@ function updateGame(dt){
         const dx = b.x - c.x, dy = b.y - c.y;
         if (dx*dx + dy*dy < (c.r + b.r + 2)*(c.r + b.r + 2)){
           c.hp -= b.dmg;
-          c.hitFlash = 0.12;
-          spawnParticles(b.x, b.y, '#ffffff', 4, 0.5, true);
+          c.hitFlash = 0.1;
+          spawnParticles(b.x, b.y, '#ffffff', 3, 0.4, true);
           if (c.hp <= 0){
             chickens.splice(j,1);
+            chickensKilled++;
             score += 2;
-            spawnParticles(c.x, c.y, '#ffffff', 12, 0.8, true);
-            spawnParticles(c.x, c.y, c.color, 8, 0.7, true);
-            spawnShockwave(c.x, c.y, '#7df9ff', 65);
-            sfxTone(740, 0.04, 'triangle', 0.03);
+            spawnParticles(c.x, c.y, '#ffffff', 11, 0.75, true);
+            spawnParticles(c.x, c.y, c.wingColor, 7, 0.65, true);
+            spawnShockwave(c.x, c.y, '#7df9ff', 60);
+            sfxTone(740, 0.035, 'triangle', 0.025);
+            if (chickensKilled >= chickensNeeded){
+              spawnBoss();
+              break;
+            }
           }
           hit = true;
           break;
@@ -1081,28 +938,20 @@ function updateGame(dt){
     if (hit || b.y < -40 || b.x < -40 || b.x > W+40) playerShots.splice(i,1);
   }
 
-  /* ذكاء الطيارة الثابتة بالأسفل: تهرب من البيض وتلقط الهدايا وتقوص الدجاج */
+  /* ذكاء الطيارة: تهرب من البيض، تلقط الهدايا، وتقوص الدجاج/الوحش */
   let danger = 0;
-  for (const e of eggs){
-    const dy = plane.y - e.y;
-    if (dy > -40 && dy < 320){
-      const dx = e.x - plane.x;
-      if (Math.abs(dx) < 120){
-        const f = (120 - Math.abs(dx))/120;
-        danger += (dx >= 0 ? -1 : 1) * f * 5.5;
+  const checkThreat = (obj) => {
+    const dy = plane.y - obj.y;
+    if (dy > -40 && dy < 300){
+      const dx = obj.x - plane.x;
+      if (Math.abs(dx) < 115){
+        const f = (115 - Math.abs(dx))/115;
+        danger += (dx >= 0 ? -1 : 1) * f * 5.2;
       }
     }
-  }
-  for (const s of enemyShots){
-    const dy = plane.y - s.y;
-    if (dy > -40 && dy < 320){
-      const dx = s.x - plane.x;
-      if (Math.abs(dx) < 120){
-        const f = (120 - Math.abs(dx))/120;
-        danger += (dx >= 0 ? -1 : 1) * f * 5.5;
-      }
-    }
-  }
+  };
+  for (const e of eggs) checkThreat(e);
+  for (const s of enemyShots) checkThreat(s);
 
   let targetX = plane.x;
   let bestDrop = null, bestDropDist = 1e9;
@@ -1111,41 +960,35 @@ function updateGame(dt){
     if (d < bestDropDist){ bestDropDist = d; bestDrop = g; }
   }
   if (bestDrop) targetX = bestDrop.x;
+  else if (boss) targetX = boss.x;
   else {
-    // البقاء قريباً من مركز الضرب / تحت الدجاج والوحش
-    let aim = W/2;
-    if (boss) aim = boss.x;
-    else {
-      let nearest = null, nd = 1e9;
-      for (const c of chickens){
-        const d = Math.abs(c.x - plane.x);
-        if (d < nd){ nd = d; nearest = c; }
-      }
-      if (nearest) aim = nearest.x;
+    let nearest = null, nd = 1e9;
+    for (const c of chickens){
+      const d = Math.abs(c.x - plane.x);
+      if (d < nd){ nd = d; nearest = c; }
     }
-    targetX = aim;
+    targetX = nearest ? nearest.x : W/2;
   }
 
   let desiredVx = clamp((targetX - plane.x)*2.8, -430, 430);
   desiredVx += danger * 70;
-
-  if (plane.x < 60) desiredVx += 260;
-  if (plane.x > W-60) desiredVx -= 260;
+  if (plane.x < 58) desiredVx += 260;
+  if (plane.x > W-58) desiredVx -= 260;
 
   plane.vx += (desiredVx - plane.vx) * Math.min(1, dt*7.5);
   plane.x += plane.vx*dt;
   plane.x = clamp(plane.x, 44, W-44);
-  plane.y = H - Math.max(66, Math.min(90, H*0.10));
+  plane.y = H - Math.max(64, Math.min(88, H*0.10));
 
   firePlane();
 
-  // تحديث المؤثرات
+  /* مؤثرات */
   for (let i=particles.length-1;i>=0;i--){
     const p = particles[i];
     p.life -= dt;
     if (p.life <= 0){ particles.splice(i,1); continue; }
     p.x += p.vx*dt; p.y += p.vy*dt;
-    if (p.feather){ p.vy += 38*dt; p.vx *= Math.pow(0.45,dt); p.rot += p.rotSpeed*dt; }
+    if (p.feather){ p.vy += 36*dt; p.vx *= Math.pow(0.45,dt); p.rot += p.rotSpeed*dt; }
     else { p.vx *= Math.pow(0.22,dt); p.vy *= Math.pow(0.22,dt); }
   }
   for (let i=shockwaves.length-1;i>=0;i--){
@@ -1161,18 +1004,13 @@ function updateGame(dt){
     if (ft.life <= 0){ floatingTexts.splice(i,1); continue; }
     ft.y += ft.vy*dt;
   }
-
-  // النجوم تتحرك
   for (const st of stars){
-    st.y += st.sp*dt*0.4;
+    st.y += st.sp*dt*0.35;
     if (st.y > H) st.y = 0;
   }
 
   hudTimer += dt;
-  if (hudTimer > 0.2){
-    hudTimer = 0;
-    updateStatsHud();
-  }
+  if (hudTimer > 0.18){ hudTimer = 0; updateStatsHud(); }
 }
 let hudTimer = 1;
 
@@ -1196,219 +1034,264 @@ function drawBg(){
   }
 }
 
-/* رسم الدجاجة بأجنحة شطرنج (مثل الصورة) */
+/* رسم دجاجة كلاسيكية مثل Chicken Invaders: جسم أبيض + أجنحة ريش ملونة + عرف + منقار + أقدام */
 function drawChicken(c){
   ctx.save();
   ctx.translate(c.x, c.y);
   const dir = c.vx >= 0 ? 1 : -1;
   ctx.scale(dir, 1);
+  const flap = Math.sin(c.wingPhase)*0.28;
 
-  const flap = Math.sin(c.wingPhase)*0.35;
-
-  // الجناحان المربعان (شطرنج أبيض/رمادي)
+  // أجنحة ريش بيضاء كبيرة (5 ريشات على كل جانب)
   for (const side of [-1, 1]){
     ctx.save();
-    ctx.translate(side * c.r*0.72, -2 + flap*side*4);
-    ctx.rotate(side * (-0.5 + flap*0.3));
-    for (let row=0; row<3; row++){
-      for (let col=0; col<3; col++){
-        ctx.fillStyle = ((row+col)%2===0) ? '#f8fafc' : c.color;
-        ctx.fillRect(-col*7 - 8, row*7 - 10, 7.5, 7.5);
-      }
+    ctx.translate(side * c.r*0.55, -2 + flap*side*4);
+    ctx.rotate(side * (-0.55 + flap*0.35));
+    for (let i=0;i<5;i++){
+      ctx.save();
+      ctx.rotate(i * 0.32 - 0.6);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(side * c.r*0.55, 0, c.r*0.62, c.r*0.17, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(-23, -10, 22, 22);
+    // لون الجناح المميز
+    ctx.fillStyle = c.wingColor;
+    ctx.beginPath();
+    ctx.ellipse(side * c.r*0.42, 2, c.r*0.34, c.r*0.26, 0, 0, Math.PI*2);
+    ctx.fill();
     ctx.restore();
   }
 
   // الجسم الأبيض
   ctx.shadowColor = c.hitFlash > 0 ? '#ef4444' : '#a855f7';
-  ctx.shadowBlur = c.hitFlash > 0 ? 16 : 7;
-  ctx.fillStyle = c.hitFlash > 0 ? '#fecaca' : '#ffffff';
+  ctx.shadowBlur = c.hitFlash > 0 ? 14 : 6;
+  ctx.fillStyle = c.hitFlash > 0 ? '#fecaca' : c.bodyColor;
   ctx.beginPath();
-  ctx.ellipse(0, 0, c.r*0.82, c.r*0.68, 0, 0, Math.PI*2);
+  ctx.ellipse(0, 0, c.r*0.78, c.r*0.68, 0, 0, Math.PI*2);
   ctx.fill();
   ctx.shadowBlur = 0;
+
+  // ذيل
+  ctx.fillStyle = c.wingColor;
+  ctx.beginPath();
+  ctx.moveTo(-c.r*0.6, 4);
+  ctx.lineTo(-c.r*1.15, -6);
+  ctx.lineTo(-c.r*1.05, 8);
+  ctx.lineTo(-c.r*1.2, 14);
+  ctx.closePath();
+  ctx.fill();
 
   // العرف الأحمر
   ctx.fillStyle = '#ef4444';
   ctx.beginPath();
-  ctx.arc(2, -c.r*0.72, 4.5, 0, Math.PI*2);
-  ctx.arc(7, -c.r*0.66, 3.8, 0, Math.PI*2);
+  ctx.arc(-1, -c.r*0.72, 5, 0, Math.PI*2);
+  ctx.arc(5, -c.r*0.74, 4.2, 0, Math.PI*2);
+  ctx.arc(10, -c.r*0.62, 3.6, 0, Math.PI*2);
   ctx.fill();
 
   // المنقار البرتقالي
   ctx.fillStyle = '#f97316';
   ctx.beginPath();
-  ctx.moveTo(c.r*0.68, -2);
-  ctx.lineTo(c.r*1.15, 2);
-  ctx.lineTo(c.r*0.68, 6);
+  ctx.moveTo(c.r*0.62, -2);
+  ctx.lineTo(c.r*1.18, 2);
+  ctx.lineTo(c.r*0.62, 7);
   ctx.closePath();
   ctx.fill();
 
-  // العين الغاضبة
+  // العينان
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(4, -5, 4.5, 0, Math.PI*2);
+  ctx.arc(12, -4, 4.2, 0, Math.PI*2);
+  ctx.fill();
   ctx.fillStyle = '#111827';
   ctx.beginPath();
-  ctx.arc(5, -5, 3, 0, Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(6, -6, 1.1, 0, Math.PI*2);
+  ctx.arc(5.5, -5, 2.4, 0, Math.PI*2);
+  ctx.arc(13, -4, 2.2, 0, Math.PI*2);
   ctx.fill();
 
   // الأقدام البرتقالية
   ctx.fillStyle = '#f97316';
-  ctx.fillRect(-6, c.r*0.58, 3, 7);
-  ctx.fillRect(4, c.r*0.58, 3, 7);
+  ctx.fillRect(-6, c.r*0.56, 3.2, 7);
+  ctx.fillRect(3, c.r*0.56, 3.2, 7);
 
   // علامة وضع البيض
   if (c.layFlash > 0){
     ctx.strokeStyle = `rgba(255,212,90,${c.layFlash/0.4})`;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(0, 4, c.r*1.22, 0, Math.PI*2);
+    ctx.arc(0, 4, c.r*1.2, 0, Math.PI*2);
     ctx.stroke();
+  }
+
+  // شريط صحة للدجاج القوي
+  if (c.maxHp > 1){
+    const bw = c.r*1.4;
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(-bw/2, -c.r-13, bw, 4);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(-bw/2, -c.r-13, bw*clamp(c.hp/c.maxHp,0,1), 4);
   }
 
   ctx.restore();
 }
 
-/* رسم الوحش العضلي (مثل الصورة: خوذة بنفسجية، صدر أحمر، جناحان أبيضان، حذاء أزرق) */
+/* رسم الوحش العضلي مثل الصورة */
 function drawBoss(b){
   ctx.save();
   ctx.translate(b.x, b.y);
-  const s = b.r / 75;
-  ctx.scale(s, s);
-  const flap = Math.sin(b.wingPhase)*5;
 
+  // هالة برق خلف الوحش
+  ctx.save();
+  ctx.strokeStyle = `rgba(179,136,255,${0.35 + 0.25*Math.sin(gameTime*10)})`;
+  ctx.lineWidth = 2.5;
   ctx.shadowColor = '#b388ff';
-  ctx.shadowBlur = 24;
+  ctx.shadowBlur = 14;
+  for (let i=0;i<4;i++){
+    const ang = gameTime*2 + i*1.6;
+    const x1 = Math.cos(ang)*b.r*1.2;
+    const y1 = Math.sin(ang)*b.r*1.0;
+    const x2 = x1 + Math.cos(ang+0.5)*24;
+    const y2 = y1 + Math.sin(ang+0.5)*18;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo((x1+x2)/2 + rand(-5,5), (y1+y2)/2);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
 
-  // أجنحة ريش أبيض
+  const s = b.r / 72;
+  ctx.scale(s, s);
+  const flap = Math.sin(b.wingPhase)*4;
+
+  // أجنحة بيضاء كبيرة (3 ريشات على كل جانب)
   for (const dir of [-1, 1]){
     for (let i=0;i<3;i++){
       ctx.save();
-      ctx.translate(dir * 44, -14 + i*12 + flap*(i%2===0?0.5:-0.4));
-      ctx.rotate(dir * (-0.42 + i*0.2));
+      ctx.translate(dir * 42, -16 + i*12 + flap*(i%2===0?0.5:-0.4));
+      ctx.rotate(dir * (-0.45 + i*0.22));
       ctx.fillStyle = '#f8fafc';
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(dir*26, 0, 31, 10, 0, 0, Math.PI*2);
+      ctx.ellipse(dir*27, 0, 32, 10.5, 0, 0, Math.PI*2);
       ctx.fill(); ctx.stroke();
       ctx.restore();
     }
   }
 
-  // حذاء أزرق
-  ctx.fillStyle = '#3730a3';
-  ctx.beginPath(); ctx.ellipse(-34, 58, 24, 14, -0.2, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(34, 58, 24, 14, 0.2, 0, Math.PI*2); ctx.fill();
+  // الحذاء الأزرق
+  ctx.fillStyle = '#312e81';
+  ctx.beginPath(); ctx.ellipse(-34, 56, 25, 14, -0.18, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(34, 56, 25, 14, 0.18, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = '#4f46e5';
-  ctx.beginPath(); ctx.ellipse(-34, 54, 20, 10, -0.2, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(34, 54, 20, 10, 0.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-34, 52, 21, 10, -0.18, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(34, 52, 21, 10, 0.18, 0, Math.PI*2); ctx.fill();
 
-  // جسم أحمر عضلي
-  const bodyGrad = ctx.createLinearGradient(0,-26,0,60);
+  // الجسم الأحمر العضلي
+  const bodyGrad = ctx.createLinearGradient(0,-26,0,58);
   bodyGrad.addColorStop(0,'#fb7185');
   bodyGrad.addColorStop(0.5,'#e11d48');
   bodyGrad.addColorStop(1,'#9f1239');
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.ellipse(0, 14, 52, 46, 0, 0, Math.PI*2);
+  ctx.ellipse(0, 14, 50, 44, 0, 0, Math.PI*2);
   ctx.fill();
 
-  // صدر مربع بنفسجي مضيء
+  // صدر مربع بنفسجي متوهج
   ctx.fillStyle = '#7c3aed';
   ctx.strokeStyle = '#f0abfc';
   ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(-14, -10, 28, 22, 5);
+  rrect(ctx, -14, -10, 28, 22, 5);
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#f5d0fe';
   ctx.fillRect(-8, -4, 16, 9);
 
-  // حزام أزرق
+  // الحزام الأزرق بالأزرار الذهبية
   ctx.fillStyle = '#312e81';
-  ctx.fillRect(-42, 22, 84, 12);
+  ctx.fillRect(-40, 22, 80, 11);
   ctx.fillStyle = '#facc15';
-  ctx.beginPath();
-  ctx.roundRect(-14, 23, 28, 10, 4);
+  rrect(ctx, -13, 23, 26, 9, 3);
   ctx.fill();
+  ctx.beginPath(); ctx.arc(-28, 27, 2.2, 0, Math.PI*2); ctx.arc(28, 27, 2.2, 0, Math.PI*2); ctx.fill();
 
-  // خوذة / رأس الدجاجة
-  const helmGrad = ctx.createLinearGradient(0,-72,0,-18);
+  // الخوذة/الرأس
+  const helmGrad = ctx.createLinearGradient(0,-70,0,-16);
   helmGrad.addColorStop(0,'#818cf8');
   helmGrad.addColorStop(1,'#312e81');
   ctx.fillStyle = helmGrad;
   ctx.beginPath();
-  ctx.arc(0, -42, 30, Math.PI, 0);
-  ctx.lineTo(30, -24);
-  ctx.quadraticCurveTo(0, -8, -30, -24);
+  ctx.arc(0, -40, 29, Math.PI, 0);
+  ctx.lineTo(29, -22);
+  ctx.quadraticCurveTo(0, -6, -29, -22);
   ctx.closePath();
   ctx.fill();
 
-  // نظارة سوداء
+  // النظارة السوداء
   ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.roundRect(-23, -50, 46, 19, 8);
+  rrect(ctx, -22, -48, 44, 18, 8);
   ctx.fill();
   ctx.fillStyle = '#38bdf8';
-  ctx.globalAlpha = 0.55;
-  ctx.beginPath();
-  ctx.roundRect(-18, -47, 17, 8, 3);
-  ctx.roundRect(2, -47, 16, 8, 3);
+  ctx.globalAlpha = 0.6;
+  rrect(ctx, -17, -45, 16, 8, 3);
+  ctx.fill();
+  rrect(ctx, 2, -45, 15, 8, 3);
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // منقار
+  // المنقار
   ctx.fillStyle = '#f59e0b';
   ctx.beginPath();
-  ctx.moveTo(-10, -26); ctx.lineTo(0, -14); ctx.lineTo(10, -26);
+  ctx.moveTo(-9, -24); ctx.lineTo(0, -13); ctx.lineTo(9, -24);
   ctx.closePath();
   ctx.fill();
 
   if (b.hitFlash > 0){
-    ctx.globalAlpha = 0.45;
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(0, 0, 75, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
   }
-
   ctx.restore();
 
-  // 🔴 خط صحة الوحش فوقه
-  const barW = Math.min(150, boss.r*2.6);
-  const bx = boss.x - barW/2;
-  const by = boss.y - boss.r - 22;
+  // 🔴 خط صحة الوحش الكبير فوقه
+  const barW = Math.min(180, b.r*3.2);
+  const bx = b.x - barW/2;
+  const by = b.y - b.r - 26;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.75)';
-  ctx.beginPath();
-  ctx.roundRect(bx-2, by-2, barW+4, 13, 6);
+  ctx.fillStyle = 'rgba(0,0,0,0.78)';
+  rrect(ctx, bx-3, by-3, barW+6, 15, 7);
   ctx.fill();
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath();
-  ctx.roundRect(bx, by, barW * clamp(boss.hp/boss.maxHp,0,1), 9, 5);
+  const hpPct = clamp(b.hp/b.maxHp, 0, 1);
+  ctx.fillStyle = hpPct > 0.5 ? '#22c55e' : hpPct > 0.25 ? '#eab308' : '#ef4444';
+  rrect(ctx, bx, by, barW*hpPct, 9, 5);
   ctx.fill();
   ctx.strokeStyle = '#ffd45a';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(bx-2, by-2, barW+4, 13, 6);
+  ctx.lineWidth = 1.6;
+  rrect(ctx, bx-3, by-3, barW+6, 15, 7);
   ctx.stroke();
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = '#ffffff';
   ctx.font = '900 11px Segoe UI, Arial';
   ctx.textAlign = 'center';
-  ctx.fillText(`👹 الوحش العضلي — Level ${level}`, boss.x, by - 6);
+  ctx.fillText(`👹 الوحش العضلي — Level ${level}`, b.x, by - 7);
   ctx.restore();
 }
 
-/* رسم الطيارة (زرقاء/بنفسجية مع أجنحة، مثل الصورة) */
+/* رسم الطيارة (زرقاء/بنفسجية بأجنحة مثل الصورة) */
 function drawPlane(){
   const blink = plane.invuln > 0 && Math.floor(plane.invuln*12)%2 === 0;
   const p = plane.power;
+  const scale = 0.9 + Math.min(0.35, p*0.05);
 
   ctx.save();
   ctx.translate(plane.x, plane.y);
+  ctx.scale(scale, scale);
   ctx.globalAlpha = blink ? 0.42 : 1;
 
   if (plane.shield > 0){
@@ -1418,75 +1301,73 @@ function drawPlane(){
     ctx.shadowColor = '#7df9ff';
     ctx.shadowBlur = 18;
     ctx.beginPath();
-    ctx.arc(0, -12, 44, 0, Math.PI*2);
+    ctx.arc(0, -10, 42, 0, Math.PI*2);
     ctx.stroke();
     ctx.restore();
   }
 
   // لهب المحرك
-  const flame = 20 + Math.sin(gameTime*24)*5;
-  const fg = ctx.createLinearGradient(0, 24, 0, 24+flame);
+  const flame = 18 + Math.sin(gameTime*24)*4;
+  const fg = ctx.createLinearGradient(0, 22, 0, 22+flame);
   fg.addColorStop(0, '#fef08a');
-  fg.addColorStop(0.5, '#fb923c');
+  fg.addColorStop(0.45, '#38bdf8');
   fg.addColorStop(1, 'rgba(56,189,248,0)');
   ctx.fillStyle = fg;
   ctx.beginPath();
-  ctx.moveTo(-12, 24);
-  ctx.lineTo(0, 24+flame);
-  ctx.lineTo(12, 24);
+  ctx.moveTo(-10, 22);
+  ctx.lineTo(0, 22+flame);
+  ctx.lineTo(10, 22);
   ctx.closePath();
   ctx.fill();
 
-  // أجنحة الطيارة
+  // الأجنحة
   ctx.shadowColor = '#38bdf8';
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = 12;
   ctx.fillStyle = '#312e81';
   ctx.beginPath();
-  ctx.moveTo(-38, 2);
-  ctx.lineTo(-16, -10);
-  ctx.lineTo(16, -10);
-  ctx.lineTo(38, 2);
-  ctx.lineTo(24, 18);
-  ctx.lineTo(-24, 18);
+  ctx.moveTo(-36, 2);
+  ctx.lineTo(-15, -9);
+  ctx.lineTo(15, -9);
+  ctx.lineTo(36, 2);
+  ctx.lineTo(22, 16);
+  ctx.lineTo(-22, 16);
   ctx.closePath();
   ctx.fill();
 
-  // خطوط الأجنحة الذهبية/البنفسجية
   ctx.fillStyle = p >= 3 ? '#fb923c' : '#a855f7';
-  ctx.fillRect(-32, 2, 14, 5);
-  ctx.fillRect(18, 2, 14, 5);
+  ctx.fillRect(-30, 2, 12, 4.5);
+  ctx.fillRect(18, 2, 12, 4.5);
 
-  // جسم الطيارة
-  const bodyGrad = ctx.createLinearGradient(0,-26,0,26);
+  // الجسم
+  const bodyGrad = ctx.createLinearGradient(0,-26,0,24);
   bodyGrad.addColorStop(0,'#ffffff');
-  bodyGrad.addColorStop(0.4,'#a855f7');
+  bodyGrad.addColorStop(0.38,'#a855f7');
   bodyGrad.addColorStop(1,'#4c1d95');
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.moveTo(0, -28);
-  ctx.lineTo(12, -4);
-  ctx.lineTo(10, 24);
-  ctx.lineTo(-10, 24);
-  ctx.lineTo(-12, -4);
+  ctx.moveTo(0, -27);
+  ctx.lineTo(11, -4);
+  ctx.lineTo(9, 22);
+  ctx.lineTo(-9, 22);
+  ctx.lineTo(-11, -4);
   ctx.closePath();
   ctx.fill();
 
-  // قمرة زرقاء
+  // القمرة الزرقاء
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#7df9ff';
   ctx.beginPath();
-  ctx.ellipse(0, -10, 5, 8, 0, 0, Math.PI*2);
+  ctx.ellipse(0, -10, 4.5, 7.5, 0, 0, Math.PI*2);
   ctx.fill();
 
-  // مدافع
+  // المدافع
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(-7, -32, 4, 9);
-  ctx.fillRect(3, -32, 4, 9);
+  ctx.fillRect(-7, -31, 3.6, 8);
+  ctx.fillRect(3.4, -31, 3.6, 8);
 
   ctx.restore();
 }
 
-/* رسم البيضة */
 function drawEgg(e){
   ctx.save();
   ctx.translate(e.x, e.y);
@@ -1515,14 +1396,13 @@ function drawGame(){
   drawBg();
 
   for (const c of chickens) drawChicken(c);
-  if (boss) drawBoss(boss);
+  if (phase === 'boss' && boss) drawBoss(boss);
   for (const e of eggs) drawEgg(e);
 
-  // قذائف الوحش
   for (const s of enemyShots){
     ctx.save();
     ctx.shadowColor = '#ffd45a';
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 10;
     ctx.fillStyle = s.color;
     ctx.beginPath();
     ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
@@ -1535,11 +1415,11 @@ function drawGame(){
     ctx.save();
     ctx.translate(g.x, g.y);
     ctx.shadowColor = g.color;
-    ctx.shadowBlur = 20;
-    ctx.fillStyle = 'rgba(10,4,30,0.85)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = 'rgba(10,4,30,0.86)';
     ctx.beginPath(); ctx.arc(0,0,g.r,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle = g.color;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.font = `${Math.floor(g.r*1.35)}px Segoe UI Emoji, Arial`;
@@ -1548,12 +1428,12 @@ function drawGame(){
     ctx.restore();
   }
 
-  // الصواريخ الداعمة
+  // الصواريخ
   for (const r of supporterRockets){
     ctx.save();
     ctx.translate(r.x, r.y);
     ctx.shadowColor = '#ff4d4d';
-    ctx.shadowBlur = 22;
+    ctx.shadowBlur = 20;
     ctx.fillStyle = '#ffd45a';
     ctx.beginPath();
     ctx.moveTo(0, -r.r*1.5);
@@ -1570,7 +1450,7 @@ function drawGame(){
   for (const b of playerShots){
     ctx.save();
     ctx.shadowColor = b.glow || b.color;
-    ctx.shadowBlur = b.laser ? 20 : 12;
+    ctx.shadowBlur = b.laser ? 18 : 10;
     if (b.laser){
       const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y+120);
       grad.addColorStop(0, '#fff7cc');
@@ -1582,12 +1462,12 @@ function drawGame(){
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(b.x, b.y+120); ctx.lineTo(b.x, b.y); ctx.stroke();
     } else {
-      const grad = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r*2.2);
+      const grad = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r*2.1);
       grad.addColorStop(0, '#ffffff');
       grad.addColorStop(0.45, '#7df9ff');
       grad.addColorStop(1, 'rgba(56,189,248,0)');
       ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r*2.2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r*2.1, 0, Math.PI*2); ctx.fill();
     }
     ctx.restore();
   }
@@ -1599,7 +1479,7 @@ function drawGame(){
     ctx.strokeStyle = sw.color;
     ctx.lineWidth = 3*a + 1;
     ctx.shadowColor = sw.color;
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 10;
     ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI*2); ctx.stroke();
     ctx.restore();
   }
@@ -1612,7 +1492,7 @@ function drawGame(){
     if (p.feather){
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.ellipse(0,0,p.r*1.7,p.r*0.75,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,0,p.r*1.6,p.r*0.7,0,0,Math.PI*2); ctx.fill();
     } else {
       ctx.fillStyle = p.color;
       ctx.shadowColor = p.color;
@@ -1648,21 +1528,26 @@ function drawGame(){
   ctx.restore();
 }
 
+/* ✅ حلقة رسم محمية لا يمكن أن تتجمد */
 function frame(ts){
-  if (!lastTs) lastTs = ts;
-  let dt = (ts - lastTs)/1000;
-  lastTs = ts;
-  if (dt > 0.05) dt = 0.05;
-  updateGame(dt);
-  drawGame();
   requestAnimationFrame(frame);
+  try {
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs)/1000;
+    lastTs = ts;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    updateGame(dt);
+    drawGame();
+  } catch (e) {
+    console.error('frame error:', e);
+  }
 }
 requestAnimationFrame(frame);
 
 /* ================= 📡 Polling ================= */
 function updateStatus(status){
   if (!status) return;
-  if (status.username) document.getElementById('settingsBtn').textContent = `⚙️ إعدادات`;
   if (status.connected){
     statusText.textContent = `متصل @${status.username||''}`;
     statusDot.classList.add('online'); statusDot.classList.remove('off');
@@ -1756,43 +1641,22 @@ document.addEventListener('touchend', e=>{
 }, { passive: true });
 document.addEventListener('dblclick', e=>handleDoubleTap(e.target));
 
-function openSettings(){
-  document.getElementById('settingsModal').classList.add('open');
-  fetch('/api/config').then(r=>r.json()).then(c=>{
-    document.getElementById('cfgUser').value = c.username || '';
-  }).catch(()=>{});
-}
-function closeSettings(){ document.getElementById('settingsModal').classList.remove('open'); }
+function openSettings(){ el('settingsModal').classList.add('open'); fetch('/api/config').then(r=>r.json()).then(c=>{ el('cfgUser').value = c.username || ''; }).catch(()=>{}); }
+function closeSettings(){ el('settingsModal').classList.remove('open'); }
 function saveUser(){
-  const username = document.getElementById('cfgUser').value.trim().replace(/^@/,'');
+  const username = el('cfgUser').value.trim().replace(/^@/,'');
   if (!username) return alert('اكتب اسم المستخدم');
-  fetch('/api/config', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ username })
-  }).then(r=>r.json()).then(res=>{
-    if (res.ok){ closeSettings(); }
-    else alert(res.error || 'خطأ');
-  }).catch(()=>alert('السيرفر غير مشغّل'));
+  fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username }) })
+    .then(r=>r.json()).then(res=>{ if (res.ok) closeSettings(); else alert(res.error || 'خطأ'); })
+    .catch(()=>alert('السيرفر غير مشغّل'));
 }
 
 function resetGame(){
-  score = 0;
-  level = 1;
-  plane.hearts = 5;
-  plane.power = 0;
-  plane.shield = 0;
-  plane.rocketsStock = 0;
-  plane.invuln = 1.5;
-  chickens = [];
-  eggs = [];
-  enemyShots = [];
-  playerShots = [];
-  giftDrops = [];
-  supporterRockets = [];
-  boss = null;
+  score = 0; level = 1; chickensKilled = 0; chickensNeeded = 100;
+  phase = 'chickens';
+  plane.hearts = 5; plane.power = 0; plane.shield = 0; plane.rocketsStock = 0; plane.invuln = 1.5;
+  chickens = []; eggs = []; enemyShots = []; playerShots = []; giftDrops = []; supporterRockets = []; boss = null;
   closeSettings();
-  spawnBossIfNeeded();
   spawnWave();
   updateStatsHud();
   showBanner('Level 1');
@@ -1801,7 +1665,6 @@ function resetGame(){
 /* تشغيل أولي */
 updateStatsHud();
 updateQueueInfo();
-spawnBossIfNeeded();
 spawnWave();
 showBanner('Level 1');
 pollLoop();
