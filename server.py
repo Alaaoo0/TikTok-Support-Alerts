@@ -28,7 +28,6 @@ if API_KEY:
     os.environ.setdefault("SIGN_API_KEY", API_KEY)
     os.environ.setdefault("EULER_API_KEY", API_KEY)
 
-# 1 = أي هدية تطلع تنبيه
 MIN_DIAMONDS = int(os.getenv("MIN_DIAMONDS", "1"))
 
 state_lock = threading.Lock()
@@ -36,6 +35,7 @@ event_log = deque(maxlen=300)
 event_seq = 0
 leaderboard = {}
 connected = False
+auto_connect = True
 current_username = ACTIVE_USERNAME
 client = None
 client_loop = None
@@ -44,7 +44,7 @@ client_generation = 0
 last_emit = {}
 DEDUPE_SEC = 2.0
 
-app = FastAPI(title="TikTok Support Alerts - Live Game")
+app = FastAPI(title="TikTok Support Alerts - Chicken Flight")
 app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
@@ -67,7 +67,6 @@ def update_leaderboard(user_name: str, avatar: str, diamonds: int):
 
 
 def _extract_avatar(user) -> str:
-    """يأخذ أعلى جودة صورة متاحة للداعم."""
     for attr in ("avatar_larger", "avatar_medium", "avatar_thumb", "avatar"):
         obj = getattr(user, attr, None)
         if not obj:
@@ -101,7 +100,6 @@ def emit_alert(user_key: str, nickname: str, avatar: str, gift_name: str,
 
 def handle_gift(user_key, nickname, avatar, gift_id, gift_name,
                 single_diamonds, repeat_count, repeat_end):
-    # ننتظر نهاية الكومبو حتى نطلق تنبيهاً واحداً بمجموع الهدايا
     if not repeat_end:
         return
 
@@ -150,7 +148,7 @@ def start_tiktok_client(username: str, generation: int = None):
         return
 
     with state_lock:
-        if generation != client_generation:
+        if generation != client_generation or not auto_connect:
             return
         current_username = username
         connected = False
@@ -163,7 +161,7 @@ def start_tiktok_client(username: str, generation: int = None):
         return
 
     with state_lock:
-        if generation != client_generation:
+        if generation != client_generation or not auto_connect:
             return
         client = c
 
@@ -214,9 +212,9 @@ def start_tiktok_client(username: str, generation: int = None):
 
     async def _run():
         global connected
-        while True:
+        while auto_connect:
             with state_lock:
-                if generation != client_generation:
+                if generation != client_generation or not auto_connect:
                     return
             connect_event.clear()
             disconnect_event.clear()
@@ -253,9 +251,9 @@ def start_tiktok_client(username: str, generation: int = None):
                 push_event({"type": "status", "connected": True, "username": username})
                 print(f"✅ Connected to @{username}")
 
-                while True:
+                while auto_connect:
                     with state_lock:
-                        if generation != client_generation:
+                        if generation != client_generation or not auto_connect:
                             if not connect_task.done():
                                 connect_task.cancel()
                             return
@@ -271,7 +269,8 @@ def start_tiktok_client(username: str, generation: int = None):
                 connected = False
                 push_event({"type": "status", "connected": False, "username": username})
 
-            await asyncio.sleep(15)
+            if auto_connect:
+                await asyncio.sleep(15)
 
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
@@ -290,7 +289,8 @@ def start_tiktok_client(username: str, generation: int = None):
 
 
 def restart_tiktok(username: str):
-    global client_generation, connected, client
+    global client_generation, connected, client, auto_connect
+    auto_connect = True
     with state_lock:
         client_generation += 1
         gen = client_generation
@@ -304,6 +304,24 @@ def restart_tiktok(username: str):
         pass
     t = threading.Thread(target=start_tiktok_client, args=(username, gen), daemon=True)
     t.start()
+
+
+def stop_tiktok():
+    global client_generation, connected, client, auto_connect
+    with state_lock:
+        auto_connect = False
+        client_generation += 1
+        connected = False
+        old_client = client
+        old_loop = client_loop
+        client = None
+    try:
+        if old_client is not None and old_loop is not None and hasattr(old_client, "disconnect"):
+            asyncio.run_coroutine_threadsafe(old_client.disconnect(), old_loop)
+    except Exception:
+        pass
+    push_event({"type": "status", "connected": False, "username": current_username})
+    print("⏹ Stopped TikTok connection")
 
 
 # ---------- Routes ----------
@@ -332,6 +350,7 @@ async def api_poll(since: str = None):
         top = sorted(leaderboard.values(), key=lambda x: x["diamonds"], reverse=True)[:5]
         status = {
             "connected": connected,
+            "autoConnect": auto_connect,
             "username": current_username,
             "leaderboard": top,
         }
@@ -340,7 +359,7 @@ async def api_poll(since: str = None):
 
 @app.get("/api/config")
 async def api_config_get():
-    return {"username": ACTIVE_USERNAME, "connected": connected}
+    return {"username": ACTIVE_USERNAME, "connected": connected, "autoConnect": auto_connect}
 
 
 @app.post("/api/config")
@@ -356,6 +375,13 @@ async def api_config_post(request: Request):
     ACTIVE_USERNAME = new_user
     restart_tiktok(ACTIVE_USERNAME)
     return {"ok": True, "username": ACTIVE_USERNAME}
+
+
+@app.post("/api/disconnect")
+@app.get("/api/disconnect")
+async def api_disconnect():
+    stop_tiktok()
+    return {"ok": True, "connected": False}
 
 
 @app.get("/api/test")
