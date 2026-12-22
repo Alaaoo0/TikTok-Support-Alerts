@@ -67,17 +67,26 @@
   .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .modal-actions button { flex: 1; border: none; padding: 9px 12px; border-radius: 999px; font-weight: 900; cursor: pointer; font-size: 12px; }
 
+  /* تنبيه الداعم (2 ثوانٍ) مع التوهج والرعد */
   .alert { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 100; overflow: hidden; pointer-events: none; }
-  .alert.show { display: flex; }
-  .alert-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(120,40,220,0.18) 0%, rgba(8,3,25,0.40) 50%, rgba(2,0,10,0.65) 100%); }
+  .alert.show { display: flex; animation: alertPulse 0.35s ease-out; }
+  @keyframes alertPulse { 0% { transform: scale(0.86); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .alert-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(120,40,220,0.24) 0%, rgba(8,3,25,0.48) 50%, rgba(2,0,10,0.72) 100%); }
+  .alert-bg::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-radial-gradient(circle at 50% 42%, rgba(125,249,255,0.10) 0 2px, transparent 2px 26px);
+    animation: lightningBg 0.45s infinite alternate; mix-blend-mode: screen;
+  }
+  @keyframes lightningBg { 0% { opacity: 0.35; transform: scale(1); } 100% { opacity: 0.95; transform: scale(1.04); } }
   .alert-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; text-align: center; }
   .badge { font-size: 11px; font-weight: 900; padding: 4px 15px; border-radius: 999px; color: #12082b; background: linear-gradient(90deg,#ffd45a,#fff2b2,#ff9d00,#ffd45a); box-shadow: 0 0 18px rgba(255,212,90,0.9); }
-  .avatar-wrap { position: relative; width: clamp(100px, 23vmin, 150px); height: clamp(100px, 23vmin, 150px); display: flex; align-items: center; justify-content: center; }
-  .avatar-aura { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(circle, rgba(179,136,255,0.85) 0%, rgba(100,80,255,0.35) 44%, transparent 70%); filter: blur(14px); }
-  .avatar-frame { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,0.95), 0 0 18px rgba(168,85,247,0.9); z-index: 3; pointer-events: none; }
+  .avatar-wrap { position: relative; width: clamp(110px, 24vmin, 160px); height: clamp(110px, 24vmin, 160px); display: flex; align-items: center; justify-content: center; }
+  .avatar-aura { position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, rgba(179,136,255,0.95) 0%, rgba(100,80,255,0.45) 44%, transparent 72%); filter: blur(16px); animation: auraPulse 0.6s infinite alternate; }
+  @keyframes auraPulse { 0% { transform: scale(0.95); opacity: 0.75; } 100% { transform: scale(1.12); opacity: 1; } }
+  .avatar-frame { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,0.95), 0 0 24px rgba(168,85,247,0.95), 0 0 46px rgba(125,249,255,0.55); z-index: 3; pointer-events: none; }
   .avatar { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #12082b; }
-  .name { font-size: clamp(18px, 4.4vmin, 30px); font-weight: 900; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 0 14px #b388ff, 0 2px 0 #000; }
-  .gift-line { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(12px, 2.4vmin, 15px); font-weight: 900; color: #fff4cc; background: rgba(12,4,32,0.78); border: 1.5px solid rgba(179,136,255,0.65); padding: 4px 14px; border-radius: 999px; }
+  .name { font-size: clamp(19px, 4.6vmin, 32px); font-weight: 900; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 0 16px #b388ff, 0 0 28px #7df9ff, 0 2px 0 #000; }
+  .gift-line { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(12px, 2.5vmin, 16px); font-weight: 900; color: #fff4cc; background: rgba(12,4,32,0.82); border: 1.5px solid rgba(179,136,255,0.75); padding: 4px 14px; border-radius: 999px; box-shadow: 0 0 16px rgba(125,249,255,0.35); }
   .gift-line b { color: #ffd45a; direction: ltr; }
   .alert-footer { position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); width: min(82vw, 460px); z-index: 12; text-align: center; }
   .alert-progress { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(216,180,254,0.5); overflow: hidden; }
@@ -85,10 +94,8 @@
   .alert-meta { margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10.5px; font-weight: 900; color: #e9d5ff; }
   .alert-meta b { color: #ffd45a; }
 
-  /* ✅ تنبيه الداعم: صورة فقط (بدون اسم/هدية/شارة) */
-  .alert .badge,
-  .alert .name,
-  .alert .gift-line { display: none !important; }
+  /* برق متحرك خلف التنبيه */
+  .alert-lightning { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0.85; }
 
   .quick-toast { position: fixed; top: 90px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, rgba(120,20,80,0.94), rgba(88,28,135,0.94)); border: 1.5px solid #ffd45a; color: #fff; padding: 4px 14px; border-radius: 999px; font-size: 11px; font-weight: 900; z-index: 95; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; white-space: nowrap; }
   .quick-toast.show { opacity: 1; }
@@ -162,6 +169,7 @@
 
 <div class="alert" id="alert">
   <div class="alert-bg"></div>
+  <canvas class="alert-lightning" id="alertLightning"></canvas>
   <div class="alert-content">
     <div class="badge">💎 داعم مميز</div>
     <div class="avatar-wrap">
@@ -191,7 +199,7 @@ const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay'
 if (IS_OVERLAY) document.body.classList.add('overlay-mode');
 
 /* ================= إعدادات الدعم ================= */
-const ALERT_DURATION = 2000; // ✅ ثانيتين بس
+const ALERT_DURATION = 2000; // ثانيتين
 const MAX_QUEUE = 60;
 let soundOn = true;
 let lastSeq = null;
@@ -204,6 +212,10 @@ let alertStartTs = 0;
 
 const el = id => document.getElementById(id);
 const alertEl = el('alert'), avatarEl = el('avatar'), nameEl = el('name'), giftLineEl = el('giftLine');
+const alertLightningCanvas = el('alertLightning');
+const alertLightningCtx = alertLightningCanvas ? alertLightningCanvas.getContext('2d') : null;
+let alertBoltTimer = null, alertBolts = [];
+
 const soundBtn = el('soundBtn'), statusText = el('statusText'), statusDot = el('statusDot');
 const topSupportersEl = el('topSupporters'), hudQueueEl = el('hudQueue');
 const alertProgressFill = el('alertProgressFill'), alertCountdown = el('alertCountdown'), queueInfo = el('queueInfo');
@@ -224,6 +236,55 @@ function setAvatar(imgEl, url, name){
   const fb = fallbackAvatar(name);
   if (url && /^https?:\/\//i.test(url)) { imgEl.onerror = ()=>{ imgEl.onerror=null; imgEl.src=fb; }; imgEl.src = url; }
   else { imgEl.onerror = null; imgEl.src = fb; }
+}
+
+/* ================= رعد متحرك للتنبيه ================= */
+function resizeAlertLightning(){
+  if (!alertLightningCanvas) return;
+  alertLightningCanvas.width = window.innerWidth;
+  alertLightningCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeAlertLightning);
+resizeAlertLightning();
+
+function spawnAlertBolt(){
+  if (!alertLightningCanvas) return;
+  const W2 = alertLightningCanvas.width, H2 = alertLightningCanvas.height;
+  const startX = rand(W2*0.1, W2*0.9);
+  const points = [{ x: startX, y: 0 }];
+  let x = startX, y = 0;
+  while (y < H2){
+    y += rand(24, 58);
+    x += rand(-42, 42);
+    points.push({ x: clamp(x, 0, W2), y });
+  }
+  alertBolts.push({ points, life: 0.16, maxLife: 0.16, color: Math.random() < 0.5 ? '#7df9ff' : '#d8b4fe' });
+}
+function drawAlertLightning(){
+  if (!alertLightningCanvas || !alertLightningCtx) return;
+  const ctx2 = alertLightningCtx;
+  const W2 = alertLightningCanvas.width, H2 = alertLightningCanvas.height;
+  ctx2.clearRect(0,0,W2,H2);
+  for (let i=alertBolts.length-1;i>=0;i--){
+    const b = alertBolts[i];
+    b.life -= 0.016;
+    if (b.life <= 0){ alertBolts.splice(i,1); continue; }
+    const a = clamp(b.life / b.maxLife, 0, 1);
+    ctx2.save();
+    ctx2.globalAlpha = a;
+    ctx2.strokeStyle = b.color;
+    ctx2.shadowColor = b.color;
+    ctx2.shadowBlur = 18;
+    ctx2.lineWidth = 2.5 + Math.random()*2;
+    ctx2.beginPath();
+    ctx2.moveTo(b.points[0].x, b.points[0].y);
+    for (let j=1;j<b.points.length;j++) ctx2.lineTo(b.points[j].x, b.points[j].y);
+    ctx2.stroke();
+    ctx2.strokeStyle = '#ffffff';
+    ctx2.lineWidth = 1;
+    ctx2.stroke();
+    ctx2.restore();
+  }
 }
 
 /* ================= نوع الهدية ================= */
@@ -315,6 +376,18 @@ function showAlert(ev){
   alertStartTs = performance.now();
   alertProgressFill.style.width = '100%';
   alertCountdown.textContent = '⏳ 2 ث';
+
+  // تفعيل البرق المتوهج
+  alertBolts = [];
+  spawnAlertBolt();
+  spawnAlertBolt();
+  clearInterval(alertBoltTimer);
+  alertBoltTimer = setInterval(()=>{
+    spawnAlertBolt();
+    if (Math.random() < 0.6) spawnAlertBolt();
+    drawAlertLightning();
+  }, 90);
+
   clearInterval(alertTickTimer);
   alertTickTimer = setInterval(updateAlertProgress, 100);
   clearTimeout(alertTimer);
@@ -324,10 +397,16 @@ function updateAlertProgress(){
   const remaining = Math.max(0, ALERT_DURATION - (performance.now()-alertStartTs));
   alertProgressFill.style.width = (remaining/ALERT_DURATION*100)+'%';
   alertCountdown.textContent = `⏳ ${Math.ceil(remaining/1000)} ث`;
+  drawAlertLightning();
 }
 function finishAlert(){
   clearTimeout(alertTimer);
   clearInterval(alertTickTimer);
+  clearInterval(alertBoltTimer);
+  alertBolts = [];
+  if (alertLightningCtx && alertLightningCanvas){
+    alertLightningCtx.clearRect(0,0,alertLightningCanvas.width, alertLightningCanvas.height);
+  }
   alertEl.classList.remove('show');
   alertActive = false;
   updateQueueInfo();
@@ -386,7 +465,7 @@ let lastTs=0, gameTime=0, shake=0, flashRed=0;
 
 let score = 0;
 let level = 1;
-let chickensNeeded = 100; // ✅ ثابت 100 لكل ليفل
+let chickensNeeded = 100;
 let chickensKilled = 0;
 let phase = 'chickens';
 
@@ -455,32 +534,33 @@ function updateStatsHud(){
   }
 }
 
-/* ================= 🎨 ثيمات الدجاج حسب الليفل (تصير أقوى وأكثر استفزازاً) ================= */
-const CHICKEN_PALETTES = [
-  { body:'#ffffff', wing:'#38bdf8', eye:'#111827' },   // 1
-  { body:'#ffffff', wing:'#22c55e', eye:'#14532d' },   // 2
-  { body:'#fffbe6', wing:'#eab308', eye:'#713f12' },   // 3
-  { body:'#fff1e6', wing:'#f97316', eye:'#7c2d12' },   // 4
-  { body:'#ffe4e6', wing:'#ef4444', eye:'#7f1d1d' },   // 5
-  { body:'#f3e8ff', wing:'#a855f7', eye:'#4c1d95' },   // 6
-  { body:'#fce7f3', wing:'#ec4899', eye:'#500724' },   // 7
-  { body:'#e0f2fe', wing:'#06b6d4', eye:'#164e63' },   // 8
-  { body:'#fef3c7', wing:'#f59e0b', eye:'#78350f' },   // 9
-  { body:'#fee2e2', wing:'#be123c', eye:'#4c0519' }    // 10
+/* ================= 🎨 باليتات الدجاج الفخمة الكلاسيكية (Chicken Invaders) ================= */
+const CHICKEN_STYLES = [
+  { top:'#ffffff', vest:'#2563eb', vest2:'#1d4ed8', trim:'#facc15', beak:'#f97316', comb:'#ef4444', aura:'#38bdf8' }, // 1 أزرق كلاسيكي
+  { top:'#ffffff', vest:'#16a34a', vest2:'#15803d', trim:'#fde047', beak:'#f59e0b', comb:'#ef4444', aura:'#4ade80' }, // 2 أخضر
+  { top:'#ffffff', vest:'#eab308', vest2:'#ca8a04', trim:'#ffffff', beak:'#f97316', comb:'#dc2626', aura:'#fde047' }, // 3 ذهبي
+  { top:'#fff7ed', vest:'#ea580c', vest2:'#c2410c', trim:'#fed7aa', beak:'#fb923c', comb:'#dc2626', aura:'#fb923c' }, // 4 برتقالي ناري
+  { top:'#ffe4e6', vest:'#dc2626', vest2:'#991b1b', trim:'#fde047', beak:'#f59e0b', comb:'#7f1d1d', aura:'#ff4d6d' }, // 5 أحمر
+  { top:'#f3e8ff', vest:'#9333ea', vest2:'#6b21a8', trim:'#e9d5ff', beak:'#f97316', comb:'#ef4444', aura:'#c084fc' }, // 6 بنفسجي
+  { top:'#fce7f3', vest:'#db2777', vest2:'#9d174d', trim:'#fbcfe8', beak:'#fb923c', comb:'#be123c', aura:'#f472b6' }, // 7 وردي
+  { top:'#ecfeff', vest:'#0891b2', vest2:'#155e75', trim:'#a5f3fc', beak:'#f59e0b', comb:'#ef4444', aura:'#22d3ee' }, // 8 سماوي
+  { top:'#fef3c7', vest:'#d97706', vest2:'#92400e', trim:'#fde68a', beak:'#f97316', comb:'#b91c1c', aura:'#fbbf24' }, // 9 عنبري
+  { top:'#e2e8f0', vest:'#334155', vest2:'#0f172a', trim:'#facc15', beak:'#f59e0b', comb:'#ef4444', aura:'#94a3b8' }  // 10 أوبسيديان
 ];
 
 function getChickenTheme(lvl){
-  const base = CHICKEN_PALETTES[(lvl - 1) % CHICKEN_PALETTES.length];
+  const base = CHICKEN_STYLES[(lvl - 1) % CHICKEN_STYLES.length];
   return {
-    body: base.body,
-    wing: base.wing,
-    eye: base.eye,
-    angry: lvl >= 3,       // حواجب غاضبة
-    armored: lvl >= 5,     // دروع
-    horns: lvl >= 8,       // قرون
-    crown: lvl >= 12,      // تاج
-    fiery: lvl >= 15,      // هالة نار
-    lvl: lvl
+    ...base,
+    lvl,
+    angry: lvl >= 2,
+    armored: lvl >= 4,
+    spiky: lvl >= 6,
+    horns: lvl >= 8,
+    crown: lvl >= 10,
+    glowing: lvl >= 12,
+    fiery: lvl >= 15,
+    scaleBoost: Math.min(1.28, 1 + (lvl - 1) * 0.012)
   };
 }
 
@@ -496,8 +576,7 @@ function spawnWave(){
   const startX = rand(W*0.22, W*0.78);
   const startY = rand(H*0.08, H*0.22);
   const speedBase = 30 + level*3.2;
-  const hpBase = 1 + (level - 1) * 0.5; // ✅ رصاصة، رصاصة ونص، رصاصتين...
-
+  const hpBase = 1 + (level - 1) * 0.5;
   const theme = getChickenTheme(level);
 
   for (let i=0;i<batch;i++){
@@ -518,38 +597,48 @@ function spawnWave(){
       x: cx, y: cy,
       vx: (Math.random()<0.5 ? -1 : 1) * speedBase * rand(0.5, 0.9),
       vy: 5 + level*0.4,
-      r: 21 + Math.min(7, level*0.4),
+      r: (21 + Math.min(6, level*0.35)) * theme.scaleBoost,
       hp: hpBase, maxHp: hpBase,
       wingPhase: Math.random()*Math.PI*2,
       layTimer: rand(1.1, 2.4),
       layInterval: Math.max(1.0, 2.8 - level*0.06),
       layFlash: 0, hitFlash: 0,
-      bodyColor: theme.body, wingColor: theme.wing, eyeColor: theme.eye,
+      bodyColor: theme.top, wingColor: theme.vest, eyeColor: '#0f172a',
       theme: theme
     });
   }
 }
 
-/* ================= 🎨 ثيمات الوحش حسب الليفل ================= */
+/* ================= 🎨 ثيمات الوحش العضلي (مطابق للصورة) ================= */
 function getBossTheme(lvl){
   const palettes = [
-    { body1:'#fb7185', body2:'#e11d48', body3:'#9f1239', helm1:'#818cf8', helm2:'#312e81', chest:'#7c3aed', chestLight:'#f5d0fe', shine:'#f0abfc', aura:'#b388ff' },
-    { body1:'#c084fc', body2:'#a855f7', body3:'#581c87', helm1:'#f0abfc', helm2:'#6b21a8', chest:'#4c1d95', chestLight:'#e9d5ff', shine:'#d8b4fe', aura:'#d8b4fe' },
-    { body1:'#38bdf8', body2:'#0284c7', body3:'#075985', helm1:'#7dd3fc', helm2:'#0c4a6e', chest:'#0369a1', chestLight:'#bae6fd', shine:'#7df9ff', aura:'#7df9ff' },
-    { body1:'#4ade80', body2:'#16a34a', body3:'#14532d', helm1:'#86efac', helm2:'#166534', chest:'#15803d', chestLight:'#bbf7d0', shine:'#86efac', aura:'#4ade80' },
-    { body1:'#fbbf24', body2:'#d97706', body3:'#78350f', helm1:'#fde68a', helm2:'#92400e', chest:'#b45309', chestLight:'#fef3c7', shine:'#fde68a', aura:'#fbbf24' },
-    { body1:'#f472b6', body2:'#db2777', body3:'#831843', helm1:'#f9a8d4', helm2:'#9d174d', chest:'#be185d', chestLight:'#fbcfe8', shine:'#f9a8d4', aura:'#f472b6' },
-    { body1:'#94a3b8', body2:'#475569', body3:'#1e293b', helm1:'#cbd5e1', helm2:'#334155', chest:'#0f172a', chestLight:'#e2e8f0', shine:'#94a3b8', aura:'#94a3b8' }
+    // 1 كلاسيكي وردي/بنفسجي زي الصورة
+    { torso1:'#ff8da1', torso2:'#e11d48', torso3:'#881337', helmet1:'#c084fc', helmet2:'#5b21b6', chest:'#8b5cf6', chestGlow:'#f0abfc', belt:'#3b82f6', beltDark:'#1d4ed8', boots:'#4338ca', wing:'#f43f5e', feather:'#ffffff', aura:'#818cf8' },
+    // 2 أزرق سيبراني
+    { torso1:'#7dd3fc', torso2:'#0284c7', torso3:'#0c4a6e', helmet1:'#93c5fd', helmet2:'#1d4ed8', chest:'#06b6d4', chestGlow:'#cffafe', belt:'#a855f7', beltDark:'#6b21a8', boots:'#1e3a8a', wing:'#38bdf8', feather:'#f0f9ff', aura:'#38bdf8' },
+    // 3 أخضر سام
+    { torso1:'#86efac', torso2:'#16a34a', torso3:'#14532d', helmet1:'#bef264', helmet2:'#3f6212', chest:'#22c55e', chestGlow:'#dcfce7', belt:'#eab308', beltDark:'#a16207', boots:'#166534', wing:'#4ade80', feather:'#ffffff', aura:'#4ade80' },
+    // 4 إمبراطور ذهبي
+    { torso1:'#fde68a', torso2:'#d97706', torso3:'#78350f', helmet1:'#fef08a', helmet2:'#b45309', chest:'#f59e0b', chestGlow:'#fff7ed', belt:'#dc2626', beltDark:'#991b1b', boots:'#92400e', wing:'#f59e0b', feather:'#fff7ed', aura:'#fbbf24' },
+    // 5 شرير قرمزي/أسود
+    { torso1:'#f87171', torso2:'#b91c1c', torso3:'#450a0a', helmet1:'#a78bfa', helmet2:'#1e1b4b', chest:'#ef4444', chestGlow:'#fecaca', belt:'#111827', beltDark:'#000000', boots:'#7f1d1d', wing:'#dc2626', feather:'#fef2f2', aura:'#ff4d4d' },
+    // 6 وردي مغناطيسي
+    { torso1:'#f9a8d4', torso2:'#db2777', torso3:'#831843', helmet1:'#f0abfc', helmet2:'#701a75', chest:'#ec4899', chestGlow:'#fce7f3', belt:'#6366f1', beltDark:'#3730a3', boots:'#9d174d', wing:'#ec4899', feather:'#ffffff', aura:'#f472b6' },
+    // 7 أسطوري أرجواني/فضي
+    { torso1:'#d8b4fe', torso2:'#7e22ce', torso3:'#3b0764', helmet1:'#e9d5ff', helmet2:'#4c1d95', chest:'#a855f7', chestGlow:'#f3e8ff', belt:'#e2e8f0', beltDark:'#64748b', boots:'#312e81', wing:'#9333ea', feather:'#ffffff', aura:'#c084fc' }
   ];
   const base = palettes[(lvl - 1) % palettes.length];
   return {
     ...base,
-    intensity: Math.min(1, 0.35 + lvl * 0.03), // المزيد من البرق/الهالة
-    sizeScale: Math.min(1.35, 1 + Math.max(0, lvl - 10) * 0.02)
+    lvl,
+    intensity: Math.min(1.4, 0.45 + lvl * 0.04),
+    sizeScale: Math.min(1.42, 1 + Math.max(0, lvl - 8) * 0.02),
+    extraArmor: lvl >= 5,
+    extraCrown: lvl >= 9,
+    superLightning: lvl >= 12
   };
 }
 
-/* ================= الوحش العضلي ================= */
 function spawnBoss(){
   phase = 'boss';
   for (const c of chickens){
@@ -559,15 +648,15 @@ function spawnBoss(){
   eggs = [];
   enemyShots = [];
 
-  const maxHp = 300 + level * 240; // ✅ يتغير ويقوى كل ليفل
-  const baseR = Math.max(52, Math.min(74, Math.min(W,H)*0.12));
+  const maxHp = 300 + level * 240;
+  const baseR = Math.max(54, Math.min(76, Math.min(W,H)*0.125));
   const theme = getBossTheme(level);
 
   boss = {
-    x: W/2, y: Math.max(110, H*0.19),
+    x: W/2, y: Math.max(118, H*0.20),
     r: baseR * theme.sizeScale,
     hp: maxHp, maxHp,
-    vx: (Math.random()<0.5 ? -1 : 1) * (48 + level*3.5),
+    vx: (Math.random()<0.5 ? -1 : 1) * (50 + level*3.8),
     attackTimer: 1.1,
     wingPhase: 0, hitFlash: 0,
     theme: theme
@@ -578,10 +667,10 @@ function spawnBoss(){
 }
 
 function onBossDefeated(){
-  spawnShockwave(boss.x, boss.y, '#ff4d6d', 360);
-  spawnShockwave(boss.x, boss.y, '#ffd45a', 240);
-  spawnParticles(boss.x, boss.y, '#ff4d6d', 40, 1.3);
-  spawnParticles(boss.x, boss.y, '#ffd45a', 30, 1.1);
+  spawnShockwave(boss.x, boss.y, '#ff4d6d', 380);
+  spawnShockwave(boss.x, boss.y, '#ffd45a', 260);
+  spawnParticles(boss.x, boss.y, '#ff4d6d', 44, 1.3);
+  spawnParticles(boss.x, boss.y, '#ffd45a', 34, 1.1);
   shake = 22;
   score += 300 * level;
   boss = null;
@@ -591,7 +680,7 @@ function onBossDefeated(){
 
   level++;
   chickensKilled = 0;
-  chickensNeeded = 100; // ✅ ثابت
+  chickensNeeded = 100;
   phase = 'chickens';
   waveTimer = 1.0;
 
@@ -601,7 +690,7 @@ function onBossDefeated(){
   updateStatsHud();
 }
 
-/* ================= الضرر: إعادة المرحلة الحالية عند الموت ================= */
+/* ================= الضرر وإعادة المرحلة الحالية ================= */
 function damagePlane(){
   if (plane.invuln > 0) return;
 
@@ -625,7 +714,6 @@ function damagePlane(){
   sfxTone(170, 0.2, 'sawtooth', 0.1);
 
   if (plane.hearts <= 0){
-    // ✅ إعادة من أول نفس المرحلة الحالية
     plane.hearts = 5;
     plane.power = 0;
     plane.shield = 0;
@@ -839,17 +927,18 @@ function updateGame(dt){
     boss.x += boss.vx*dt;
     if (boss.x < boss.r+20){ boss.x = boss.r+20; boss.vx = Math.abs(boss.vx); }
     if (boss.x > W-boss.r-20){ boss.x = W-boss.r-20; boss.vx = -Math.abs(boss.vx); }
-    boss.y = Math.max(105, H*0.19) + Math.sin(gameTime*1.5)*12;
+    boss.y = Math.max(112, H*0.20) + Math.sin(gameTime*1.5)*12;
 
     boss.attackTimer -= dt;
     if (boss.attackTimer <= 0){
-      boss.attackTimer = Math.max(0.5, 1.35 - level*0.05);
-      const shots = [-26, 0, 26];
-      if (level >= 5) shots.push(-52, 52);
-      if (level >= 10) shots.push(-78, 78);
+      boss.attackTimer = Math.max(0.48, 1.35 - level*0.05);
+      const shots = [-28, 0, 28];
+      if (level >= 4) shots.push(-56, 56);
+      if (level >= 8) shots.push(-84, 84);
+      if (level >= 12) shots.push(-112, 112);
       for (const off of shots){
         enemyShots.push({
-          x: boss.x + off, y: boss.y + boss.r*0.55,
+          x: boss.x + off, y: boss.y + boss.r*0.58,
           vx: off*0.85, vy: 165 + level*3.5,
           r: 8 + Math.min(4, level*0.18),
           color: '#ffffff'
@@ -1059,9 +1148,9 @@ let hudTimer = 1;
 /* ================= 🎨 الرسم ================= */
 function drawBg(){
   const bg = ctx.createRadialGradient(W/2, H*0.4, 30, W/2, H*0.5, Math.max(W,H)*0.9);
-  bg.addColorStop(0, '#35106e');
-  bg.addColorStop(0.45, '#18073d');
-  bg.addColorStop(1, '#040112');
+  bg.addColorStop(0, '#2b0f5e');
+  bg.addColorStop(0.45, '#120637');
+  bg.addColorStop(1, '#030012');
   ctx.fillStyle = bg;
   ctx.fillRect(0,0,W,H);
 
@@ -1076,360 +1165,584 @@ function drawBg(){
   }
 }
 
-/* ✅ رسم إضافات الدجاجة حسب الليفل (تصير أكثر استفزازاً) */
+/* 🎨 رسم إضافات الدجاجة حسب الليفل */
 function drawChickenExtras(c, theme){
   if (!theme) return;
 
-  // هالة نار (ليفل 15+)
+  if (theme.glowing || theme.fiery){
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.18*Math.sin(gameTime*8 + c.x*0.02);
+    const grad = ctx.createRadialGradient(0,0, c.r*0.4, 0,0, c.r*1.8);
+    grad.addColorStop(0, theme.aura);
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, c.r*1.8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   if (theme.fiery){
     ctx.save();
-    ctx.globalAlpha = 0.35 + 0.25*Math.sin(gameTime*8 + c.x*0.01);
-    ctx.strokeStyle = '#ff4500';
-    ctx.shadowColor = '#ff4500';
-    ctx.shadowBlur = 20;
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#ff5500';
+    ctx.shadowColor = '#ff5500';
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(0, 0, c.r*1.35, 0, Math.PI*2);
+    ctx.arc(0, 0, c.r*1.32, 0, Math.PI*2);
     ctx.stroke();
     ctx.restore();
   }
 
-  // دروع (ليفل 5+)
   if (theme.armored){
     ctx.save();
-    ctx.fillStyle = 'rgba(148,163,184,0.55)';
-    ctx.strokeStyle = '#475569';
+    // درع صدري فخم
+    const g = ctx.createLinearGradient(0, -c.r*0.35, 0, c.r*0.35);
+    g.addColorStop(0, '#e2e8f0');
+    g.addColorStop(0.5, '#64748b');
+    g.addColorStop(1, '#1e293b');
+    ctx.fillStyle = g;
+    ctx.strokeStyle = '#facc15';
     ctx.lineWidth = 1.6;
-    rrect(ctx, -c.r*0.55, -c.r*0.35, c.r*1.1, c.r*0.7, 5);
+    rrect(ctx, -c.r*0.42, -c.r*0.28, c.r*0.84, c.r*0.56, 5);
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#94a3b8';
-    for (let i = 0; i < 4; i++){
+    // نجوم على الدرع
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  if (theme.spiky){
+    // كتفيات مسننة فخمة
+    ctx.save();
+    ctx.fillStyle = theme.vest2;
+    ctx.strokeStyle = theme.trim;
+    ctx.lineWidth = 1.5;
+    for (const side of [-1, 1]){
       ctx.beginPath();
-      ctx.arc(-c.r*0.4 + i*c.r*0.27, -c.r*0.22, 2, 0, Math.PI*2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(-c.r*0.4 + i*c.r*0.27, c.r*0.22, 2, 0, Math.PI*2);
-      ctx.fill();
+      ctx.moveTo(side*c.r*0.65, -c.r*0.15);
+      ctx.lineTo(side*c.r*0.98, -c.r*0.42);
+      ctx.lineTo(side*c.r*0.88, -c.r*0.05);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
     }
     ctx.restore();
   }
 
-  // حواجب غاضبة (ليفل 3+)
-  if (theme.angry){
-    ctx.save();
-    ctx.strokeStyle = theme.eye;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(-2, -12); ctx.lineTo(7, -9);
-    ctx.moveTo(19, -11); ctx.lineTo(10, -8);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // قرون (ليفل 8+)
   if (theme.horns){
     ctx.save();
-    ctx.fillStyle = '#450a0a';
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-2, -c.r*0.62);
-    ctx.lineTo(-13, -c.r*1.2);
-    ctx.lineTo(2, -c.r*0.68);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(14, -c.r*0.62);
-    ctx.lineTo(25, -c.r*1.2);
-    ctx.lineTo(10, -c.r*0.68);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.4;
+    for (const side of [-1, 1]){
+      ctx.beginPath();
+      ctx.moveTo(side*7, -c.r*0.62);
+      ctx.lineTo(side*16, -c.r*1.22);
+      ctx.lineTo(side*2, -c.r*0.68);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
   }
 
-  // تاج (ليفل 12+)
   if (theme.crown){
     ctx.save();
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#a16207';
+    const cg = ctx.createLinearGradient(0, -c.r*1.3, 0, -c.r*0.8);
+    cg.addColorStop(0, '#fff7ae');
+    cg.addColorStop(1, '#eab308');
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = '#854d0e';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-5, -c.r*0.85);
-    ctx.lineTo(-5, -c.r*1.22);
+    ctx.moveTo(-6, -c.r*0.86);
+    ctx.lineTo(-6, -c.r*1.24);
     ctx.lineTo(0, -c.r*0.98);
-    ctx.lineTo(5, -c.r*1.28);
-    ctx.lineTo(10, -c.r*0.98);
-    ctx.lineTo(15, -c.r*1.22);
-    ctx.lineTo(15, -c.r*0.85);
+    ctx.lineTo(6, -c.r*1.32);
+    ctx.lineTo(12, -c.r*0.98);
+    ctx.lineTo(18, -c.r*1.24);
+    ctx.lineTo(18, -c.r*0.86);
     ctx.closePath();
     ctx.fill(); ctx.stroke();
-    // جواهر التاج
     ctx.fillStyle = '#ef4444';
-    ctx.beginPath(); ctx.arc(5, -c.r*1.05, 1.8, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(6, -c.r*1.08, 2, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#38bdf8';
-    ctx.beginPath(); ctx.arc(-2, -c.r*1.02, 1.5, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(12, -c.r*1.02, 1.5, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-  }
-
-  // رقم الليفل فوق الدجاجة (علامة تمييز)
-  if (theme.lvl && theme.lvl > 1){
-    ctx.save();
-    ctx.font = '900 10px Segoe UI, Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#000';
-    ctx.strokeText(`L${theme.lvl}`, 0, c.r + 10);
-    ctx.fillStyle = '#ffd45a';
-    ctx.fillText(`L${theme.lvl}`, 0, c.r + 10);
+    ctx.beginPath(); ctx.arc(-2, -c.r*1.03, 1.6, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(14, -c.r*1.03, 1.6, 0, Math.PI*2); ctx.fill();
     ctx.restore();
   }
 }
 
+/* 🎨 رسم الدجاجة الكلاسيكية الفخمة (Chicken Invaders Style) */
 function drawChicken(c){
   ctx.save();
   ctx.translate(c.x, c.y);
   const dir = c.vx >= 0 ? 1 : -1;
   ctx.scale(dir, 1);
-  const flap = Math.sin(c.wingPhase)*0.28;
 
+  const th = c.theme || getChickenTheme(1);
+  const r = c.r;
+  const flap = Math.sin(c.wingPhase) * 0.26;
+
+  // 1) أجنحة ريش أبيض كبيرة فخمة (5 ريشات لكل جناح)
   for (const side of [-1, 1]){
     ctx.save();
-    ctx.translate(side * c.r*0.55, -2 + flap*side*4);
-    ctx.rotate(side * (-0.55 + flap*0.35));
-    for (let i=0;i<5;i++){
+    ctx.translate(side * r * 0.45, -r * 0.12 + flap * side * 4);
+    ctx.rotate(side * (-0.32 + flap * 0.28));
+
+    // 5 ريشات كبيرة متباعدة مثل الصورة
+    for (let i = 0; i < 5; i++){
       ctx.save();
-      ctx.rotate(i * 0.32 - 0.6);
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#cbd5e1';
+      ctx.rotate(side * (i * 0.26 - 0.48));
+      const fg = ctx.createLinearGradient(0, 0, side * r * 1.45, 0);
+      fg.addColorStop(0, '#e2e8f0');
+      fg.addColorStop(0.35, '#ffffff');
+      fg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.5;
+      ctx.shadowColor = 'rgba(255,255,255,0.7)';
+      ctx.shadowBlur = 6;
       ctx.beginPath();
-      ctx.ellipse(side * c.r*0.55, 0, c.r*0.62, c.r*0.17, 0, 0, Math.PI*2);
+      ctx.ellipse(side * r * 0.92, 0, r * 0.72, r * 0.18, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
-    ctx.fillStyle = c.wingColor;
-    ctx.beginPath();
-    ctx.ellipse(side * c.r*0.42, 2, c.r*0.34, c.r*0.26, 0, 0, Math.PI*2);
-    ctx.fill();
     ctx.restore();
   }
 
-  ctx.shadowColor = c.hitFlash > 0 ? '#ef4444' : '#a855f7';
-  ctx.shadowBlur = c.hitFlash > 0 ? 14 : 6;
-  ctx.fillStyle = c.hitFlash > 0 ? '#fecaca' : c.bodyColor;
+  // 2) الذيل الخلفي
+  ctx.save();
+  ctx.fillStyle = th.vest2;
+  ctx.strokeStyle = th.trim;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.ellipse(0, 0, c.r*0.78, c.r*0.68, 0, 0, Math.PI*2);
+  ctx.moveTo(-r * 0.55, r * 0.1);
+  ctx.lineTo(-r * 1.25, -r * 0.15);
+  ctx.lineTo(-r * 1.12, r * 0.25);
+  ctx.lineTo(-r * 1.28, r * 0.48);
+  ctx.lineTo(-r * 0.52, r * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // 3) الجسم/السترة الملونة الفخمة السفلية
+  const vestGrad = ctx.createLinearGradient(0, -r * 0.2, 0, r * 0.95);
+  vestGrad.addColorStop(0, th.vest);
+  vestGrad.addColorStop(1, th.vest2);
+  ctx.fillStyle = vestGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, r * 0.26, r * 0.74, r * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // أشرطة/شبكة السترة الفخمة
+  ctx.strokeStyle = th.trim;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.45, r * 0.22);
+  ctx.quadraticCurveTo(0, r * 0.36, r * 0.45, r * 0.22);
+  ctx.stroke();
+  // أزرار ذهبية على السترة
+  ctx.fillStyle = th.trim;
+  for (let i = -1; i <= 1; i++){
+    ctx.beginPath();
+    ctx.arc(i * r * 0.22, r * 0.58, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 4) الصدر والرأس الأبيض الفخم
+  const topGrad = ctx.createRadialGradient(-r*0.15, -r*0.25, r*0.1, 0, -r*0.1, r*0.95);
+  topGrad.addColorStop(0, '#ffffff');
+  topGrad.addColorStop(1, th.top);
+  ctx.fillStyle = c.hitFlash > 0 ? '#fecaca' : topGrad;
+  ctx.shadowColor = c.hitFlash > 0 ? '#ef4444' : th.aura;
+  ctx.shadowBlur = c.hitFlash > 0 ? 16 : 8;
+  ctx.beginPath();
+  ctx.ellipse(0, -r * 0.14, r * 0.72, r * 0.66, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  ctx.fillStyle = c.wingColor;
+  // 5) إضافات الليفل الفخمة (دروع/كتفيات/قرون/تاج)
+  drawChickenExtras(c, th);
+
+  // 6) العرف الأحمر الكلاسيكي (3 فصوص)
+  ctx.fillStyle = th.comb || '#ef4444';
+  ctx.strokeStyle = '#991b1b';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(-c.r*0.6, 4);
-  ctx.lineTo(-c.r*1.15, -6);
-  ctx.lineTo(-c.r*1.05, 8);
-  ctx.lineTo(-c.r*1.2, 14);
+  ctx.arc(-r*0.12, -r * 0.74, r * 0.22, 0, Math.PI * 2);
+  ctx.arc(r * 0.06, -r * 0.80, r * 0.24, 0, Math.PI * 2);
+  ctx.arc(r * 0.24, -r * 0.68, r * 0.20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 7) المنقار البرتقالي اللامع
+  const beakGrad = ctx.createLinearGradient(r*0.4, -r*0.1, r*1.15, r*0.15);
+  beakGrad.addColorStop(0, th.beak || '#f97316');
+  beakGrad.addColorStop(1, '#ea580c');
+  ctx.fillStyle = beakGrad;
+  ctx.strokeStyle = '#9a3412';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(r * 0.56, -r * 0.08);
+  ctx.lineTo(r * 1.14, r * 0.06);
+  ctx.lineTo(r * 0.56, r * 0.22);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
 
-  // ✅ إضافات الليفل (دروع/قرون/تاج/هالة) ترسم فوق الجسم وتحت العرف
-  drawChickenExtras(c, c.theme);
-
-  // العرف
-  ctx.fillStyle = '#ef4444';
+  // 8) العيون الكلاسيكية الكبيرة + تعابير غاضبة كل ما زاد الليفل
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.arc(-1, -c.r*0.72, 5, 0, Math.PI*2);
-  ctx.arc(5, -c.r*0.74, 4.2, 0, Math.PI*2);
-  ctx.arc(10, -c.r*0.62, 3.6, 0, Math.PI*2);
+  ctx.arc(r * 0.14, -r * 0.22, r * 0.20, 0, Math.PI * 2);
+  ctx.arc(r * 0.44, -r * 0.18, r * 0.18, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // البؤبؤ
+  ctx.fillStyle = c.eyeColor || '#0f172a';
+  ctx.beginPath();
+  ctx.arc(r * 0.19, -r * 0.21, r * 0.10, 0, Math.PI * 2);
+  ctx.arc(r * 0.47, -r * 0.17, r * 0.09, 0, Math.PI * 2);
   ctx.fill();
 
-  // المنقار
-  ctx.fillStyle = '#f97316';
-  ctx.beginPath();
-  ctx.moveTo(c.r*0.62, -2);
-  ctx.lineTo(c.r*1.18, 2);
-  ctx.lineTo(c.r*0.62, 7);
-  ctx.closePath();
-  ctx.fill();
-
-  // العيون (لون العين من الثيم)
+  // لمعة العين
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(4, -5, 4.5, 0, Math.PI*2);
-  ctx.arc(12, -4, 4.2, 0, Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = c.eyeColor || '#111827';
-  ctx.beginPath();
-  ctx.arc(5.5, -5, 2.4, 0, Math.PI*2);
-  ctx.arc(13, -4, 2.2, 0, Math.PI*2);
+  ctx.arc(r * 0.16, -r * 0.25, r * 0.035, 0, Math.PI * 2);
+  ctx.arc(r * 0.44, -r * 0.21, r * 0.03, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#f97316';
-  ctx.fillRect(-6, c.r*0.56, 3.2, 7);
-  ctx.fillRect(3, c.r*0.56, 3.2, 7);
+  // حواجب غاضبة ومستفزة (تظهر من الليفل 2+ وتزداد حدة)
+  if (th.angry){
+    ctx.strokeStyle = th.eyeColor || '#0f172a';
+    ctx.lineWidth = Math.max(2, r * 0.11);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    // حاجب غاضب مائل للداخل
+    ctx.moveTo(-r * 0.05, -r * 0.44);
+    ctx.lineTo(r * 0.28, -r * 0.30);
+    ctx.moveTo(r * 0.62, -r * 0.42);
+    ctx.lineTo(r * 0.34, -r * 0.28);
+    ctx.stroke();
+  }
 
+  // 9) الأقدام البرتقالية الكلاسيكية (3 أصابع)
+  ctx.strokeStyle = th.beak || '#f97316';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  for (const fx of [-r * 0.22, r * 0.18]){
+    ctx.beginPath();
+    ctx.moveTo(fx, r * 0.80);
+    ctx.lineTo(fx, r * 1.08);
+    ctx.moveTo(fx, r * 1.02);
+    ctx.lineTo(fx - r * 0.14, r * 1.18);
+    ctx.moveTo(fx, r * 1.02);
+    ctx.lineTo(fx + r * 0.14, r * 1.18);
+    ctx.stroke();
+  }
+
+  // 10) علامة وضع البيض
   if (c.layFlash > 0){
     ctx.strokeStyle = `rgba(255,212,90,${c.layFlash/0.4})`;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(0, 4, c.r*1.2, 0, Math.PI*2);
+    ctx.arc(0, 4, r * 1.24, 0, Math.PI * 2);
     ctx.stroke();
   }
 
+  // 11) شريط الصحة للدجاج القوي
   if (c.maxHp > 1){
-    const bw = c.r*1.4;
-    ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillRect(-bw/2, -c.r-13, bw, 4);
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(-bw/2, -c.r-13, bw*clamp(c.hp/c.maxHp,0,1), 4);
+    const bw = r * 1.5;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    rrect(ctx, -bw/2, -r-16, bw, 5, 2.5);
+    ctx.fill();
+    const pct = clamp(c.hp/c.maxHp, 0, 1);
+    ctx.fillStyle = pct > 0.5 ? '#4ade80' : pct > 0.25 ? '#facc15' : '#ef4444';
+    rrect(ctx, -bw/2, -r-16, bw*pct, 5, 2.5);
+    ctx.fill();
   }
 
   ctx.restore();
 }
 
-/* ✅ رسم الوحش بلون حسب الليفل */
+/* 🎨 رسم الوحش العضلي مطابق للصورة الفخمة + تطور كل ليفل */
 function drawBoss(b){
-  const theme = b.theme || getBossTheme(level);
+  const th = b.theme || getBossTheme(level);
+  const intensity = th.intensity || 0.7;
+
   ctx.save();
   ctx.translate(b.x, b.y);
 
-  // هالة برق خلف الوحش (شدة أكبر كل ليفل)
+  // هالة برق/رعد خلف الوحش
   ctx.save();
-  const intensity = theme.intensity || 0.5;
-  ctx.strokeStyle = `rgba(179,136,255,${(0.35 + 0.25*Math.sin(gameTime*10)) * intensity})`;
-  ctx.lineWidth = 2.5;
-  ctx.shadowColor = theme.aura || '#b388ff';
-  ctx.shadowBlur = 14 * intensity + 6;
-  const arcCount = Math.min(8, 4 + Math.floor(level/5));
-  for (let i=0;i<arcCount;i++){
-    const ang = gameTime*2 + i*(Math.PI*2/arcCount);
-    const x1 = Math.cos(ang)*b.r*1.2;
-    const y1 = Math.sin(ang)*b.r*1.0;
-    const x2 = x1 + Math.cos(ang+0.5)*24;
-    const y2 = y1 + Math.sin(ang+0.5)*18;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo((x1+x2)/2 + rand(-5,5), (y1+y2)/2);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
+  const boltCount = Math.min(12, 5 + Math.floor(level * 0.7));
+  for (let k = 0; k < 2; k++){
+    ctx.strokeStyle = k === 0 ? th.aura : '#ffffff';
+    ctx.globalAlpha = (k === 0 ? 0.55 : 0.25) * intensity;
+    ctx.lineWidth = k === 0 ? 3 : 1.2;
+    ctx.shadowColor = th.aura;
+    ctx.shadowBlur = 16;
+    for (let i = 0; i < boltCount; i++){
+      const ang = gameTime * 3 + i * (Math.PI * 2 / boltCount);
+      const r1 = b.r * 1.15;
+      const r2 = b.r * 1.55;
+      const x1 = Math.cos(ang) * r1;
+      const y1 = Math.sin(ang) * r1;
+      const x2 = Math.cos(ang + 0.35) * r2;
+      const y2 = Math.sin(ang + 0.35) * r2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo((x1 + x2) / 2 + rand(-8, 8), (y1 + y2) / 2 + rand(-8, 8));
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 
-  const s = b.r / 72;
+  const s = b.r / 78;
   ctx.scale(s, s);
-  const flap = Math.sin(b.wingPhase)*4;
+  const flap = Math.sin(b.wingPhase) * 4;
 
+  // 1) أجنحة كبيرة حمراء/ملونة بكتفيات وريش أبيض (3 ريشات لكل جناح مثل الصورة)
   for (const dir of [-1, 1]){
-    for (let i=0;i<3;i++){
+    ctx.save();
+    // الجناح الخلفي الملون
+    ctx.fillStyle = th.wing;
+    ctx.strokeStyle = '#7f1d1d';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(dir * 32, -22);
+    ctx.lineTo(dir * 62, -12 + flap);
+    ctx.lineTo(dir * 55, 18 + flap);
+    ctx.lineTo(dir * 30, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 3 ريشات بيضا كبيرة
+    for (let i = 0; i < 3; i++){
       ctx.save();
-      ctx.translate(dir * 42, -16 + i*12 + flap*(i%2===0?0.5:-0.4));
-      ctx.rotate(dir * (-0.45 + i*0.22));
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = '#94a3b8';
+      ctx.translate(dir * (46 + i * 4), -28 + i * 16 + flap);
+      ctx.rotate(dir * (-0.48 + i * 0.34));
+      const fg = ctx.createLinearGradient(0, 0, dir * 46, 0);
+      fg.addColorStop(0, '#dbeafe');
+      fg.addColorStop(0.4, th.feather || '#ffffff');
+      fg.addColorStop(1, '#f8fafc');
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 8;
       ctx.beginPath();
-      ctx.ellipse(dir*27, 0, 32, 10.5, 0, 0, Math.PI*2);
-      ctx.fill(); ctx.stroke();
+      ctx.ellipse(dir * 28, 0, 38, 11.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
+    ctx.restore();
   }
 
-  // الحذاء
-  ctx.fillStyle = '#312e81';
-  ctx.beginPath(); ctx.ellipse(-34, 56, 25, 14, -0.18, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(34, 56, 25, 14, 0.18, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#4f46e5';
-  ctx.beginPath(); ctx.ellipse(-34, 52, 21, 10, -0.18, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(34, 52, 21, 10, 0.18, 0, Math.PI*2); ctx.fill();
+  // 2) البوت الأزرق العضلي الفخم
+  for (const dir of [-1, 1]){
+    ctx.save();
+    ctx.translate(dir * 38, 54);
+    ctx.rotate(dir * 0.18);
+    const bg = ctx.createLinearGradient(0, -14, 0, 18);
+    bg.addColorStop(0, '#818cf8');
+    bg.addColorStop(0.45, th.boots);
+    bg.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = '#312e81';
+    ctx.lineWidth = 2.5;
+    rrect(ctx, -24, -12, 48, 26, 11);
+    ctx.fill(); ctx.stroke();
+    // لمعة على البوت
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-8, -6, 11, 4, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
-  // الجسم (لون حسب الليفل)
-  const bodyGrad = ctx.createLinearGradient(0,-26,0,58);
-  bodyGrad.addColorStop(0, theme.body1);
-  bodyGrad.addColorStop(0.5, theme.body2);
-  bodyGrad.addColorStop(1, theme.body3);
+  // 3) الجسم العضلي الوردي/الأحمر الضخم
+  const bodyGrad = ctx.createRadialGradient(-12, -8, 8, 0, 16, 58);
+  bodyGrad.addColorStop(0, th.torso1);
+  bodyGrad.addColorStop(0.55, th.torso2);
+  bodyGrad.addColorStop(1, th.torso3);
   ctx.fillStyle = bodyGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, 14, 50, 44, 0, 0, Math.PI*2);
-  ctx.fill();
-
-  // الصدر
-  ctx.fillStyle = theme.chest;
-  ctx.strokeStyle = theme.shine;
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
   ctx.lineWidth = 2.5;
-  rrect(ctx, -14, -10, 28, 22, 5);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = theme.chestLight;
-  ctx.fillRect(-8, -4, 16, 9);
-
-  // الحزام
-  ctx.fillStyle = '#312e81';
-  ctx.fillRect(-40, 22, 80, 11);
-  ctx.fillStyle = '#facc15';
-  rrect(ctx, -13, 23, 26, 9, 3);
-  ctx.fill();
-  ctx.beginPath(); ctx.arc(-28, 27, 2.2, 0, Math.PI*2); ctx.arc(28, 27, 2.2, 0, Math.PI*2); ctx.fill();
-
-  // الخوذة
-  const helmGrad = ctx.createLinearGradient(0,-70,0,-16);
-  helmGrad.addColorStop(0, theme.helm1);
-  helmGrad.addColorStop(1, theme.helm2);
-  ctx.fillStyle = helmGrad;
   ctx.beginPath();
-  ctx.arc(0, -40, 29, Math.PI, 0);
-  ctx.lineTo(29, -22);
-  ctx.quadraticCurveTo(0, -6, -29, -22);
+  ctx.ellipse(0, 15, 52, 44, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // عضلات الصدر/البطن (خطوط لامعة)
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-42, 14);
+  ctx.quadraticCurveTo(0, 28, 42, 14);
+  ctx.stroke();
+
+  // 4) الشاشة/اللوحة البنفسجية المتوهجة في الصدر
+  ctx.save();
+  ctx.shadowColor = th.chestGlow;
+  ctx.shadowBlur = 16 * intensity;
+  const chGrad = ctx.createLinearGradient(0, -14, 0, 10);
+  chGrad.addColorStop(0, '#e879f9');
+  chGrad.addColorStop(0.5, th.chest);
+  chGrad.addColorStop(1, '#4c1d95');
+  ctx.fillStyle = chGrad;
+  ctx.strokeStyle = '#f5d0fe';
+  ctx.lineWidth = 2.2;
+  rrect(ctx, -14, -10, 28, 20, 4);
+  ctx.fill(); ctx.stroke();
+  // خطوط متوهجة داخل الشاشة
+  ctx.fillStyle = th.chestGlow;
+  ctx.fillRect(-8, -5, 16, 3);
+  ctx.fillRect(-8, 1, 11, 2.5);
+  ctx.restore();
+
+  // 5) الحزام الأزرق الفخم مع إبزيم ذهبي ومسامير
+  const beltGrad = ctx.createLinearGradient(0, 22, 0, 34);
+  beltGrad.addColorStop(0, '#60a5fa');
+  beltGrad.addColorStop(0.5, th.belt);
+  beltGrad.addColorStop(1, th.beltDark);
+  ctx.fillStyle = beltGrad;
+  ctx.strokeStyle = '#1e1b4b';
+  ctx.lineWidth = 2;
+  rrect(ctx, -44, 22, 88, 12, 6);
+  ctx.fill(); ctx.stroke();
+  // الإبزيم الذهبي
+  const buckleGrad = ctx.createLinearGradient(-12, 23, 12, 33);
+  buckleGrad.addColorStop(0, '#fef08a');
+  buckleGrad.addColorStop(0.5, '#facc15');
+  buckleGrad.addColorStop(1, '#b45309');
+  ctx.fillStyle = buckleGrad;
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 1.8;
+  rrect(ctx, -12, 23, 24, 10, 3);
+  ctx.fill(); ctx.stroke();
+  // مسامير الحزام
+  ctx.fillStyle = '#fde047';
+  for (const bx of [-32, -22, 22, 32]){
+    ctx.beginPath();
+    ctx.arc(bx, 28, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 6) الخوذة/الرأس مع النظارة السوداء والمنقار
+  const helmGrad = ctx.createLinearGradient(0, -68, 0, -14);
+  helmGrad.addColorStop(0, th.helmet1);
+  helmGrad.addColorStop(0.55, th.helmet2);
+  helmGrad.addColorStop(1, '#1e1b4b');
+  ctx.fillStyle = helmGrad;
+  ctx.strokeStyle = '#312e81';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, -40, 29, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.lineTo(28, -20);
+  ctx.quadraticCurveTo(0, -6, -28, -20);
   ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // شريط الخوذة العلوي
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.ellipse(0, -57, 15, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // النظارة
+  // الوجه السفلي الأبيض والنظارة السوداء الفخمة
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.ellipse(0, -22, 24, 11, 0, 0, Math.PI);
+  ctx.fill();
+
+  // النظارة/الدرع الأسود الواسع
   ctx.fillStyle = '#0f172a';
-  rrect(ctx, -22, -48, 44, 18, 8);
-  ctx.fill();
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2;
+  rrect(ctx, -23, -49, 46, 18, 7);
+  ctx.fill(); ctx.stroke();
+  // انعكاس أزرق على النظارة
   ctx.fillStyle = '#38bdf8';
-  ctx.globalAlpha = 0.6;
-  rrect(ctx, -17, -45, 16, 8, 3);
+  ctx.globalAlpha = 0.55;
+  rrect(ctx, -18, -46, 16, 7, 3);
   ctx.fill();
-  rrect(ctx, 2, -45, 15, 8, 3);
+  rrect(ctx, 2, -46, 15, 7, 3);
   ctx.fill();
   ctx.globalAlpha = 1;
 
   // المنقار
   ctx.fillStyle = '#f59e0b';
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(-9, -24); ctx.lineTo(0, -13); ctx.lineTo(9, -24);
+  ctx.moveTo(-9, -24); ctx.lineTo(0, -12); ctx.lineTo(9, -24);
   ctx.closePath();
-  ctx.fill();
+  ctx.fill(); ctx.stroke();
+
+  // 7) إضافات الليفل للوحش (دروع كتف زيادة + تاج + شرارات)
+  if (th.extraArmor){
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 2;
+    for (const dir of [-1, 1]){
+      ctx.beginPath();
+      ctx.arc(dir * 46, -10, 12, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+  if (th.extraCrown){
+    ctx.save();
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#854d0e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-16, -66);
+    ctx.lineTo(-16, -84);
+    ctx.lineTo(-6, -73);
+    ctx.lineTo(0, -90);
+    ctx.lineTo(6, -73);
+    ctx.lineTo(16, -84);
+    ctx.lineTo(16, -66);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
 
   if (b.hitFlash > 0){
-    ctx.globalAlpha = 0.4;
+    ctx.globalAlpha = 0.45;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
+
   ctx.restore();
 
-  // شريط صحة الوحش
-  const barW = Math.min(180, b.r*3.2);
-  const bx = b.x - barW/2;
-  const by = b.y - b.r - 26;
+  // شريط صحة الوحش الكبير فوقه
+  const barW = Math.min(200, b.r * 3.4);
+  const bx = b.x - barW / 2;
+  const by = b.y - b.r - 28;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.78)';
-  rrect(ctx, bx-3, by-3, barW+6, 15, 7);
+  ctx.fillStyle = 'rgba(0,0,0,0.82)';
+  rrect(ctx, bx - 3, by - 3, barW + 6, 16, 8);
   ctx.fill();
-  const hpPct = clamp(b.hp/b.maxHp, 0, 1);
+  const hpPct = clamp(b.hp / b.maxHp, 0, 1);
   ctx.fillStyle = hpPct > 0.5 ? '#22c55e' : hpPct > 0.25 ? '#eab308' : '#ef4444';
-  rrect(ctx, bx, by, barW*hpPct, 9, 5);
+  rrect(ctx, bx, by, barW * hpPct, 10, 5);
   ctx.fill();
   ctx.strokeStyle = '#ffd45a';
-  ctx.lineWidth = 1.6;
-  rrect(ctx, bx-3, by-3, barW+6, 15, 7);
+  ctx.lineWidth = 1.8;
+  rrect(ctx, bx - 3, by - 3, barW + 6, 16, 8);
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 11px Segoe UI, Arial';
+  ctx.font = '900 12px Segoe UI, Arial';
   ctx.textAlign = 'center';
-  ctx.fillText(`👹 الوحش العضلي — Level ${level}`, b.x, by - 7);
+  ctx.fillText(`👹 الوحش العضلي — Level ${level}`, b.x, by - 8);
   ctx.restore();
 }
 
