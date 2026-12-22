@@ -3,411 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>لعبة الداعمين — Live Space Runner</title>
+<title>لعبة الطيارة والدجاج — Live Arena</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; width: 100%; overflow: hidden; background: #020617; color: #fff; }
-
-  /* ================= اللعبة ================= */
-  #gameStage { position: fixed; inset: 0; z-index: 0; background: #020617; }
+  #gameStage { position: fixed; inset: 0; z-index: 0; background: #04102b; }
   #gameCanvas { width: 100%; height: 100%; display: block; }
 
-  /* ================= HUD النقاط ================= */
-  .game-hud {
-    position: fixed;
-    bottom: 16px; left: 12px;
-    background: rgba(5, 14, 34, 0.80);
-    border: 1.5px solid rgba(125, 249, 255, 0.55);
-    border-radius: 999px;
-    padding: 7px 15px;
-    font-size: 12px; font-weight: 900; color: #bff4ff;
-    z-index: 30;
-    box-shadow: 0 0 16px rgba(0, 229, 255, 0.3);
-    direction: rtl;
-  }
+  .game-hud { position: fixed; bottom: 16px; left: 12px; background: rgba(5,14,34,0.82); border: 1.5px solid rgba(125,249,255,0.55); border-radius: 999px; padding: 7px 15px; font-size: 12px; font-weight: 900; color: #bff4ff; z-index: 30; box-shadow: 0 0 16px rgba(0,229,255,0.3); direction: rtl; }
 
-  /* ================= لوحة تحدي الداعمين ================= */
-  .hud-leaderboard {
-    position: fixed;
-    top: 12px; right: 12px;
-    width: min(240px, 44vw);
-    background: rgba(5, 14, 34, 0.78);
-    border: 1.5px solid rgba(125, 249, 255, 0.55);
-    border-radius: 14px;
-    padding: 8px 10px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 30;
-    box-shadow: 0 0 22px rgba(0, 229, 255, 0.28), inset 0 0 18px rgba(0, 130, 255, 0.12);
-  }
-  .hud-title {
-    text-align: center; color: #7df9ff;
-    font-size: 12px; font-weight: 900; margin-bottom: 6px;
-    text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
-  }
-  .supporter-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 7px; padding: 5px 6px; border-radius: 10px;
-    margin-bottom: 4px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-  }
+  .stage-banner { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(0.8); background: linear-gradient(90deg, rgba(0,180,255,0.92), rgba(140,60,255,0.92)); border: 2px solid #ffd45a; color: #fff; padding: 12px 28px; border-radius: 18px; font-size: clamp(18px,4vmin,30px); font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.8); box-shadow: 0 0 40px rgba(0,229,255,0.8); opacity: 0; pointer-events: none; z-index: 80; transition: all 0.35s cubic-bezier(0.17,0.89,0.32,1.28); white-space: nowrap; }
+  .stage-banner.show { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
+
+  .support-phrase { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(5,14,34,0.68); border: 1px solid rgba(125,249,255,0.38); border-radius: 999px; padding: 5px 18px; font-size: 11.5px; font-weight: 800; color: #bff4ff; text-shadow: 0 0 10px rgba(0,229,255,0.6); z-index: 25; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; direction: rtl; pointer-events: none; }
+
+  .quick-toast { position: fixed; top: 96px; left: 50%; transform: translateX(-50%) translateY(4px); background: linear-gradient(90deg, rgba(138,28,72,0.94), rgba(179,36,90,0.94)); border: 1.5px solid #ffd45a; color: #fff; padding: 5px 16px; border-radius: 999px; font-size: 12px; font-weight: 900; z-index: 95; opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; white-space: nowrap; direction: rtl; }
+  .quick-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hud-leaderboard { position: fixed; top: 12px; right: 12px; width: min(240px,44vw); background: rgba(5,14,34,0.78); border: 1.5px solid rgba(125,249,255,0.55); border-radius: 14px; padding: 8px 10px; backdrop-filter: blur(8px); z-index: 30; box-shadow: 0 0 22px rgba(0,229,255,0.28), inset 0 0 18px rgba(0,130,255,0.12); }
+  .hud-title { text-align: center; color: #7df9ff; font-size: 12px; font-weight: 900; margin-bottom: 6px; text-shadow: 0 0 10px rgba(0,229,255,0.7); }
+  .supporter-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 5px 6px; border-radius: 10px; margin-bottom: 4px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
   .supporter-row:last-child { margin-bottom: 0; }
-  .supporter-row.first {
-    border-color: rgba(255, 212, 90, 0.85);
-    background: rgba(255, 212, 90, 0.13);
-    box-shadow: 0 0 14px rgba(255, 212, 90, 0.28);
-  }
-  .supporter-row.second {
-    border-color: rgba(180, 200, 255, 0.55);
-    background: rgba(180, 200, 255, 0.08);
-  }
+  .supporter-row.first { border-color: rgba(255,212,90,0.85); background: rgba(255,212,90,0.13); box-shadow: 0 0 14px rgba(255,212,90,0.28); }
+  .supporter-row.second { border-color: rgba(180,200,255,0.55); background: rgba(180,200,255,0.08); }
   .sup-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .sup-avatar {
-    width: 30px; height: 30px; border-radius: 50%;
-    object-fit: cover; background: #1e293b;
-    border: 1.5px solid rgba(255,255,255,0.6);
-    flex-shrink: 0;
-  }
+  .sup-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #1e293b; border: 1.5px solid rgba(255,255,255,0.6); flex-shrink: 0; }
   .supporter-row.first .sup-avatar { border-color: #ffd45a; box-shadow: 0 0 10px rgba(255,212,90,0.8); }
   .supporter-row.second .sup-avatar { border-color: #cbd5e1; }
   .sup-info { display: flex; flex-direction: column; min-width: 0; }
   .sup-rank { font-size: 9px; font-weight: 900; color: #ffe9a8; white-space: nowrap; }
   .supporter-row.second .sup-rank { color: #cbd5e1; }
-  .sup-name {
-    font-size: 11px; font-weight: 900; color: #fff;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px;
-  }
-  .sup-dia {
-    font-size: 10px; font-weight: 900; color: #ffd45a;
-    direction: ltr; white-space: nowrap;
-    text-shadow: 0 0 8px rgba(255, 212, 90, 0.7);
-  }
-  .supporter-empty {
-    text-align: center; font-size: 10.5px; font-weight: 800;
-    color: #9be7ff; padding: 7px 4px; opacity: 0.8;
-  }
-  .hud-queue {
-    margin-top: 6px; text-align: center;
-    font-size: 10px; font-weight: 800; color: #9be7ff;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    padding-top: 5px;
-    text-shadow: 0 0 8px rgba(0,229,255,0.5);
-  }
+  .sup-name { font-size: 11px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
+  .sup-dia { font-size: 10px; font-weight: 900; color: #ffd45a; direction: ltr; white-space: nowrap; text-shadow: 0 0 8px rgba(255,212,90,0.7); }
+  .supporter-empty { text-align: center; font-size: 10.5px; font-weight: 800; color: #9be7ff; padding: 7px 4px; opacity: 0.8; }
+  .hud-queue { margin-top: 6px; text-align: center; font-size: 10px; font-weight: 800; color: #9be7ff; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 5px; text-shadow: 0 0 8px rgba(0,229,255,0.5); }
 
-  /* ================= حالة الاتصال ================= */
-  .status-pill {
-    position: fixed; top: 12px; left: 12px;
-    background: rgba(15, 12, 18, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px; padding: 4px 10px;
-    font-size: 11px; font-weight: 800;
-    display: flex; align-items: center; gap: 6px;
-    z-index: 90;
-  }
+  .status-pill { position: fixed; top: 12px; left: 12px; background: rgba(15,12,18,0.85); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 4px 10px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; z-index: 90; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffca28; }
   .dot.online { background: #00e676; box-shadow: 0 0 8px #00e676; }
+  .dot.off { background: #ff5252; }
 
-  /* ================= أزرار التحكم ================= */
-  .controls {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
-    z-index: 200;
-  }
-  .controls button {
-    background: rgba(10, 14, 28, 0.9);
-    border: 1px solid rgba(125, 249, 255, 0.35);
-    color: #fff; padding: 9px 15px; border-radius: 999px;
-    font-size: 12px; font-weight: 800; cursor: pointer;
-    transition: transform 0.1s ease, border-color 0.15s ease;
-  }
+  .controls { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; z-index: 200; max-width: 96vw; }
+  .controls button { background: rgba(10,14,28,0.9); border: 1px solid rgba(125,249,255,0.35); color: #fff; padding: 8px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: transform 0.1s ease, border-color 0.15s ease; white-space: nowrap; }
   .controls button:hover { border-color: #7df9ff; }
   .controls button:active { transform: scale(0.95); }
-  .controls button.active { border-color: #00e676; box-shadow: 0 0 10px rgba(0, 230, 118, 0.35); }
+  .controls button.active { border-color: #00e676; box-shadow: 0 0 10px rgba(0,230,118,0.35); }
   .controls button.gold { border-color: #ffd45a; color: #ffd45a; }
+  .controls button.red { border-color: #ff5252; color: #ff8a8a; }
+  .controls button.cyan { border-color: #00e5ff; color: #a8f9ff; }
 
   body.overlay-mode .controls,
   body.overlay-mode .status-pill { display: none !important; }
+  body.clean-mode .controls,
+  body.clean-mode .status-pill { display: none !important; }
 
-  /* ================= نافذة ربط الحساب ================= */
-  .modal {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
-    display: none; align-items: center; justify-content: center;
-    z-index: 300; padding: 16px;
-  }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px; }
   .modal.open { display: flex; }
-  .modal-box {
-    background: #071324; border: 2px solid #7df9ff;
-    border-radius: 16px; width: 100%; max-width: 360px;
-    padding: 18px; display: flex; flex-direction: column; gap: 10px;
-    box-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
-  }
+  .modal-box { background: #071324; border: 2px solid #7df9ff; border-radius: 16px; width: 100%; max-width: 360px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 30px rgba(0,229,255,0.4); }
   .modal-box h3 { color: #7df9ff; text-align: center; font-size: 16px; }
-  .modal-box input {
-    background: #020617; border: 1px solid #475569;
-    color: #fff; padding: 10px; border-radius: 10px;
-    font-size: 14px; direction: ltr;
-  }
+  .modal-box input { background: #020617; border: 1px solid #475569; color: #fff; padding: 10px; border-radius: 10px; font-size: 14px; direction: ltr; }
   .modal-actions { display: flex; gap: 8px; }
-  .modal-actions button {
-    flex: 1; border: none; padding: 9px 14px;
-    border-radius: 999px; font-weight: 900; cursor: pointer;
-  }
+  .modal-actions button { flex: 1; border: none; padding: 9px 14px; border-radius: 999px; font-weight: 900; cursor: pointer; }
 
-  /* ============================================================
-     🎁 التنبيه الأسطوري (25 ثانية) — شفاف جزئياً فتظهر اللعبة خلفه
-     ============================================================ */
-  .alert {
-    position: fixed; inset: 0;
-    display: none; align-items: center; justify-content: center;
-    z-index: 100; overflow: hidden;
-  }
+  .alert { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 100; overflow: hidden; }
   .alert.show { display: flex; }
-
-  .alert-bg {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse at 50% 45%,
-        rgba(0, 170, 255, 0.20) 0%,
-        rgba(2, 12, 38, 0.52) 45%,
-        rgba(1, 4, 16, 0.78) 100%);
-    animation: bgIn 0.4s ease;
-  }
+  .alert-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0,170,255,0.18) 0%, rgba(2,12,38,0.46) 48%, rgba(1,4,16,0.72) 100%); animation: bgIn 0.4s ease; }
   @keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
-
-  .portal {
-    position: absolute; top: 44%; left: 50%;
-    width: 100vmin; height: 100vmin;
-    transform: translate(-50%, -50%); border-radius: 50%;
-    background: radial-gradient(circle,
-        rgba(0, 240, 255, 0.40) 0%,
-        rgba(0, 150, 255, 0.20) 35%,
-        rgba(0, 60, 180, 0.09) 55%,
-        transparent 72%);
-    box-shadow: 0 0 90px rgba(0, 220, 255, 0.5), inset 0 0 80px rgba(0, 190, 255, 0.4);
-    animation: portalPulse 2.6s ease-in-out infinite;
-    pointer-events: none;
-  }
-  .portal::before, .portal::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    border: 3px dashed rgba(125, 249, 255, 0.5);
-    box-shadow: 0 0 26px rgba(0, 229, 255, 0.55);
-    animation: spinSlow 14s linear infinite;
-  }
-  .portal::after {
-    inset: 9%; border-style: solid;
-    border-color: rgba(179, 136, 255, 0.42); border-width: 2px;
-    animation: spinSlowReverse 10s linear infinite;
-  }
+  .portal { position: absolute; top: 44%; left: 50%; width: 95vmin; height: 95vmin; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(circle, rgba(0,240,255,0.36) 0%, rgba(0,150,255,0.18) 35%, rgba(0,60,180,0.08) 55%, transparent 72%); box-shadow: 0 0 80px rgba(0,220,255,0.45), inset 0 0 70px rgba(0,190,255,0.35); animation: portalPulse 2.6s ease-in-out infinite; pointer-events: none; }
+  .portal::before, .portal::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px dashed rgba(125,249,255,0.45); box-shadow: 0 0 24px rgba(0,229,255,0.5); animation: spinSlow 14s linear infinite; }
+  .portal::after { inset: 9%; border-style: solid; border-color: rgba(179,136,255,0.38); border-width: 2px; animation: spinSlowReverse 10s linear infinite; }
   @keyframes spinSlow { to { transform: rotate(360deg); } }
   @keyframes spinSlowReverse { to { transform: rotate(-360deg); } }
-  @keyframes portalPulse {
-    0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.8; }
-    50%      { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
-  }
-
-  .core-glow {
-    position: absolute; top: 44%; left: 50%;
-    width: 56vmin; height: 56vmin; transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(0, 229, 255, 0.28) 35%, transparent 70%);
-    filter: blur(14px);
-    animation: corePulse 2s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes corePulse {
-    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.94); }
-    50%      { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-  }
+  @keyframes portalPulse { 0%,100% { transform: translate(-50%,-50%) scale(0.96); opacity: 0.75; } 50% { transform: translate(-50%,-50%) scale(1.06); opacity: 0.95; } }
 
   .lightning { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
   .bolt { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; opacity: 0; }
-  .bolt-1 { stroke: #a8f9ff; stroke-width: 6; animation: strike 2.2s infinite 0.1s; filter: drop-shadow(0 0 10px #00e5ff); }
-  .bolt-2 { stroke: #b388ff; stroke-width: 5; animation: strike 2.2s infinite 0.85s; filter: drop-shadow(0 0 9px #b388ff); }
-  .bolt-3 { stroke: #ffd45a; stroke-width: 4.5; animation: strike 2.2s infinite 1.4s; filter: drop-shadow(0 0 8px #ffd45a); }
-  .bolt-4 { stroke: #7df9ff; stroke-width: 5.5; animation: strike 2.2s infinite 0.5s; filter: drop-shadow(0 0 10px #7df9ff); }
-  .bolt-5 { stroke: #ff4d6d; stroke-width: 4; animation: strike 2.2s infinite 1.75s; filter: drop-shadow(0 0 8px #ff4d6d); }
-  .bolt-6 { stroke: #ffffff; stroke-width: 2.5; animation: strike 2.2s infinite 1.05s; filter: drop-shadow(0 0 12px #ffffff); }
-  @keyframes strike {
-    0%, 86%, 100% { opacity: 0; stroke-dashoffset: 1200; }
-    87% { opacity: 1; stroke-dashoffset: 0; }
-    89% { opacity: 0.3; }
-    91% { opacity: 0.95; stroke-dashoffset: 0; }
-    93% { opacity: 0.15; }
-    95% { opacity: 0.7; }
-    97% { opacity: 0; }
-  }
+  .bolt-1 { stroke: #a8f9ff; stroke-width: 5.5; animation: strike 2.2s infinite 0.1s; filter: drop-shadow(0 0 10px #00e5ff); }
+  .bolt-2 { stroke: #b388ff; stroke-width: 4.5; animation: strike 2.2s infinite 0.85s; filter: drop-shadow(0 0 9px #b388ff); }
+  .bolt-3 { stroke: #ffd45a; stroke-width: 4; animation: strike 2.2s infinite 1.4s; filter: drop-shadow(0 0 8px #ffd45a); }
+  @keyframes strike { 0%,86%,100% { opacity: 0; stroke-dashoffset: 1200; } 87% { opacity: 1; stroke-dashoffset: 0; } 89% { opacity: 0.3; } 91% { opacity: 0.95; stroke-dashoffset: 0; } 93% { opacity: 0.15; } 95% { opacity: 0.7; } 97% { opacity: 0; } }
 
-  .sparks { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
-  .spark { position: absolute; bottom: -20px; width: 6px; height: 6px; border-radius: 50%; opacity: 0; animation: rise 3.8s linear infinite; }
-  @keyframes rise {
-    0% { opacity: 0; transform: translateY(0) scale(0.5); }
-    15% { opacity: 1; }
-    85% { opacity: 0.8; }
-    100% { opacity: 0; transform: translateY(-115vh) scale(1.2); }
-  }
+  .alert-content { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px; text-align: center; animation: contentIn 0.65s cubic-bezier(0.17,0.89,0.32,1.28); }
+  @keyframes contentIn { 0% { opacity: 0; transform: scale(0.45) translateY(36px); } 68% { opacity: 1; transform: scale(1.07) translateY(-5px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+  .alert.shake .alert-content { animation: contentIn 0.65s cubic-bezier(0.17,0.89,0.32,1.28), quake 0.55s ease 0.18s; }
+  @keyframes quake { 0%,100% { transform: translate(0,0) rotate(0); } 20% { transform: translate(-6px,3px) rotate(-1deg); } 40% { transform: translate(6px,-3px) rotate(1deg); } 60% { transform: translate(-4px,2px); } 80% { transform: translate(4px,-2px); } }
 
-  .alert-content {
-    position: relative; z-index: 10;
-    display: flex; flex-direction: column; align-items: center;
-    gap: 15px; padding: 24px; text-align: center;
-    animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28);
-  }
-  @keyframes contentIn {
-    0% { opacity: 0; transform: scale(0.45) translateY(36px); }
-    68% { opacity: 1; transform: scale(1.07) translateY(-5px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .alert.shake .alert-content {
-    animation: contentIn 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28), quake 0.55s ease 0.18s;
-  }
-  @keyframes quake {
-    0%, 100% { transform: translate(0,0) rotate(0); }
-    20% { transform: translate(-6px,3px) rotate(-1deg); }
-    40% { transform: translate(6px,-3px) rotate(1deg); }
-    60% { transform: translate(-4px,2px); }
-    80% { transform: translate(4px,-2px); }
-  }
-
-  .badge {
-    font-size: clamp(13px, 2.4vmin, 17px); font-weight: 900;
-    padding: 6px 22px; border-radius: 999px; color: #071324;
-    background: linear-gradient(90deg, #ffd45a, #fff2b2, #ff9d00, #ffd45a);
-    background-size: 220% 100%;
-    animation: badgeShine 2.4s linear infinite, badgePulse 1.8s ease-in-out infinite;
-    box-shadow: 0 0 24px rgba(255,212,90,0.95), 0 0 48px rgba(255,140,0,0.55);
-  }
+  .badge { font-size: clamp(12px,2.3vmin,16px); font-weight: 900; padding: 5px 20px; border-radius: 999px; color: #071324; background: linear-gradient(90deg,#ffd45a,#fff2b2,#ff9d00,#ffd45a); background-size: 220% 100%; animation: badgeShine 2.4s linear infinite, badgePulse 1.8s ease-in-out infinite; box-shadow: 0 0 22px rgba(255,212,90,0.9), 0 0 42px rgba(255,140,0,0.5); }
   @keyframes badgeShine { to { background-position: -220% 0; } }
   @keyframes badgePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 
-  .avatar-wrap {
-    position: relative;
-    width: clamp(150px, 34vmin, 220px);
-    height: clamp(150px, 34vmin, 220px);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .avatar-aura {
-    position: absolute; inset: -22%; border-radius: 50%;
-    background: radial-gradient(circle, rgba(0,229,255,0.85) 0%, rgba(100,140,255,0.4) 42%, transparent 70%);
-    filter: blur(18px);
-    animation: auraPulse 2.2s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes auraPulse {
-    0%,100% { opacity: 0.65; transform: scale(0.95); }
-    50% { opacity: 1; transform: scale(1.1); }
-  }
-  .orbit-ring {
-    position: absolute; inset: -18px; border-radius: 50%;
-    border: 3px solid transparent;
-    border-top-color: #00e5ff; border-right-color: #b388ff;
-    border-bottom-color: #ffd45a; border-left-color: #ff4d6d;
-    filter: drop-shadow(0 0 10px rgba(0,229,255,0.9));
-    animation: spinSlow 3.4s linear infinite;
-    pointer-events: none;
-  }
-  .orbit-ring.ring-2 {
-    inset: -8px; border-width: 2.5px;
-    border-top-color: #ffd45a; border-right-color: #00e5ff;
-    border-bottom-color: #b388ff; border-left-color: #ff4d6d;
-    animation: spinSlowReverse 2.2s linear infinite;
-  }
-  .orbit-ring.ring-3 {
-    inset: -28px; border-width: 2px; border-style: dashed;
-    border-color: rgba(125,249,255,0.65);
-    animation: spinSlow 8s linear infinite; opacity: 0.85;
-  }
-  .avatar-frame {
-    position: absolute; inset: 0; border-radius: 50%;
-    box-shadow: 0 0 0 5px rgba(255,255,255,0.95), 0 0 22px rgba(0,229,255,0.9), 0 0 55px rgba(0,130,255,0.8);
-    pointer-events: none; z-index: 3;
-  }
-  .avatar {
-    position: relative; z-index: 2;
-    width: 100%; height: 100%; border-radius: 50%;
-    object-fit: cover; background: #081226;
-    animation: avatarFloat 2.8s ease-in-out infinite;
-  }
-  @keyframes avatarFloat {
-    0%,100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-7px) scale(1.035); }
-  }
+  .avatar-wrap { position: relative; width: clamp(135px,31vmin,200px); height: clamp(135px,31vmin,200px); display: flex; align-items: center; justify-content: center; }
+  .avatar-aura { position: absolute; inset: -20%; border-radius: 50%; background: radial-gradient(circle, rgba(0,229,255,0.8) 0%, rgba(100,140,255,0.35) 42%, transparent 70%); filter: blur(16px); animation: auraPulse 2.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes auraPulse { 0%,100% { opacity: 0.6; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.08); } }
+  .orbit-ring { position: absolute; inset: -16px; border-radius: 50%; border: 3px solid transparent; border-top-color: #00e5ff; border-right-color: #b388ff; border-bottom-color: #ffd45a; border-left-color: #ff4d6d; filter: drop-shadow(0 0 10px rgba(0,229,255,0.85)); animation: spinSlow 3.4s linear infinite; pointer-events: none; }
+  .orbit-ring.ring-2 { inset: -7px; border-width: 2.5px; border-top-color: #ffd45a; border-right-color: #00e5ff; border-bottom-color: #b388ff; border-left-color: #ff4d6d; animation: spinSlowReverse 2.2s linear infinite; }
+  .avatar-frame { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,0.95), 0 0 20px rgba(0,229,255,0.9), 0 0 45px rgba(0,130,255,0.75); pointer-events: none; z-index: 3; }
+  .avatar { position: relative; z-index: 2; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #081226; animation: avatarFloat 2.8s ease-in-out infinite; }
+  @keyframes avatarFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.03); } }
 
-  .name {
-    font-size: clamp(24px, 6vmin, 44px);
-    font-weight: 900; letter-spacing: 0.5px;
-    max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    background: linear-gradient(90deg, #ffffff, #9be7ff, #ffd45a, #ffffff);
-    background-size: 220% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 14px rgba(0,229,255,0.95)) drop-shadow(0 0 34px rgba(0,130,255,0.8)) drop-shadow(0 3px 0 rgba(0,0,0,0.7));
-    animation: nameShine 3s linear infinite;
-  }
+  .name { font-size: clamp(22px,5.5vmin,40px); font-weight: 900; letter-spacing: 0.4px; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(90deg,#ffffff,#9be7ff,#ffd45a,#ffffff); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(0,229,255,0.95)) drop-shadow(0 0 28px rgba(0,130,255,0.75)) drop-shadow(0 3px 0 rgba(0,0,0,0.7)); animation: nameShine 3s linear infinite; }
   @keyframes nameShine { to { background-position: -220% 0; } }
 
-  .gift-line {
-    display: inline-flex; align-items: center; gap: 10px;
-    font-size: clamp(14px, 3vmin, 20px); font-weight: 900;
-    color: #fff4cc; background: rgba(2,10,28,0.72);
-    border: 1.5px solid rgba(125,249,255,0.65);
-    padding: 7px 22px; border-radius: 999px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 0 18px rgba(0,229,255,0.45), inset 0 0 14px rgba(255,212,90,0.2);
-  }
+  .gift-line { display: inline-flex; align-items: center; gap: 8px; font-size: clamp(13px,2.8vmin,18px); font-weight: 900; color: #fff4cc; background: rgba(2,10,28,0.72); border: 1.5px solid rgba(125,249,255,0.6); padding: 6px 18px; border-radius: 999px; backdrop-filter: blur(8px); box-shadow: 0 0 16px rgba(0,229,255,0.4); }
   .gift-line b { color: #ffd45a; direction: ltr; display: inline-block; }
 
-  .thanks {
-    font-size: clamp(12px, 2.3vmin, 16px); font-weight: 800;
-    color: #9be7ff; letter-spacing: 0.5px;
-    text-shadow: 0 0 12px rgba(0,229,255,0.85);
-  }
+  .thanks { font-size: clamp(11px,2.2vmin,15px); font-weight: 800; color: #9be7ff; letter-spacing: 0.4px; text-shadow: 0 0 10px rgba(0,229,255,0.8); }
 
-  /* شريط تقدم 25 ثانية */
-  .alert-footer {
-    position: fixed; left: 50%; bottom: 18px;
-    transform: translateX(-50%);
-    width: min(82vw, 540px);
-    z-index: 12; text-align: center;
-  }
-  .alert-progress {
-    height: 9px; border-radius: 999px;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(125,249,255,0.45);
-    overflow: hidden;
-    box-shadow: 0 0 14px rgba(0,229,255,0.25);
-  }
-  #alertProgressFill {
-    height: 100%; width: 100%;
-    background: linear-gradient(90deg, #00e5ff, #b388ff, #ffd45a);
-    border-radius: 999px;
-    box-shadow: 0 0 16px rgba(0,229,255,0.8);
-    transition: width 0.15s linear;
-  }
-  .alert-meta {
-    margin-top: 7px;
-    display: flex; align-items: center; justify-content: center;
-    gap: 12px; flex-wrap: wrap;
-    font-size: 12px; font-weight: 900; color: #9be7ff;
-    text-shadow: 0 0 10px rgba(0,229,255,0.7);
-  }
+  .alert-footer { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(82vw,520px); z-index: 12; text-align: center; }
+  .alert-progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); border: 1px solid rgba(125,249,255,0.4); overflow: hidden; }
+  #alertProgressFill { height: 100%; width: 100%; background: linear-gradient(90deg,#00e5ff,#b388ff,#ffd45a); border-radius: 999px; box-shadow: 0 0 14px rgba(0,229,255,0.8); transition: width 0.15s linear; }
+  .alert-meta { margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 11.5px; font-weight: 900; color: #9be7ff; text-shadow: 0 0 10px rgba(0,229,255,0.7); }
   .alert-meta b { color: #ffd45a; }
 </style>
 </head>
 <body>
 
-<!-- ============================================================
-     🚀 اللعبة الحية (Canvas — تعمل بلا توقف)
-     ============================================================ -->
 <div id="gameStage">
   <canvas id="gameCanvas"></canvas>
 </div>
 
-<!-- نقاط اللعبة -->
-<div class="game-hud" id="gameHud">⭐ النقاط: 0 • 🚀 المستوى 1</div>
+<div class="game-hud" id="gameHud">⭐ النقاط: 0 • 🚀 المرحلة 1 • 🐔 0/5</div>
+<div class="stage-banner" id="stageBanner">🚀 المرحلة 2</div>
 
-<!-- ============================================================
-     🏆 لوحة تحدي الداعمين
-     ============================================================ -->
+<!-- 🌟 الجملة الآمنة للمشاهدين -->
+<div class="support-phrase" id="supportPhrase">
+  ✨ طاقة الجمهور تصنع الفرق — الطيارة أقوى مع كل تفاعل! ✈️⚡🐔
+</div>
+
+<div class="quick-toast" id="quickToast"></div>
+
 <div class="hud-leaderboard">
   <div class="hud-title">⚔️ تحدي الداعمين</div>
   <div id="topSupporters">
@@ -416,21 +140,20 @@
   <div class="hud-queue" id="hudQueue">في الانتظار: 0</div>
 </div>
 
-<!-- حالة الاتصال -->
 <div class="status-pill">
   <span id="statusText">جاري الاتصال...</span>
   <span class="dot" id="statusDot"></span>
 </div>
 
-<!-- أزرار التحكم -->
 <div class="controls" id="controls">
   <button onclick="testAlert()">🧪 تجربة تنبيه</button>
   <button onclick="testQueue()">🧪 تجربة طابور (3)</button>
   <button id="soundBtn" onclick="toggleSound()">🔊 الصوت شغال</button>
-  <button id="userBtn" class="gold" onclick="openSettings()">🔗 @nova_scrolls</button>
+  <button class="cyan" id="cleanBtn" onclick="toggleClean()">⛶ بث نظيف</button>
+  <button class="red" id="disconnectBtn" onclick="disconnectAccount()">⏹ إيقاف الاتصال</button>
+  <button class="gold" id="userBtn" onclick="openSettings()">🔗 @nova_scrolls</button>
 </div>
 
-<!-- نافذة ربط الحساب -->
 <div class="modal" id="settingsModal">
   <div class="modal-box">
     <h3>ربط حساب تيك توك</h3>
@@ -442,42 +165,28 @@
   </div>
 </div>
 
-<!-- ============================================================
-     🎁 التنبيه الأسطوري (25 ثانية)
-     ============================================================ -->
+<!-- 🎁 التنبيه الأسطوري (25 ثانية) -->
 <div class="alert" id="alert">
   <div class="alert-bg"></div>
   <div class="portal"></div>
-  <div class="core-glow"></div>
-
   <svg class="lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none">
     <path class="bolt bolt-1" d="M 120 0 L 190 240 L 110 290 L 240 610 L 160 660 L 280 1080 L 200 1130 L 320 1560 L 240 1610 L 370 1920"/>
     <path class="bolt bolt-2" d="M 960 0 L 880 280 L 970 330 L 830 680 L 910 730 L 770 1180 L 860 1230 L 700 1680 L 800 1730 L 660 1920"/>
     <path class="bolt bolt-3" d="M 540 40 L 500 310 L 600 360 L 470 720 L 560 770 L 440 1180 L 540 1230 L 410 1650 L 520 1700 L 440 1920"/>
-    <path class="bolt bolt-4" d="M 60 380 L 140 640 L 50 690 L 160 1040 L 80 1090 L 200 1480 L 110 1530 L 230 1880"/>
-    <path class="bolt bolt-5" d="M 1010 460 L 920 740 L 1010 790 L 890 1150 L 980 1200 L 850 1580 L 940 1630 L 820 1900"/>
-    <path class="bolt bolt-6" d="M 330 120 L 370 420 L 310 470 L 390 860 L 320 910 L 400 1380"/>
   </svg>
-
-  <div class="sparks" id="sparks"></div>
-
   <div class="alert-content">
     <div class="badge">💎 داعم مميز</div>
-
     <div class="avatar-wrap">
       <div class="avatar-aura"></div>
-      <div class="orbit-ring ring-3"></div>
       <div class="orbit-ring"></div>
       <div class="orbit-ring ring-2"></div>
       <div class="avatar-frame"></div>
       <img class="avatar" id="avatar" alt="">
     </div>
-
     <div class="name" id="name">اسم الداعم</div>
     <div class="gift-line" id="giftLine">هدية</div>
-    <div class="thanks">شكراً لدعمك الأسطوري! ⚡💎</div>
+    <div class="thanks">شكراً لدعمك! 🐔⚡</div>
   </div>
-
   <div class="alert-footer">
     <div class="alert-progress"><div id="alertProgressFill"></div></div>
     <div class="alert-meta">
@@ -489,23 +198,15 @@
 </div>
 
 <script>
-/* ============================================================
-   اكتشاف وضع OBS / Overlay
-   ============================================================ */
 const params = new URLSearchParams(location.search);
 const IS_OVERLAY = location.pathname.includes('overlay') || params.get('overlay') === '1';
 if (IS_OVERLAY) document.body.classList.add('overlay-mode');
 
-/* ============================================================
-   متغيرات عامة
-   ============================================================ */
 let soundOn = true;
 let lastSeq = null;
 let lastEventId = null;
-
-const ALERT_DURATION = 25000;   // ⏱️ 25 ثانية لكل داعم
+const ALERT_DURATION = 25000;
 const MAX_QUEUE = 80;
-
 let alertQueue = [];
 let alertActive = false;
 let alertTimer = null;
@@ -520,917 +221,731 @@ const soundBtn = document.getElementById('soundBtn');
 const userBtn = document.getElementById('userBtn');
 const statusText = document.getElementById('statusText');
 const statusDot = document.getElementById('statusDot');
-const sparksEl = document.getElementById('sparks');
 const topSupportersEl = document.getElementById('topSupporters');
 const hudQueueEl = document.getElementById('hudQueue');
 const alertProgressFill = document.getElementById('alertProgressFill');
 const alertCountdown = document.getElementById('alertCountdown');
 const queueInfo = document.getElementById('queueInfo');
+const gameHudEl = document.getElementById('gameHud');
+const stageBannerEl = document.getElementById('stageBanner');
+const quickToastEl = document.getElementById('quickToast');
 
-/* ============================================================
-   ✨ جزيئات التنبيه
-   ============================================================ */
-function initSparks() {
-  const count = 34;
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement('span');
-    s.className = 'spark';
-    s.style.left = Math.random() * 100 + 'vw';
-    s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-    s.style.animationDuration = (2.8 + Math.random() * 2.4).toFixed(2) + 's';
-    const size = 3 + Math.random() * 5;
-    s.style.width = size + 'px';
-    s.style.height = size + 'px';
-    const colors = ['#7df9ff', '#b388ff', '#ffd45a', '#ffffff', '#ff4d6d'];
-    const c = colors[Math.floor(Math.random() * colors.length)];
-    s.style.background = c;
-    s.style.boxShadow = `0 0 12px 3px ${c}`;
-    sparksEl.appendChild(s);
-  }
-}
-initSparks();
+function rand(a, b) { return a + Math.random() * (b - a); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
 
-/* ============================================================
-   🎨 صورة بديلة
-   ============================================================ */
 function fallbackAvatar(name) {
   const letter = (name || '?').trim().charAt(0).toUpperCase() || '?';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
-    <defs>
-      <radialGradient id="g" cx="50%" cy="50%" r="65%">
-        <stop offset="0" stop-color="#00e5ff"/>
-        <stop offset="0.55" stop-color="#3b82f6"/>
-        <stop offset="1" stop-color="#1e1b4b"/>
-      </radialGradient>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#g)"/>
-    <circle cx="200" cy="200" r="180" fill="none" stroke="#ffd45a" stroke-width="6" opacity="0.75"/>
-    <text x="50%" y="57%" text-anchor="middle"
-          font-family="Segoe UI, Arial" font-size="210"
-          font-weight="900" fill="#ffffff">${letter}</text>
-  </svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><radialGradient id="g" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#00e5ff"/><stop offset="0.55" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e1b4b"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="200" cy="200" r="180" fill="none" stroke="#ffd45a" stroke-width="6" opacity="0.75"/><text x="50%" y="57%" text-anchor="middle" font-family="Segoe UI, Arial" font-size="210" font-weight="900" fill="#ffffff">${letter}</text></svg>`;
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
-
 function setAvatar(imgEl, url, name) {
-  const fallback = fallbackAvatar(name);
-  if (url && /^https?:\/\//i.test(url)) {
-    imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallback; };
-    imgEl.src = url;
-  } else {
-    imgEl.onerror = null;
-    imgEl.src = fallback;
-  }
+  const fb = fallbackAvatar(name);
+  if (url && /^https?:\/\//i.test(url)) { imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fb; }; imgEl.src = url; }
+  else { imgEl.onerror = null; imgEl.src = fb; }
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[s]));
-}
-
-/* ============================================================
-   🏆 لوحة تحدي الداعمين
-   ============================================================ */
 let lastLeaderboardSig = '';
-
 function buildSupporterRow(entry, rank) {
   const row = document.createElement('div');
   row.className = 'supporter-row ' + (rank === 1 ? 'first' : 'second');
-
-  const left = document.createElement('div');
-  left.className = 'sup-left';
-
-  const img = document.createElement('img');
-  img.className = 'sup-avatar';
-  img.alt = '';
+  const left = document.createElement('div'); left.className = 'sup-left';
+  const img = document.createElement('img'); img.className = 'sup-avatar'; img.alt = '';
   setAvatar(img, entry.avatar || '', entry.user || 'داعم');
-
-  const info = document.createElement('div');
-  info.className = 'sup-info';
-
-  const rankEl = document.createElement('div');
-  rankEl.className = 'sup-rank';
-  rankEl.textContent = rank === 1 ? '👑 أكثر داعم' : '🥈 المنافس التالي';
-
-  const nameEl2 = document.createElement('div');
-  nameEl2.className = 'sup-name';
-  nameEl2.textContent = entry.user || 'داعم';
-
-  info.appendChild(rankEl);
-  info.appendChild(nameEl2);
-  left.appendChild(img);
-  left.appendChild(info);
-
-  const dia = document.createElement('div');
-  dia.className = 'sup-dia';
+  const info = document.createElement('div'); info.className = 'sup-info';
+  const rEl = document.createElement('div'); rEl.className = 'sup-rank';
+  rEl.textContent = rank === 1 ? '👑 أكثر داعم' : '🥈 المنافس التالي';
+  const nEl = document.createElement('div'); nEl.className = 'sup-name';
+  nEl.textContent = entry.user || 'داعم';
+  info.append(rEl, nEl); left.append(img, info);
+  const dia = document.createElement('div'); dia.className = 'sup-dia';
   dia.textContent = `${entry.diamonds || 0} 💎`;
-
-  row.appendChild(left);
-  row.appendChild(dia);
+  row.append(left, dia);
   return row;
 }
-
 function renderTopSupporters(top) {
   const list = top || [];
-  const sig = JSON.stringify(list.slice(0, 2).map(u => [u.user, u.diamonds, u.avatar]));
+  const sig = JSON.stringify(list.slice(0,2).map(u => [u.user, u.diamonds, u.avatar]));
   if (sig === lastLeaderboardSig) return;
   lastLeaderboardSig = sig;
-
   topSupportersEl.innerHTML = '';
-
   if (!list.length) {
-    const empty = document.createElement('div');
-    empty.className = 'supporter-empty';
-    empty.textContent = 'لسا ما في داعمين...';
-    topSupportersEl.appendChild(empty);
-    return;
+    const e = document.createElement('div'); e.className = 'supporter-empty'; e.textContent = 'لسا ما في داعمين...';
+    topSupportersEl.appendChild(e); return;
   }
-
   topSupportersEl.appendChild(buildSupporterRow(list[0], 1));
-
-  if (list[1]) {
-    topSupportersEl.appendChild(buildSupporterRow(list[1], 2));
-  } else {
-    const empty2 = document.createElement('div');
-    empty2.className = 'supporter-empty';
-    empty2.textContent = 'بانتظار منافس ثاني...';
-    topSupportersEl.appendChild(empty2);
-  }
+  if (list[1]) topSupportersEl.appendChild(buildSupporterRow(list[1], 2));
+  else { const e = document.createElement('div'); e.className = 'supporter-empty'; e.textContent = 'بانتظار منافس ثاني...'; topSupportersEl.appendChild(e); }
 }
 
-/* ============================================================
-   🎁 إدارة طابور التنبيهات (كل تنبيه 25 ثانية)
-   ============================================================ */
 function updateQueueInfo() {
   const n = alertQueue.length;
   if (hudQueueEl) hudQueueEl.textContent = `في الانتظار: ${n}`;
-
   if (queueInfo) {
-    if (n > 0) {
-      const next = alertQueue[0];
-      queueInfo.innerHTML = `التالي: <b>${escapeHtml(next.user || 'داعم')}</b> (${n})`;
-    } else {
-      queueInfo.textContent = 'لا يوجد في الانتظار';
-    }
+    if (n > 0) queueInfo.innerHTML = `التالي: <b>${escapeHtml(alertQueue[0].user || 'داعم')}</b> (${n})`;
+    else queueInfo.textContent = 'لا يوجد في الانتظار';
   }
 }
-
 function enqueueAlert(ev) {
   if (alertQueue.length >= MAX_QUEUE) alertQueue.shift();
-  alertQueue.push(ev);
-  updateQueueInfo();
+  alertQueue.push(ev); updateQueueInfo();
   if (!alertActive) processQueue();
 }
-
 function processQueue() {
-  if (alertActive) return;
-  if (!alertQueue.length) {
-    updateQueueInfo();
-    return;
-  }
+  if (alertActive || !alertQueue.length) { updateQueueInfo(); return; }
   alertActive = true;
   const ev = alertQueue.shift();
-  updateQueueInfo();
-  showAlert(ev);
+  updateQueueInfo(); showAlert(ev);
 }
-
 function showAlert(ev) {
   const user = ev.user || 'داعم';
   const gift = ev.gift || 'هدية';
   const diamonds = ev.diamonds || ev.singleDiamonds || 1;
   const repeat = ev.repeatCount || 1;
   const avatar = ev.avatar || '';
-
   nameEl.textContent = user;
   setAvatar(avatarEl, avatar, user);
-
   let text = `<bdi>${escapeHtml(gift)}</bdi>`;
   if (repeat > 1) text += ` × <b>${repeat}</b>`;
   text += ` • <b>${diamonds} 💎</b>`;
   giftLineEl.innerHTML = text;
-
-  alertEl.classList.add('show');
-  alertEl.classList.remove('shake');
-  void alertEl.offsetWidth;
-  alertEl.classList.add('shake');
-
+  alertEl.classList.add('show'); alertEl.classList.remove('shake');
+  void alertEl.offsetWidth; alertEl.classList.add('shake');
   playAlertSound();
-  spawnComet(ev);   // ☄️ مذنّب بصورة الداعم يعبر داخل اللعبة
-
+  spawnSupporterComet(ev);
   alertStartTs = performance.now();
   alertProgressFill.style.width = '100%';
   alertCountdown.textContent = '⏳ 25 ث';
-
   clearInterval(alertTickTimer);
   alertTickTimer = setInterval(updateAlertProgress, 200);
-
   clearTimeout(alertTimer);
   alertTimer = setTimeout(finishAlert, ALERT_DURATION);
 }
-
 function updateAlertProgress() {
-  const elapsed = performance.now() - alertStartTs;
-  const remaining = Math.max(0, ALERT_DURATION - elapsed);
-  const pct = (remaining / ALERT_DURATION) * 100;
-  alertProgressFill.style.width = pct + '%';
+  const remaining = Math.max(0, ALERT_DURATION - (performance.now() - alertStartTs));
+  alertProgressFill.style.width = (remaining / ALERT_DURATION * 100) + '%';
   alertCountdown.textContent = `⏳ ${Math.ceil(remaining / 1000)} ث`;
 }
-
 function finishAlert() {
-  clearTimeout(alertTimer);
-  clearInterval(alertTickTimer);
+  clearTimeout(alertTimer); clearInterval(alertTickTimer);
   alertEl.classList.remove('show', 'shake');
-  alertActive = false;
-  updateQueueInfo();
+  alertActive = false; updateQueueInfo();
   setTimeout(processQueue, 120);
 }
 
-/* ============================================================
-   🔊 صوت التنبيه (رعد + شيمر)
-   ============================================================ */
+let audioCtx = null;
+function getAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } return audioCtx; }
 function playAlertSound() {
   if (!soundOn) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const t0 = ctx.currentTime;
-
-    const bufferSize = ctx.sampleRate * 0.5;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const nFilter = ctx.createBiquadFilter();
-    nFilter.type = 'lowpass';
-    nFilter.frequency.setValueAtTime(900, t0);
-    nFilter.frequency.exponentialRampToValueAtTime(120, t0 + 0.5);
-    const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.35, t0);
-    nGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
-    noise.connect(nFilter).connect(nGain).connect(ctx.destination);
-    noise.start(t0);
-    noise.stop(t0 + 0.55);
-
-    const bass = ctx.createOscillator();
-    const bGain = ctx.createGain();
-    bass.type = 'sine';
-    bass.frequency.setValueAtTime(150, t0);
-    bass.frequency.exponentialRampToValueAtTime(40, t0 + 0.5);
-    bGain.gain.setValueAtTime(0.3, t0);
-    bGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
-    bass.connect(bGain).connect(ctx.destination);
-    bass.start(t0);
-    bass.stop(t0 + 0.65);
-
-    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    notes.forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = f;
-      const start = t0 + 0.1 + i * 0.06;
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(0.095, start + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 1.35);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 1.45);
+    const ctx = getAudio(); if (!ctx) return; const t0 = ctx.currentTime;
+    const bs = ctx.sampleRate * 0.45; const buf = ctx.createBuffer(1, bs, ctx.sampleRate); const d = buf.getChannelData(0);
+    for (let i=0;i<bs;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/bs, 2.2);
+    const noise = ctx.createBufferSource(); noise.buffer = buf;
+    const nf = ctx.createBiquadFilter(); nf.type='lowpass'; nf.frequency.setValueAtTime(900,t0); nf.frequency.exponentialRampToValueAtTime(120,t0+0.5);
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(0.3,t0); ng.gain.exponentialRampToValueAtTime(0.001,t0+0.5);
+    noise.connect(nf).connect(ng).connect(ctx.destination); noise.start(t0); noise.stop(t0+0.5);
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{
+      const o = ctx.createOscillator(); const g = ctx.createGain(); o.type='triangle'; o.frequency.value=f;
+      const s = t0+0.08+i*0.055; g.gain.setValueAtTime(0.001,s); g.gain.exponentialRampToValueAtTime(0.085,s+0.03); g.gain.exponentialRampToValueAtTime(0.001,s+1.1);
+      o.connect(g).connect(ctx.destination); o.start(s); o.stop(s+1.2);
     });
-  } catch (e) {}
+  } catch(e){}
+}
+function playCrashSound() {
+  if (!soundOn) return;
+  try {
+    const ctx = getAudio(); if (!ctx) return; const t0 = ctx.currentTime;
+    const bs = ctx.sampleRate * 0.4; const buf = ctx.createBuffer(1, bs, ctx.sampleRate); const d = buf.getChannelData(0);
+    for (let i=0;i<bs;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/bs, 1.8);
+    const n = ctx.createBufferSource(); n.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(1200,t0); f.frequency.exponentialRampToValueAtTime(80,t0+0.4);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.4,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+0.42);
+    n.connect(f).connect(g).connect(ctx.destination); n.start(t0); n.stop(t0+0.42);
+    const o = ctx.createOscillator(); const og = ctx.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(160,t0); o.frequency.exponentialRampToValueAtTime(35,t0+0.45);
+    og.gain.setValueAtTime(0.25,t0); og.gain.exponentialRampToValueAtTime(0.001,t0+0.48);
+    o.connect(og).connect(ctx.destination); o.start(t0); o.stop(t0+0.5);
+  } catch(e){}
+}
+function playCatchSound() {
+  if (!soundOn) return;
+  try {
+    const ctx = getAudio(); if (!ctx) return; const t0 = ctx.currentTime;
+    const o = ctx.createOscillator(); const g = ctx.createGain(); o.type='sine';
+    o.frequency.setValueAtTime(700,t0); o.frequency.exponentialRampToValueAtTime(1150,t0+0.1);
+    g.gain.setValueAtTime(0.09,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+0.15);
+    o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0+0.16);
+  } catch(e){}
 }
 
-/* ============================================================
-   🚀 اللعبة: Space Runner (تلقائية — لا تتوقف أبداً)
-   ============================================================ */
+/* ================= 🎮 اللعبة ================= */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const gameHudEl = document.getElementById('gameHud');
-
 let W = 0, H = 0, DPR = 1;
-let lastTs = 0;
-let gameTime = 0;
-
-let score = 0;
-let level = 1;
-let shake = 0;
-let hudDirty = true;
-let hudLast = 0;
-
-const player = { x: 0, y: 0, r: 24, vx: 0, invuln: 0 };
-
-let obstacles = [];
-let coins = [];
-let fx = [];
-let stars = [];
-let comets = [];
-
-let obsTimer = 0;
-let coinTimer = 0;
-
-function rand(a, b) { return a + Math.random() * (b - a); }
-function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+let lastTs = 0, gameTime = 0, shake = 0;
+let score = 0, combo = 0, comboTimer = 0, stage = 1, stageGoal = 5, stageProgress = 0;
+let plane = { x:0, y:0, vx:0, vy:0, r:22, invuln:0, shield:0, wingPhase:0, explodes:0 };
+let chickens = [], eggs = [], supporters = [], boosts = [], particles = [], shockwaves = [], floatingTexts = [], stars = [], clouds = [], groundSplats = [];
+let chickenTimer = 0, groundY = 0;
+let speedBoostTimer = 0, weaponTimer = 0, weaponPulse = 0;
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
-  canvas.width = Math.floor(W * DPR);
-  canvas.height = Math.floor(H * DPR);
-  canvas.style.width = W + 'px';
-  canvas.style.height = H + 'px';
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-  player.y = H * 0.80;
-  player.r = Math.max(20, Math.min(30, Math.min(W, H) * 0.035));
-  if (player.x === 0) player.x = W / 2;
-  player.x = clamp(player.x, player.r + 8, W - player.r - 8);
-
+  groundY = H - 58;
+  plane.r = Math.max(20, Math.min(28, Math.min(W,H) * 0.032));
+  if (!plane.x) { plane.x = W/2; plane.y = H*0.64; }
+  plane.x = clamp(plane.x, plane.r+10, W-plane.r-10);
+  plane.y = clamp(plane.y, H*0.24, groundY-plane.r-6);
   stars = [];
-  const sc = Math.min(140, Math.max(70, Math.floor((W * H) / 14000)));
-  for (let i = 0; i < sc; i++) {
-    stars.push({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: 0.6 + Math.random() * 1.6,
-      a: 0.25 + Math.random() * 0.6,
-      tw: Math.random() * Math.PI * 2,
-      sp: 0.6 + Math.random() * 1.8
-    });
-  }
+  const sc = Math.min(110, Math.max(50, Math.floor((W*H)/18000)));
+  for (let i=0;i<sc;i++) stars.push({ x:Math.random()*W, y:Math.random()*(H*0.72), r:0.6+Math.random()*1.5, a:0.25+Math.random()*0.65, tw:Math.random()*Math.PI*2, sp:0.6+Math.random()*1.8 });
+  clouds = [];
+  for (let i=0;i<6;i++) clouds.push({ x:Math.random()*W, y:rand(H*0.12,H*0.55), w:rand(90,190), h:rand(28,48), speed:rand(8,22), alpha:rand(0.06,0.14) });
 }
 window.addEventListener('resize', resize);
 resize();
 
-function spawnObstacle() {
-  const r = rand(16, 30);
-  obstacles.push({
-    x: rand(r + 10, W - r - 10),
-    y: -r - 10,
-    r,
-    speed: rand(0.9, 1.25),
-    rot: Math.random() * Math.PI * 2,
-    rotSpeed: rand(-1.8, 1.8),
-    points: 5 + Math.floor(Math.random() * 3),
-    seed: Math.random() * 100
-  });
+function spawnChicken(forceType = null) {
+  if (chickens.length >= 6 + Math.min(6, stage)) return;
+  const r = rand(20,28);
+  const fromLeft = Math.random() < 0.5;
+  const speed = (70 + stage*14) * (fromLeft ? 1 : -1) * rand(0.85,1.25);
+  let type = forceType;
+  if (!type) { const roll = Math.random(); type = roll < 0.12 ? 'golden' : roll < 0.28 ? 'bomber' : 'normal'; }
+  chickens.push({ x: fromLeft ? -r-10 : W+r+10, y: rand(H*0.16,H*0.42), vx: speed, vy: rand(-18,18), r, type, layTimer: rand(0.8,1.8), layInterval: Math.max(1.1, (type==='golden'?2.1:1.55) - stage*0.08), wingPhase: Math.random()*Math.PI*2, layFlash: 0, age: 0 });
+}
+function spawnEgg(cx, cy, golden=false, vxDrift=0) {
+  eggs.push({ x:cx, y:cy+12, vx:vxDrift, vy:90+stage*14, r:golden?11:10, golden, rot:rand(-0.3,0.3) });
+}
+function spawnParticles(x,y,color,count,power=1,isFeather=false) {
+  for (let i=0;i<count;i++) {
+    const ang = Math.random()*Math.PI*2; const sp = rand(50,260)*power;
+    particles.push({ x,y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, r:isFeather?rand(2.5,4.5):rand(2,5), life:rand(0.4,0.95), maxLife:0.95, color, feather:isFeather, rot:Math.random()*Math.PI*2, rotSpeed:rand(-6,6) });
+  }
+}
+function spawnShockwave(x,y,color,maxR=150) { shockwaves.push({ x,y, r:12, maxR, life:0.55, maxLife:0.55, color }); }
+function addFloatingText(x,y,text,color='#ffd45a') { floatingTexts.push({ x,y,text,color,life:1.3,maxLife:1.3,vy:-42 }); }
+
+let stageBannerTimeout = null;
+function showStageBanner(text) {
+  stageBannerEl.textContent = text; stageBannerEl.classList.add('show');
+  clearTimeout(stageBannerTimeout);
+  stageBannerTimeout = setTimeout(()=>stageBannerEl.classList.remove('show'), 1900);
 }
 
-function spawnCoin() {
-  const r = rand(9, 13);
-  coins.push({
-    x: rand(r + 14, W - r - 14),
-    y: -r - 10,
-    r,
-    speed: rand(0.85, 1.05),
-    phase: Math.random() * Math.PI * 2
-  });
+let quickToastTimer = null;
+function showQuickToast(text) {
+  quickToastEl.textContent = text; quickToastEl.classList.add('show');
+  clearTimeout(quickToastTimer);
+  quickToastTimer = setTimeout(()=>quickToastEl.classList.remove('show'), 2200);
 }
 
-function spawnExplosion(x, y, color, count, power) {
-  for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const sp = rand(40, 260) * power;
-    fx.push({
-      x, y,
-      vx: Math.cos(ang) * sp,
-      vy: Math.sin(ang) * sp,
-      r: rand(2, 5),
-      life: rand(0.4, 0.9),
-      maxLife: 0.9,
-      color
-    });
+function clearEggsNear(x,y,radius) {
+  for (let i=eggs.length-1;i>=0;i--) {
+    const e = eggs[i];
+    if (Math.hypot(e.x-x, e.y-y) <= radius) { spawnParticles(e.x,e.y,'#7df9ff',6,0.5); eggs.splice(i,1); }
   }
 }
 
-function spawnComet(ev) {
-  const fromLeft = Math.random() < 0.5;
-  const y = rand(H * 0.16, H * 0.55);
-  const speed = rand(260, 420);
-  const img = new Image();
-  const url = ev.avatar || '';
-  if (url && /^https?:\/\//i.test(url)) img.src = url;
+function explodePlane() {
+  if (plane.invuln > 0) return;
+  if (plane.shield > 0) {
+    plane.shield = 0; plane.invuln = 1.6; shake = 12;
+    spawnShockwave(plane.x, plane.y, '#7df9ff', 190);
+    spawnParticles(plane.x, plane.y, '#7df9ff', 24, 1.1);
+    addFloatingText(plane.x, plane.y-40, '🛡️ الدرع أنقذ الطيارة!', '#7df9ff');
+    eggs = eggs.filter(e => Math.hypot(e.x-plane.x, e.y-plane.y) > 130);
+    return;
+  }
+  plane.explodes = 1.2; plane.invuln = 2.6; shake = 26;
+  score = Math.max(0, score-3); combo = 0;
+  spawnShockwave(plane.x, plane.y, '#ff4d6d', 230);
+  spawnShockwave(plane.x, plane.y, '#ffd45a', 150);
+  spawnParticles(plane.x, plane.y, '#ff4d6d', 34, 1.35);
+  spawnParticles(plane.x, plane.y, '#ffd45a', 22, 1.1);
+  spawnParticles(plane.x, plane.y, '#ffffff', 14, 1.2);
+  addFloatingText(plane.x, plane.y-45, '💥 الطيارة انفجرت! إعادة...', '#ff8a8a');
+  playCrashSound();
+  plane.x = W/2; plane.y = H*0.64; plane.vx = 0; plane.vy = 0;
+}
 
-  comets.push({
-    x: fromLeft ? -70 : W + 70,
-    y,
-    vx: fromLeft ? speed : -speed,
-    life: 5.0,
-    maxLife: 5.0,
-    size: 34,
-    img,
-    name: ev.user || 'داعم',
-    fallbackColor: ['#7df9ff', '#b388ff', '#ffd45a', '#ff4d6d'][Math.floor(Math.random() * 4)]
+function spawnSupporterComet(ev) {
+  const fromLeft = Math.random() < 0.5;
+  const y = rand(H*0.2, H*0.45);
+  const speed = rand(190,260);
+  const img = new Image();
+  if (ev.avatar && /^https?:\/\//i.test(ev.avatar)) img.src = ev.avatar;
+  supporters.push({ x: fromLeft ? -60 : W+60, y, vx: fromLeft ? speed : -speed, vy: rand(-15,15), r:26, img, name: ev.user || 'داعم', color: ['#ffd45a','#7df9ff','#b388ff','#ff4d6d'][Math.floor(Math.random()*4)], life: 14 });
+}
+
+/* 🌹 هدية/دفعة للطيارة حسب سعر الهدية */
+function spawnBoostFromGift(ev) {
+  const diamonds = ev.diamonds || ev.singleDiamonds || 1;
+  let level = 1;
+  if (diamonds >= 1000) level = 4;
+  else if (diamonds >= 300) level = 3;
+  else if (diamonds >= 50) level = 2;
+  const icons = {1:'🌹', 2:'🌟', 3:'🚀', 4:'👑'};
+  const colors = {1:'#ff6b9d', 2:'#ffd45a', 3:'#7df9ff', 4:'#b388ff'};
+  boosts.push({
+    x: rand(50, Math.max(60, W-50)),
+    y: -40,
+    vy: rand(75,115),
+    vx: rand(-25,25),
+    r: 16 + level*5,
+    level,
+    icon: icons[level],
+    color: colors[level],
+    life: 18
   });
+  if (diamonds < 100) {
+    showQuickToast(`🌹 ${ev.user || 'داعم'} أرسل ${ev.gift || 'هدية'} — دفعة للطيارة!`);
+  }
+}
+
+function applyBoost(b) {
+  const lvl = b.level;
+  if (lvl === 1) {
+    plane.shield = Math.max(plane.shield, 2.5);
+    speedBoostTimer = Math.max(speedBoostTimer, 4);
+    score += 2;
+    addFloatingText(plane.x, plane.y-40, '🌹 دفعة صغيرة!', '#ff6b9d');
+  } else if (lvl === 2) {
+    plane.shield = Math.max(plane.shield, 5);
+    speedBoostTimer = Math.max(speedBoostTimer, 6);
+    score += 5;
+    clearEggsNear(plane.x, plane.y, 120);
+    addFloatingText(plane.x, plane.y-40, '🌟 دفعة قوية!', '#ffd45a');
+  } else if (lvl === 3) {
+    plane.shield = Math.max(plane.shield, 8);
+    weaponTimer = Math.max(weaponTimer, 6);
+    speedBoostTimer = Math.max(speedBoostTimer, 5);
+    score += 10;
+    clearEggsNear(plane.x, plane.y, 160);
+    addFloatingText(plane.x, plane.y-40, '🚀 قوة هائلة!', '#7df9ff');
+  } else {
+    plane.shield = Math.max(plane.shield, 12);
+    weaponTimer = Math.max(weaponTimer, 10);
+    speedBoostTimer = Math.max(speedBoostTimer, 8);
+    score += 25;
+    clearEggsNear(plane.x, plane.y, 9999);
+    addFloatingText(plane.x, plane.y-40, '👑 قوة أسطورية!', '#b388ff');
+    spawnShockwave(plane.x, plane.y, '#b388ff', 400);
+  }
+  spawnShockwave(plane.x, plane.y, b.color, 160);
+  spawnParticles(plane.x, plane.y, b.color, 20, 1.1);
+  playCatchSound();
 }
 
 function updateGame(dt) {
   gameTime += dt;
-
-  level = 1 + Math.floor(score / 12);
-  const baseSpeed = 130 + level * 20;
-
-  obsTimer -= dt;
-  if (obsTimer <= 0) {
-    obsTimer = Math.max(0.32, 1.05 - level * 0.055) * rand(0.75, 1.3);
-    spawnObstacle();
-  }
-  coinTimer -= dt;
-  if (coinTimer <= 0) {
-    coinTimer = rand(0.7, 1.5);
-    spawnCoin();
-  }
-
-  /* ---- AI الطيار التلقائي ---- */
-  let steer = 0;
-
-  let bestCoin = null;
-  let bestD = 1e9;
-  for (const c of coins) {
-    const dy = player.y - c.y;
-    if (dy > -380 && dy < 30) {
-      const d = Math.abs(c.x - player.x) + Math.abs(dy) * 0.6;
-      if (d < bestD) { bestD = d; bestCoin = c; }
+  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 0; }
+  if (plane.invuln > 0) plane.invuln -= dt;
+  if (plane.explodes > 0) plane.explodes -= dt;
+  if (speedBoostTimer > 0) speedBoostTimer -= dt;
+  if (weaponTimer > 0) {
+    weaponTimer -= dt;
+    weaponPulse -= dt;
+    if (weaponPulse <= 0) {
+      weaponPulse = 0.35;
+      clearEggsNear(plane.x, plane.y, 220);
+      spawnShockwave(plane.x, plane.y, '#7df9ff', 140);
     }
   }
-  if (bestCoin) steer += Math.sign(bestCoin.x - player.x) * 0.75;
+  plane.wingPhase += dt * 14;
 
-  for (const o of obstacles) {
-    const dy = player.y - o.y;
-    if (dy > -40 && dy < 330) {
-      const dx = o.x - player.x;
-      const danger = 150;
-      if (Math.abs(dx) < danger) {
-        const f = (danger - Math.abs(dx)) / danger;
-        steer += -Math.sign(dx) * f * 2.6;
+  chickenTimer -= dt;
+  if (chickenTimer <= 0) {
+    chickenTimer = Math.max(0.95, 2.1 - stage*0.12) * rand(0.8,1.25);
+    spawnChicken();
+  }
+
+  for (let i=chickens.length-1;i>=0;i--) {
+    const c = chickens[i];
+    c.age += dt; c.wingPhase += dt * (c.type==='golden'?16:10);
+    c.x += c.vx*dt;
+    c.y += Math.sin(gameTime*1.8 + c.wingPhase)*16*dt + c.vy*dt;
+    c.y = clamp(c.y, H*0.12, H*0.46);
+    if (c.layFlash > 0) c.layFlash -= dt;
+    c.layTimer -= dt;
+    if (c.layTimer <= 0 && c.x > 30 && c.x < W-30) {
+      c.layTimer = c.layInterval * rand(0.85,1.2);
+      c.layFlash = 0.45;
+      if (c.type === 'bomber') { spawnEgg(c.x-14,c.y,false,-25); spawnEgg(c.x,c.y+4,false,0); spawnEgg(c.x+14,c.y,false,25); }
+      else if (c.type === 'golden') spawnEgg(c.x,c.y,true,rand(-18,18));
+      else spawnEgg(c.x,c.y,false,rand(-14,14));
+    }
+    if ((c.vx > 0 && c.x > W+c.r+40) || (c.vx < 0 && c.x < -c.r-40)) chickens.splice(i,1);
+  }
+
+  for (let i=eggs.length-1;i>=0;i--) {
+    const e = eggs[i];
+    e.vy += 210*dt; e.x += e.vx*dt; e.y += e.vy*dt; e.rot += dt*2.5;
+    if (e.y + e.r >= groundY) {
+      spawnParticles(e.x, groundY-4, e.golden?'#ffd45a':'#fff8e1', 8, 0.55);
+      groundSplats.push({ x:e.x, y:groundY, life:2.2, maxLife:2.2, golden:e.golden });
+      if (groundSplats.length > 18) groundSplats.shift();
+      eggs.splice(i,1); continue;
+    }
+    const dx = e.x - plane.x, dy = e.y - plane.y;
+    const rr = e.r + plane.r - 4;
+    if (dx*dx + dy*dy < rr*rr) {
+      if (plane.invuln <= 0) { eggs.splice(i,1); explodePlane(); continue; }
+    }
+  }
+
+  for (let i=chickens.length-1;i>=0;i--) {
+    const c = chickens[i];
+    const dx = c.x - plane.x, dy = c.y - plane.y;
+    const rr = c.r + plane.r + 2;
+    if (dx*dx + dy*dy < rr*rr) {
+      chickens.splice(i,1);
+      let pts = 1, color = '#ffffff';
+      if (c.type === 'golden') { pts = 3; color = '#ffd45a'; }
+      else if (c.type === 'bomber') { pts = 2; color = '#ff9d00'; }
+      combo++; comboTimer = 3.5;
+      const comboBonus = combo >= 3 ? 1 : 0;
+      score += pts + comboBonus;
+      stageProgress += 1;
+      spawnParticles(c.x,c.y,'#ffffff',14,0.85,true);
+      spawnParticles(c.x,c.y,color,10,0.8);
+      spawnShockwave(c.x,c.y,color,90);
+      addFloatingText(c.x,c.y-20, `+${pts+comboBonus} 🐔`, color);
+      playCatchSound();
+      if (stageProgress >= stageGoal) {
+        stage++; stageProgress = 0; stageGoal = 5 + stage*2;
+        showStageBanner(`🚀 المرحلة ${stage} — أسرع وأكثر تحدياً!`);
+        spawnChicken('golden');
+        spawnParticles(W/2, H*0.35, '#ffd45a', 26, 1.2);
       }
     }
   }
 
-  if (player.x < player.r + 40) steer += 0.9;
-  if (player.x > W - player.r - 40) steer -= 0.9;
-
-  const maxV = 520 + level * 18;
-  const desired = clamp(steer * 520, -maxV, maxV);
-  player.vx += (desired - player.vx) * Math.min(1, dt * 7.5);
-  player.x += player.vx * dt;
-  player.x = clamp(player.x, player.r + 6, W - player.r - 6);
-
-  if (player.invuln > 0) player.invuln -= dt;
-
-  /* ---- صخور ---- */
-  for (let i = obstacles.length - 1; i >= 0; i--) {
-    const o = obstacles[i];
-    o.y += baseSpeed * o.speed * dt;
-    o.rot += o.rotSpeed * dt;
-
-    const dx = o.x - player.x;
-    const dy = o.y - player.y;
-    const rr = o.r + player.r - 7;
-    if (dx * dx + dy * dy < rr * rr) {
-      if (player.invuln <= 0) {
-        player.invuln = 1.5;
-        score = Math.max(0, score - 4);
-        shake = 16;
-        spawnExplosion(o.x, o.y, '#ff4d6d', 22, 1.1);
-        spawnExplosion(player.x, player.y, '#7df9ff', 14, 0.9);
-        hudDirty = true;
-      }
-      obstacles.splice(i, 1);
-      continue;
+  /* 💎 مذنبات الداعمين */
+  for (let i=supporters.length-1;i>=0;i--) {
+    const s = supporters[i];
+    s.life -= dt; s.x += s.vx*dt; s.y += s.vy*dt;
+    const dx = s.x - plane.x, dy = s.y - plane.y;
+    const rr = s.r + plane.r + 10;
+    if (dx*dx + dy*dy < rr*rr) {
+      plane.shield = 1;
+      plane.invuln = Math.max(plane.invuln, 1.5);
+      score += 10;
+      spawnShockwave(plane.x, plane.y, '#ffd45a', 260);
+      spawnParticles(plane.x, plane.y, '#ffd45a', 32, 1.3);
+      addFloatingText(plane.x, plane.y-45, `💎 دعم ${s.name}! درع + مسح البيض`, '#ffd45a');
+      for (const e of eggs) spawnParticles(e.x,e.y,'#7df9ff',6,0.6);
+      eggs = [];
+      playAlertSound();
+      supporters.splice(i,1); continue;
     }
-
-    if (o.y - o.r > H + 30) obstacles.splice(i, 1);
+    if (s.life <= 0 || s.x < -120 || s.x > W+120) supporters.splice(i,1);
   }
 
-  /* ---- جواهر ---- */
-  for (let i = coins.length - 1; i >= 0; i--) {
-    const c = coins[i];
-    c.y += baseSpeed * c.speed * dt;
-    c.phase += dt * 5;
-
-    const dx = c.x - player.x;
-    const dy = c.y - player.y;
-    const rr = c.r + player.r + 4;
-    if (dx * dx + dy * dy < rr * rr) {
-      score += 1;
-      hudDirty = true;
-      spawnExplosion(c.x, c.y, '#ffd45a', 8, 0.55);
-      coins.splice(i, 1);
-      continue;
+  /* 🌹 الدفعات (هدايا الطيارة) */
+  for (let i=boosts.length-1;i>=0;i--) {
+    const b = boosts[i];
+    b.life -= dt;
+    b.y += b.vy*dt; b.x += b.vx*dt;
+    const dx = b.x - plane.x, dy = b.y - plane.y;
+    const rr = b.r + plane.r + 6;
+    if (dx*dx + dy*dy < rr*rr) {
+      applyBoost(b);
+      boosts.splice(i,1); continue;
     }
-
-    if (c.y - c.r > H + 30) coins.splice(i, 1);
+    if (b.life <= 0 || b.y - b.r > H+40) boosts.splice(i,1);
   }
 
-  /* ---- جزيئات ---- */
-  for (let i = fx.length - 1; i >= 0; i--) {
-    const p = fx[i];
-    p.life -= dt;
-    if (p.life <= 0) { fx.splice(i, 1); continue; }
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vx *= Math.pow(0.25, dt);
-    p.vy *= Math.pow(0.25, dt);
+  /* 🧠 AI الطيارة */
+  let steerX = 0, steerY = 0;
+  for (const e of eggs) {
+    const dx = plane.x - e.x, dy = plane.y - e.y;
+    const dist = Math.hypot(dx,dy) || 1;
+    const dangerR = 170 + stage*8;
+    if (dist < dangerR) {
+      const f = Math.pow((dangerR-dist)/dangerR, 1.3);
+      steerX += (dx/dist)*f*4.2;
+      steerY += (dy/dist)*f*3.4;
+    }
+  }
+  let bestChicken = null, bestScore = 1e9;
+  for (const c of chickens) {
+    if (c.x < 20 || c.x > W-20) continue;
+    const d = Math.hypot(c.x-plane.x, c.y-plane.y);
+    const bonus = c.type === 'golden' ? -120 : 0;
+    if (d + bonus < bestScore) { bestScore = d + bonus; bestChicken = c; }
+  }
+  if (bestChicken) {
+    const dx = bestChicken.x - plane.x, dy = bestChicken.y - plane.y;
+    const d = Math.hypot(dx,dy) || 1;
+    steerX += (dx/d)*1.15; steerY += (dy/d)*1.15;
+  }
+  if (supporters.length) {
+    const s = supporters[0];
+    const dx = s.x - plane.x, dy = s.y - plane.y;
+    const d = Math.hypot(dx,dy) || 1;
+    steerX += (dx/d)*1.4; steerY += (dy/d)*1.4;
+  }
+  for (const b of boosts) {
+    const dx = b.x - plane.x, dy = b.y - plane.y;
+    const d = Math.hypot(dx,dy) || 1;
+    if (d < 320) { steerX += (dx/d)*1.3; steerY += (dy/d)*1.3; }
   }
 
-  /* ---- مذنبات الداعمين ---- */
-  for (let i = comets.length - 1; i >= 0; i--) {
-    const c = comets[i];
-    c.life -= dt;
-    c.x += c.vx * dt;
-    if (c.life <= 0 || c.x < -140 || c.x > W + 140) comets.splice(i, 1);
-  }
+  const margin = plane.r + 26;
+  if (plane.x < margin) steerX += 1.5;
+  if (plane.x > W-margin) steerX -= 1.5;
+  if (plane.y < H*0.26) steerY += 1.4;
+  if (plane.y > groundY-plane.r-16) steerY -= 1.6;
 
-  if (shake > 0) shake = Math.max(0, shake - dt * 46);
+  const maxSpeed = (340 + stage*15) * (speedBoostTimer > 0 ? 1.35 : 1);
+  const desiredVx = clamp(steerX*230, -maxSpeed, maxSpeed);
+  const desiredVy = clamp(steerY*200, -maxSpeed, maxSpeed);
+  plane.vx += (desiredVx - plane.vx)*Math.min(1, dt*6.5);
+  plane.vy += (desiredVy - plane.vy)*Math.min(1, dt*6.5);
+  plane.x += plane.vx*dt; plane.y += plane.vy*dt;
+  plane.x = clamp(plane.x, plane.r+6, W-plane.r-6);
+  plane.y = clamp(plane.y, H*0.22, groundY-plane.r-6);
 
-  hudLast += dt;
-  if (hudDirty && hudLast > 0.25) {
-    hudLast = 0;
-    hudDirty = false;
-    gameHudEl.textContent = `⭐ النقاط: ${score} • 🚀 المستوى ${level}`;
+  for (let i=particles.length-1;i>=0;i--) {
+    const p = particles[i]; p.life -= dt;
+    if (p.life <= 0) { particles.splice(i,1); continue; }
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    if (p.feather) { p.vy += 45*dt; p.vx *= Math.pow(0.45,dt); p.rot += p.rotSpeed*dt; }
+    else { p.vx *= Math.pow(0.2,dt); p.vy *= Math.pow(0.2,dt); }
   }
+  for (let i=shockwaves.length-1;i>=0;i--) {
+    const sw = shockwaves[i]; sw.life -= dt;
+    if (sw.life <= 0) { shockwaves.splice(i,1); continue; }
+    const p = 1 - sw.life/sw.maxLife;
+    sw.r = 12 + (sw.maxR-12)*Math.sqrt(p);
+  }
+  for (let i=floatingTexts.length-1;i>=0;i--) {
+    const ft = floatingTexts[i]; ft.life -= dt;
+    if (ft.life <= 0) { floatingTexts.splice(i,1); continue; }
+    ft.y += ft.vy*dt;
+  }
+  for (let i=groundSplats.length-1;i>=0;i--) { groundSplats[i].life -= dt; if (groundSplats[i].life <= 0) groundSplats.splice(i,1); }
+  for (const cl of clouds) { cl.x += cl.speed*dt; if (cl.x - cl.w > W+40) cl.x = -cl.w-40; }
+  if (shake > 0) shake = Math.max(0, shake - dt*44);
+  if (hudTimer > 0.2) { hudTimer = 0; gameHudEl.textContent = `⭐ النقاط: ${score} • 🚀 المرحلة ${stage} • 🐔 ${stageProgress}/${stageGoal}`; }
+  hudTimer += dt;
 }
+let hudTimer = 1;
 
-function drawPlayer() {
-  const { x, y, r } = player;
-  const blink = player.invuln > 0 && Math.floor(player.invuln * 12) % 2 === 0;
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.globalAlpha = blink ? 0.35 : 1;
-
-  const flameLen = r * (1.4 + Math.sin(gameTime * 22) * 0.25);
-  const fg = ctx.createLinearGradient(0, r * 0.6, 0, r * 0.6 + flameLen);
-  fg.addColorStop(0, 'rgba(0,229,255,0.95)');
-  fg.addColorStop(1, 'rgba(0,80,255,0)');
-  ctx.fillStyle = fg;
-  ctx.beginPath();
-  ctx.moveTo(-r * 0.45, r * 0.55);
-  ctx.lineTo(0, r * 0.55 + flameLen);
-  ctx.lineTo(r * 0.45, r * 0.55);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.shadowColor = '#00e5ff';
-  ctx.shadowBlur = 26;
-  const bodyGrad = ctx.createLinearGradient(0, -r, 0, r);
-  bodyGrad.addColorStop(0, '#ffffff');
-  bodyGrad.addColorStop(0.45, '#7df9ff');
-  bodyGrad.addColorStop(1, '#1f6bff');
-  ctx.fillStyle = bodyGrad;
-  ctx.beginPath();
-  ctx.moveTo(0, -r * 1.15);
-  ctx.quadraticCurveTo(r * 0.95, r * 0.35, 0, r * 0.75);
-  ctx.quadraticCurveTo(-r * 0.95, r * 0.35, 0, -r * 1.15);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#071324';
-  ctx.beginPath();
-  ctx.ellipse(0, -r * 0.25, r * 0.32, r * 0.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(125,249,255,0.9)';
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.08, -r * 0.38, r * 0.12, r * 0.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (player.invuln > 0) {
-    ctx.strokeStyle = `rgba(0,229,255,${0.3 + 0.5 * Math.abs(Math.sin(gameTime * 8))})`;
-    ctx.lineWidth = 3;
-    ctx.shadowColor = '#00e5ff';
-    ctx.shadowBlur = 18;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
+function drawChicken(c) {
+  ctx.save(); ctx.translate(c.x,c.y); const dir = c.vx >= 0 ? 1 : -1; ctx.scale(dir,1);
+  const bob = Math.sin(c.wingPhase)*3;
+  let bodyColor = '#fff7ed', wingColor = '#fde68a';
+  if (c.type === 'golden') { bodyColor = '#ffe066'; wingColor = '#ffb300'; }
+  if (c.type === 'bomber') { bodyColor = '#f87171'; wingColor = '#b91c1c'; }
+  ctx.shadowColor = c.type === 'golden' ? '#ffd45a' : c.type === 'bomber' ? '#ff4d6d' : '#ffffff';
+  ctx.shadowBlur = c.type === 'normal' ? 8 : 16;
+  ctx.fillStyle = wingColor; ctx.beginPath(); ctx.ellipse(-8,-6+bob,12,7,-0.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = bodyColor; ctx.beginPath(); ctx.ellipse(0,0,c.r*1.05,c.r*0.82,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(4,-c.r*0.82,5,0,Math.PI*2); ctx.arc(10,-c.r*0.78,4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(c.r*0.9,-2); ctx.lineTo(c.r*1.4,2); ctx.lineTo(c.r*0.9,6); ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(8,-4,2.5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(9,-5,1,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = wingColor; ctx.beginPath(); ctx.ellipse(-2,2+bob,11,6.5,0.35,0,Math.PI*2); ctx.fill();
+  if (c.layFlash > 0) { ctx.strokeStyle = `rgba(255,212,90,${c.layFlash/0.45})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0,6,c.r*1.35,0,Math.PI*2); ctx.stroke(); }
   ctx.restore();
 }
-
-function drawGame(t) {
-  ctx.save();
-
-  if (shake > 0) {
-    const s = shake * 0.5;
-    ctx.translate(rand(-s, s), rand(-s, s));
-  }
-
-  const cx = W / 2, cy = H * 0.45;
-  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.85);
-  bg.addColorStop(0, 'rgba(0, 110, 220, 0.55)');
-  bg.addColorStop(0.3, 'rgba(4, 22, 70, 0.92)');
-  bg.addColorStop(0.7, 'rgba(1, 8, 26, 1)');
-  bg.addColorStop(1, '#000');
-  ctx.fillStyle = bg;
-  ctx.fillRect(-20, -20, W + 40, H + 40);
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  for (let i = 0; i < 3; i++) {
-    const r = Math.min(W, H) * (0.22 + i * 0.13) + Math.sin(t * 0.9 + i) * 8;
-    ctx.save();
-    ctx.rotate(t * (i % 2 === 0 ? 0.25 : -0.25) + i * 1.4);
-    ctx.beginPath();
-    ctx.setLineDash([16, 14]);
-    ctx.lineWidth = 2.5 - i * 0.5;
-    ctx.strokeStyle = ['rgba(125,249,255,0.35)', 'rgba(179,136,255,0.28)', 'rgba(255,212,90,0.25)'][i];
-    ctx.shadowColor = ctx.strokeStyle;
-    ctx.shadowBlur = 18;
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
+function drawEgg(e) {
+  ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(e.rot);
+  ctx.shadowColor = e.golden ? '#ffd45a' : '#ffffff'; ctx.shadowBlur = e.golden ? 18 : 8;
+  ctx.fillStyle = e.golden ? '#ffd45a' : '#fffdf5'; ctx.beginPath(); ctx.ellipse(0,0,e.r*0.82,e.r*1.12,0,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = e.golden ? '#fff3b0' : '#ffffff'; ctx.beginPath(); ctx.ellipse(-e.r*0.22,-e.r*0.28,e.r*0.22,e.r*0.34,-0.3,0,Math.PI*2); ctx.fill();
   ctx.restore();
-
-  for (const s of stars) {
-    const a = s.a * (0.55 + 0.45 * Math.sin(t * s.sp + s.tw));
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.fillStyle = '#cfefff';
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+}
+function drawPlane() {
+  if (plane.explodes > 0) return;
+  const { x,y,r } = plane;
+  const blink = plane.invuln > 0 && Math.floor(plane.invuln*12)%2 === 0;
+  const tilt = clamp(plane.vx/420, -0.35, 0.35);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(tilt); ctx.globalAlpha = blink ? 0.4 : 1;
+  if (plane.shield > 0) {
+    ctx.save(); ctx.strokeStyle = `rgba(255,212,90,${0.55+0.35*Math.sin(gameTime*8)})`; ctx.lineWidth = 3.5;
+    ctx.shadowColor = '#ffd45a'; ctx.shadowBlur = 22; ctx.beginPath(); ctx.arc(0,0,r*1.9,0,Math.PI*2); ctx.stroke(); ctx.restore();
   }
-
-  ctx.save();
-  ctx.globalAlpha = 0.09;
-  ctx.strokeStyle = '#7df9ff';
-  ctx.lineWidth = 1;
-  const gridGap = 120;
-  const off = (gameTime * 90) % gridGap;
-  for (let y = -gridGap + off; y < H + gridGap; y += gridGap) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-    ctx.stroke();
+  if (weaponTimer > 0) {
+    ctx.save(); ctx.strokeStyle = `rgba(125,249,255,${0.4+0.3*Math.sin(gameTime*10)})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0,0,200,0,Math.PI*2); ctx.stroke(); ctx.restore();
   }
+  const flameLen = r*(1.2+Math.sin(gameTime*24)*0.25);
+  const fg = ctx.createLinearGradient(0, r*0.65, 0, r*0.65+flameLen);
+  fg.addColorStop(0,'rgba(255,170,0,0.95)'); fg.addColorStop(0.5,'rgba(0,229,255,0.75)'); fg.addColorStop(1,'rgba(0,80,255,0)');
+  ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-r*0.38, r*0.6); ctx.lineTo(0, r*0.6+flameLen); ctx.lineTo(r*0.38, r*0.6); ctx.closePath(); ctx.fill();
+  ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = 20;
+  const bodyGrad = ctx.createLinearGradient(0,-r,0,r);
+  bodyGrad.addColorStop(0,'#ffffff'); bodyGrad.addColorStop(0.45,'#7df9ff'); bodyGrad.addColorStop(1,'#0ea5e9');
+  ctx.fillStyle = bodyGrad; ctx.beginPath(); ctx.moveTo(0,-r*1.15); ctx.quadraticCurveTo(r*0.98,r*0.25,0,r*0.78); ctx.quadraticCurveTo(-r*0.98,r*0.25,0,-r*1.15); ctx.closePath(); ctx.fill();
+  const wingY = Math.sin(plane.wingPhase)*6;
+  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-r*1.15,-2+wingY); ctx.quadraticCurveTo(0,r*0.35,r*1.15,-2-wingY); ctx.quadraticCurveTo(0,r*0.05,-r*1.15,-2+wingY); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = '#ffd45a'; ctx.beginPath(); ctx.moveTo(0,-r*1.15); ctx.lineTo(-r*0.22,-r*0.65); ctx.lineTo(r*0.22,-r*0.65); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#071324'; ctx.beginPath(); ctx.arc(0,-r*0.32,r*0.18,0,Math.PI*2); ctx.fill();
   ctx.restore();
+}
 
-  for (const c of coins) {
-    const pulse = 1 + Math.sin(c.phase) * 0.12;
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.rotate(c.phase * 0.5);
-    ctx.fillStyle = '#ffd45a';
-    ctx.shadowColor = '#ffd45a';
-    ctx.shadowBlur = 20;
-    ctx.beginPath();
-    ctx.moveTo(0, -c.r * 1.25 * pulse);
-    ctx.lineTo(c.r * 1.05 * pulse, 0);
-    ctx.lineTo(0, c.r * 1.25 * pulse);
-    ctx.lineTo(-c.r * 1.05 * pulse, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.globalAlpha = 0.9;
-    ctx.fillStyle = '#fff7cc';
-    ctx.beginPath();
-    ctx.moveTo(0, -c.r * 0.55 * pulse);
-    ctx.lineTo(c.r * 0.45 * pulse, 0);
-    ctx.lineTo(0, c.r * 0.55 * pulse);
-    ctx.lineTo(-c.r * 0.45 * pulse, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
+function drawGame() {
+  ctx.save();
+  if (shake > 0) { const s = shake*0.45; ctx.translate(rand(-s,s), rand(-s,s)); }
+  const sky = ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#04102b'); sky.addColorStop(0.45,'#0a2758'); sky.addColorStop(0.78,'#14507a'); sky.addColorStop(1,'#0c2340');
+  ctx.fillStyle = sky; ctx.fillRect(-30,-30,W+60,H+60);
+  for (const s of stars) { const a = s.a*(0.55+0.45*Math.sin(gameTime*s.sp+s.tw)); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#d8f3ff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+  for (const cl of clouds) { ctx.save(); ctx.globalAlpha = cl.alpha; ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.ellipse(cl.x,cl.y,cl.w*0.5,cl.h*0.5,0,0,Math.PI*2); ctx.ellipse(cl.x+cl.w*0.28,cl.y+6,cl.w*0.35,cl.h*0.42,0,0,Math.PI*2); ctx.ellipse(cl.x-cl.w*0.3,cl.y+8,cl.w*0.32,cl.h*0.38,0,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+  ctx.save(); ctx.translate(W/2,H*0.45);
+  for (let i=0;i<3;i++) { const r = Math.min(W,H)*(0.22+i*0.13)+Math.sin(gameTime*0.9+i)*8; ctx.save(); ctx.rotate(gameTime*(i%2===0?0.2:-0.2)+i*1.4); ctx.beginPath(); ctx.setLineDash([16,14]); ctx.lineWidth = 2.2-i*0.4; ctx.strokeStyle = ['rgba(125,249,255,0.25)','rgba(179,136,255,0.2)','rgba(255,212,90,0.18)'][i]; ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  const gGrad = ctx.createLinearGradient(0,groundY,0,H); gGrad.addColorStop(0,'#14532d'); gGrad.addColorStop(1,'#052e16');
+  ctx.fillStyle = gGrad; ctx.fillRect(0,groundY,W,H-groundY);
+  ctx.strokeStyle = 'rgba(134,239,172,0.55)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0,groundY); ctx.lineTo(W,groundY); ctx.stroke();
+  for (const sp of groundSplats) { const a = clamp(sp.life/sp.maxLife,0,1); ctx.save(); ctx.globalAlpha = a*0.75; ctx.fillStyle = sp.golden ? '#ffd45a' : '#fff8e1'; ctx.beginPath(); ctx.ellipse(sp.x,sp.y+6,16,6,0,0,Math.PI*2); ctx.fill(); ctx.restore(); }
 
-  for (const o of obstacles) {
-    ctx.save();
-    ctx.translate(o.x, o.y);
-    ctx.rotate(o.rot);
-    const grad = ctx.createRadialGradient(0, 0, o.r * 0.2, 0, 0, o.r * 1.1);
-    grad.addColorStop(0, '#ffb199');
-    grad.addColorStop(0.55, '#ff5f5f');
-    grad.addColorStop(1, '#7a0f2b');
-    ctx.fillStyle = grad;
-    ctx.shadowColor = '#ff4d6d';
-    ctx.shadowBlur = 22;
-    ctx.beginPath();
-    for (let i = 0; i < o.points; i++) {
-      const ang = (i / o.points) * Math.PI * 2;
-      const rr = o.r * (0.82 + 0.25 * Math.sin(o.seed + i * 2.1));
-      const x = Math.cos(ang) * rr;
-      const y = Math.sin(ang) * rr;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
+  for (const c of chickens) drawChicken(c);
+  for (const e of eggs) drawEgg(e);
 
-  /* ---- مذنبات الداعمين (صورهم داخل اللعبة) ---- */
-  for (const c of comets) {
-    const a = Math.min(1, c.life / 0.8);
-    const dir = Math.sign(c.vx) || 1;
-
-    ctx.save();
-    ctx.globalAlpha = 0.5 * a;
-    const trailLen = 150;
-    const grad = ctx.createLinearGradient(c.x, c.y, c.x - dir * trailLen, c.y);
-    grad.addColorStop(0, c.fallbackColor);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(c.x, c.y - c.size * 0.6);
-    ctx.lineTo(c.x - dir * trailLen, c.y);
-    ctx.lineTo(c.x, c.y + c.size * 0.6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.translate(c.x, c.y);
-    ctx.shadowColor = c.fallbackColor;
-    ctx.shadowBlur = 26;
-    ctx.beginPath();
-    ctx.arc(0, 0, c.size, 0, Math.PI * 2);
-    ctx.fillStyle = c.fallbackColor;
-    ctx.fill();
+  /* 🌹 الدفعات */
+  for (const b of boosts) {
+    ctx.save(); ctx.translate(b.x,b.y);
+    ctx.globalAlpha = 0.5;
+    const grad = ctx.createLinearGradient(0,-b.r*2,0,b.r*2);
+    grad.addColorStop(0,'rgba(0,0,0,0)'); grad.addColorStop(1,b.color);
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.ellipse(0,-b.r*1.4,b.r*0.5,b.r*1.8,0,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = b.color; ctx.shadowBlur = 22;
+    ctx.fillStyle = 'rgba(5,14,34,0.85)'; ctx.beginPath(); ctx.arc(0,0,b.r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = b.color; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.shadowBlur = 0;
+    ctx.font = `${Math.floor(b.r*1.4)}px Segoe UI, Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.icon, 0, 2);
+    ctx.restore();
+  }
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, c.size - 3, 0, Math.PI * 2);
-    ctx.clip();
-    if (c.img && c.img.complete && c.img.naturalWidth > 0) {
-      const s = Math.max((c.size * 2 - 6) / c.img.naturalWidth, (c.size * 2 - 6) / c.img.naturalHeight);
-      const w = c.img.naturalWidth * s;
-      const h = c.img.naturalHeight * s;
-      ctx.drawImage(c.img, -w / 2, -h / 2, w, h);
+  /* 💎 مذنبات الداعمين */
+  for (const s of supporters) {
+    const dir = Math.sign(s.vx) || 1;
+    ctx.save(); ctx.globalAlpha = 0.55;
+    const trailLen = 130;
+    const grad = ctx.createLinearGradient(s.x,s.y,s.x-dir*trailLen,s.y);
+    grad.addColorStop(0,s.color); grad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(s.x,s.y-s.r*0.6); ctx.lineTo(s.x-dir*trailLen,s.y); ctx.lineTo(s.x,s.y+s.r*0.6); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.translate(s.x,s.y);
+    ctx.shadowColor = s.color; ctx.shadowBlur = 22; ctx.beginPath(); ctx.arc(0,0,s.r,0,Math.PI*2); ctx.fillStyle = s.color; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.beginPath(); ctx.arc(0,0,s.r-3,0,Math.PI*2); ctx.clip();
+    if (s.img && s.img.complete && s.img.naturalWidth > 0) {
+      const size = (s.r-3)*2; const sc = Math.max(size/s.img.naturalWidth, size/s.img.naturalHeight);
+      const w = s.img.naturalWidth*sc, h = s.img.naturalHeight*sc;
+      ctx.drawImage(s.img, -w/2, -h/2, w, h);
     } else {
-      ctx.fillStyle = '#071324';
-      ctx.fillRect(-c.size, -c.size, c.size * 2, c.size * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${Math.floor(c.size * 0.9)}px Segoe UI, Arial`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText((c.name || '?').trim().charAt(0).toUpperCase(), 0, 2);
+      ctx.fillStyle = '#071324'; ctx.fillRect(-s.r,-s.r,s.r*2,s.r*2);
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.floor(s.r*0.9)}px Segoe UI, Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((s.name||'?').trim().charAt(0).toUpperCase(), 0, 2);
     }
     ctx.restore();
-
-    ctx.beginPath();
-    ctx.arc(0, 0, c.size, 0, Math.PI * 2);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,s.r,0,Math.PI*2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#ffd45a'; ctx.font = '900 11px Segoe UI, Arial'; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    ctx.fillText(s.name, 0, s.r+15);
     ctx.restore();
   }
 
-  for (const p of fx) {
-    const a = clamp(p.life / p.maxLife, 0, 1);
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * a), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+  for (const sw of shockwaves) { const a = clamp(sw.life/sw.maxLife,0,1); ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = sw.color; ctx.lineWidth = 3.5*a+1; ctx.shadowColor = sw.color; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(sw.x,sw.y,sw.r,0,Math.PI*2); ctx.stroke(); ctx.restore(); }
+  for (const p of particles) { const a = clamp(p.life/p.maxLife,0,1); ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x,p.y); if (p.feather) { ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0,0,p.r*1.8,p.r*0.8,0,0,Math.PI*2); ctx.fill(); } else { ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(0,0,p.r*(0.4+0.6*a),0,Math.PI*2); ctx.fill(); } ctx.restore(); }
 
-  drawPlayer();
+  drawPlane();
+
+  for (const ft of floatingTexts) { const a = clamp(ft.life/ft.maxLife,0,1); ctx.save(); ctx.globalAlpha = a; ctx.font = '900 16px Segoe UI, Tahoma, Arial'; ctx.textAlign = 'center'; ctx.fillStyle = ft.color; ctx.shadowColor = '#000'; ctx.shadowBlur = 8; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); }
   ctx.restore();
 }
 
 function frame(ts) {
   if (!lastTs) lastTs = ts;
-  let dt = (ts - lastTs) / 1000;
-  lastTs = ts;
+  let dt = (ts - lastTs)/1000; lastTs = ts;
   if (dt > 0.05) dt = 0.05;
-
-  updateGame(dt);
-  drawGame(ts / 1000);
+  updateGame(dt); drawGame();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-/* ============================================================
-   📡 Polling من السيرفر
-   ============================================================ */
+/* ================= 📡 Polling ================= */
 function updateStatus(status) {
   if (!status) return;
   if (status.username) userBtn.textContent = `🔗 @${status.username}`;
-  if (status.connected) {
-    statusText.textContent = `متصل @${status.username || ''}`;
-    statusDot.classList.add('online');
-  } else {
-    statusText.textContent = `جاري الاتصال @${status.username || ''}`;
-    statusDot.classList.remove('online');
-  }
+  if (status.connected) { statusText.textContent = `متصل @${status.username || ''}`; statusDot.classList.add('online'); statusDot.classList.remove('off'); }
+  else if (status.autoConnect === false) { statusText.textContent = `متوقف @${status.username || ''}`; statusDot.classList.remove('online'); statusDot.classList.add('off'); }
+  else { statusText.textContent = `جاري الاتصال @${status.username || ''}`; statusDot.classList.remove('online','off'); }
   if (status.leaderboard) renderTopSupporters(status.leaderboard);
 }
-
 async function pollLoop() {
   try {
     const url = lastSeq === null ? '/api/poll' : `/api/poll?since=${lastSeq}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error();
     const data = await res.json();
-
-    if (lastSeq === null) {
-      lastSeq = data.latestSeq || 0;
-      updateStatus(data.status);
-    } else {
+    if (lastSeq === null) { lastSeq = data.latestSeq || 0; updateStatus(data.status); }
+    else {
       lastSeq = Math.max(lastSeq, data.latestSeq || 0);
       updateStatus(data.status);
-
       const events = data.events || [];
       for (const ev of events) {
         if (ev.id && ev.id === lastEventId) continue;
         lastEventId = ev.id;
-        if (ev.type === 'gift') enqueueAlert(ev);
+        if (ev.type === 'gift') {
+          spawnBoostFromGift(ev);
+          if ((ev.diamonds || ev.singleDiamonds || 1) >= 100) enqueueAlert(ev);
+        }
       }
     }
-  } catch (e) {}
+  } catch(e) {}
   setTimeout(pollLoop, 450);
 }
 
-/* ============================================================
-   🎛️ أزرار التحكم
-   ============================================================ */
+/* ================= 🎛️ أزرار ================= */
 async function testAlert() {
-  const names = ['أحمد', 'سارة', 'محمد', 'ليلى', 'علي', 'نور', 'كريم', 'رنا'];
-  const gifts = ['Galaxy', 'Universe', 'Sports Car', 'TikTok', 'Rose', 'Donut'];
-  const user = names[Math.floor(Math.random() * names.length)];
-  const gift = gifts[Math.floor(Math.random() * gifts.length)];
-  const diamonds = [100, 300, 500, 1000, 2500][Math.floor(Math.random() * 5)];
-  const repeat = Math.random() < 0.45 ? Math.floor(Math.random() * 5) + 2 : 1;
-  const sampleAvatars = [
-    'https://i.pravatar.cc/400?img=12',
-    'https://i.pravatar.cc/400?img=32',
-    'https://i.pravatar.cc/400?img=45',
-    'https://i.pravatar.cc/400?img=68'
-  ];
-  const avatar = sampleAvatars[Math.floor(Math.random() * sampleAvatars.length)];
-
+  const names = ['أحمد','سارة','محمد','ليلى','علي','نور','كريم','رنا'];
+  const gifts = ['Galaxy','Universe','Sports Car','TikTok','Rose','Donut'];
+  const user = names[Math.floor(Math.random()*names.length)];
+  const gift = gifts[Math.floor(Math.random()*gifts.length)];
+  const diamonds = [1, 10, 50, 100, 500, 1000][Math.floor(Math.random()*6)];
+  const repeat = Math.random() < 0.45 ? Math.floor(Math.random()*5)+2 : 1;
+  const sampleAvatars = ['https://i.pravatar.cc/400?img=12','https://i.pravatar.cc/400?img=32','https://i.pravatar.cc/400?img=45','https://i.pravatar.cc/400?img=68'];
+  const avatar = sampleAvatars[Math.floor(Math.random()*sampleAvatars.length)];
   try {
-    await fetch(
-      `/api/test?user=${encodeURIComponent(user)}&gift=${encodeURIComponent(gift)}&diamonds=${diamonds}&repeat=${repeat}&avatar=${encodeURIComponent(avatar)}`,
-      { cache: 'no-store' }
-    );
-  } catch (e) {
-    enqueueAlert({ user, gift, diamonds, repeatCount: repeat, avatar });
+    await fetch(`/api/test?user=${encodeURIComponent(user)}&gift=${encodeURIComponent(gift)}&diamonds=${diamonds}&repeat=${repeat}&avatar=${encodeURIComponent(avatar)}`, { cache: 'no-store' });
+  } catch(e) {
+    spawnBoostFromGift({ user, gift, diamonds, repeatCount: repeat });
+    if (diamonds >= 100) enqueueAlert({ user, gift, diamonds, repeatCount: repeat, avatar });
   }
 }
+function testQueue() { testAlert(); setTimeout(testAlert, 250); setTimeout(testAlert, 500); }
+function toggleSound() { soundOn = !soundOn; soundBtn.classList.toggle('active', soundOn); soundBtn.textContent = soundOn ? '🔊 الصوت شغال' : '🔇 الصوت مقفول'; }
+function toggleClean() { document.body.classList.toggle('clean-mode'); if (document.body.classList.contains('clean-mode')) showStageBanner('⛶ بث نظيف — اضغط مرتين للرجوع'); }
+async function disconnectAccount() { try { await fetch('/api/disconnect', { method:'POST', cache:'no-store' }); statusText.textContent = 'تم إيقاف الاتصال'; statusDot.classList.remove('online'); statusDot.classList.add('off'); } catch(e){} }
 
-function testQueue() {
-  testAlert();
-  setTimeout(testAlert, 250);
-  setTimeout(testAlert, 500);
-}
+let lastTouchEnd = 0;
+function handleDoubleTap(target) { if (target.closest('button, .modal, input')) return; toggleClean(); }
+document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouchEnd <= 320) { handleDoubleTap(e.target); lastTouchEnd = 0; } else lastTouchEnd = now; }, { passive: true });
+document.addEventListener('dblclick', e => handleDoubleTap(e.target));
 
-function toggleSound() {
-  soundOn = !soundOn;
-  soundBtn.classList.toggle('active', soundOn);
-  soundBtn.textContent = soundOn ? '🔊 الصوت شغال' : '🔇 الصوت مقفول';
-}
-
-function openSettings() {
-  document.getElementById('settingsModal').classList.add('open');
-  fetch('/api/config').then(r => r.json()).then(c => {
-    document.getElementById('cfgUser').value = c.username || '';
-  }).catch(() => {});
-}
-function closeSettings() {
-  document.getElementById('settingsModal').classList.remove('open');
-}
+function openSettings() { document.getElementById('settingsModal').classList.add('open'); fetch('/api/config').then(r=>r.json()).then(c=>{ document.getElementById('cfgUser').value = c.username || ''; }).catch(()=>{}); }
+function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
 function saveUser() {
-  const username = document.getElementById('cfgUser').value.trim().replace(/^@/, '');
+  const username = document.getElementById('cfgUser').value.trim().replace(/^@/,'');
   if (!username) return alert('اكتب اسم المستخدم');
-  fetch('/api/config', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username })
-  })
-    .then(r => r.json())
-    .then(res => {
-      if (res.ok) {
-        userBtn.textContent = `🔗 @${res.username}`;
-        closeSettings();
-      } else alert(res.error || 'خطأ');
-    })
-    .catch(() => alert('السيرفر غير مشغّل'));
+  fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username }) })
+    .then(r=>r.json()).then(res=>{ if (res.ok) { userBtn.textContent = `🔗 @${res.username}`; closeSettings(); } else alert(res.error || 'خطأ'); })
+    .catch(()=>alert('السيرفر غير مشغّل'));
 }
 
-/* ============================================================
-   🧪 تجربة عبر الرابط
-   ?test=1  -> تنبيه واحد
-   ?test=queue -> 3 تنبيهات في الطابور
-   ============================================================ */
-if (params.get('test') === '1') {
-  setTimeout(() => testAlert(), 1200);
-}
-if (params.get('test') === 'queue') {
-  setTimeout(() => testQueue(), 1200);
-}
+if (params.get('test') === '1') setTimeout(()=>testAlert(), 1200);
+if (params.get('test') === 'queue') setTimeout(()=>testQueue(), 1200);
 
-/* تشغيل */
 updateQueueInfo();
 pollLoop();
 </script>
